@@ -1,0 +1,214 @@
+name: hidrovigia
+
+x-hadoop: &hadoop
+  build:
+    context: ./infra/hadoop
+  restart: unless-stopped
+  stop_grace_period: 30s
+  environment:
+    HADOOP_HEAPSIZE_MIN: "64"
+    HADOOP_HEAPSIZE_MAX: "256"
+
+x-spark: &spark
+  image: apache/spark:3.5.10-java17-python3@sha256:f1110dcf657da69b714af4c5aa91655f966570f0bd4c3c78e5ea31163b47bb3c
+  restart: unless-stopped
+  stop_grace_period: 30s
+  environment: &spark-environment
+    SPARK_DAEMON_MEMORY: 256m
+    SPARK_DRIVER_MEMORY: 512m
+    HADOOP_CONF_DIR: /opt/hadoop-conf
+    HADOOP_USER_NAME: hadoop
+    PYSPARK_PYTHON: python3
+  volumes:
+    - ./infra/hadoop/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+    - ./infra/hadoop/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+    - ./infra/pruebas:/opt/infra/pruebas:ro
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: [namenode]
+    mem_limit: 640m
+    cpus: 1.0
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - hdfs-namenode:/var/lib/hadoop/name
+    healthcheck:
+      test: [CMD, python3, /opt/infra/comprobar-hdfs.py, namenode]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+
+  datanode:
+    <<: *hadoop
+    hostname: datanode
+    command: [datanode]
+    mem_limit: 512m
+    cpus: 1.0
+    volumes:
+      - hdfs-datanode:/var/lib/hadoop/data
+    depends_on:
+      namenode:
+        condition: service_started
+    healthcheck:
+      test: [CMD, python3, /opt/infra/comprobar-hdfs.py, datanode]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+
+  kafka:
+    image: apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e
+    hostname: kafka
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 1024m
+    cpus: 1.5
+    ports:
+      - "127.0.0.1:9092:9092"
+    environment:
+      CLUSTER_ID: 5L6g3nShT-eMCtK--X86sw
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: "3"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - KAFKA_HEAP_OPTS='-Xms32m -Xmx128m' /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 >/dev/null 2>&1
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:v1.5.1@sha256:c0585fdfed6a9b8adedc3b0965113d4a84f292d61e58a2c7dcc603394defb7d1
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      JAVA_OPTS: -Xms64m -Xmx256m
+      AUTH_TYPE: DISABLED
+      DYNAMIC_CONFIG_ENABLED: "false"
+      KAFKA_CLUSTERS_0_NAME: hidrovigia
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_READONLY: "true"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  init:
+    build:
+      context: ./infra/init
+    restart: "on-failure:3"
+    mem_limit: 512m
+    cpus: 1.0
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HADOOP_USER_NAME: hadoop
+      HADOOP_HEAPSIZE_MIN: "32"
+      HADOOP_HEAPSIZE_MAX: "128"
+      KAFKA_HEAP_OPTS: -Xms32m -Xmx128m
+    volumes:
+      - ./infra/hadoop/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+      - ./infra/hadoop/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    mem_limit: 1280m
+    cpus: 1.5
+    ports:
+      - "127.0.0.1:8080:8080"
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+      - --port
+      - "7077"
+      - --webui-port
+      - "8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import json,urllib.request; d=json.load(urllib.request.urlopen('http://localhost:8080/json/',timeout=3)); assert d['status']=='ALIVE'"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  spark-worker:
+    <<: *spark
+    hostname: spark-worker
+    mem_limit: 2048m
+    cpus: 2.0
+    environment:
+      <<: *spark-environment
+      SPARK_WORKER_MEMORY: 1024m
+      SPARK_WORKER_CORES: "2"
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - --host
+      - spark-worker
+      - --webui-port
+      - "8081"
+      - spark://spark-master:7077
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8081/',timeout=3).read(1)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  hdfs-namenode:
+  hdfs-datanode:
+  kafka-data:

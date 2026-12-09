@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!core-site.xml
+!hdfs-site.xml
+!iniciar-hdfs.sh
+!comprobar-hdfs.py
