@@ -412,8 +412,91 @@ Pruebas sin consultar el MSP, con un servidor temporal en `127.0.0.1`:
 python -m unittest ingesta.msp.test_descargar_gacetas -v
 ```
 
-La extracción de casos provinciales y la carga de PDF y tablas a HDFS son
-pasos posteriores. Esta descarga no genera todavía series de casos.
+Esta descarga conserva fuentes; la extracción de conteos es un comando
+separado.
+
+## Extraer casos del MSP y cargar HDFS
+
+Requiere los originales descargados, las dependencias de
+`ingesta/msp/requirements.txt` y `data/geo/catalogo_provincias.csv`, generado
+por la ingesta de cartografía. Desde la raíz, con el entorno activado:
+
+```bash
+python -m ingesta.msp.extraer_casos --permitir-cobertura-parcial
+python -m ingesta.msp.documentar_corte
+docker compose up -d --wait namenode datanode
+python -m ingesta.msp.subir_hdfs
+```
+
+La extracción tiene **cobertura parcial**. La opción explícita acepta los
+huecos registrados y mantiene todos los controles. Sin ella, el extractor
+devuelve código 1 si algún original no se valida o hay versiones en
+conflicto, aunque conserva sus salidas para revisión. Los fallos de lectura,
+integridad o catálogo devuelven error también con la opción. La cobertura
+por año y enfermedad y las semanas sin datos completos están en
+[fecha de corte](docs/fecha-corte.md); no se acredita una serie continua
+2020–2026. La descarga y la extracción local funcionan sin Docker.
+
+El lector usa geometría de palabras de PDF con pdfplumber. Comprueba el
+periodo de la enfermedad contra el índice y las columnas de la tabla;
+el intervalo previo debe terminar en la semana inmediatamente anterior.
+Normaliza las provincias al catálogo de 24 códigos INEC y exige que sus
+conteos igualen el control nacional de la tabla. Las tasas no se convierten
+a casos. Las clasificaciones de dengue se suman solo en columnas que
+publican conteos. Una estructura no reconocida queda pendiente de revisión,
+sin interpretar automáticamente sus valores.
+
+El total tabular es el control primario. Cuando el lector reconoce una
+cifra narrativa del mismo año y semana, guarda también ese control y
+registra la discrepancia si difiere; no cubre todas las redacciones posibles.
+
+Los semanales publicados tienen prioridad; los acumulados se diferencian
+solo contra la semana consecutiva anterior del mismo año. Un salto o una
+revisión negativa queda sin valor semanal, con su motivo. Los blancos y
+las provincias omitidas solo se deducen como cero cuando los conteos no
+negativos conocidos ya igualan el total nacional. Los duplicados idénticos
+no multiplican casos y las versiones discrepantes se excluyen. No se
+rellena una semana con información de un informe posterior.
+
+### Tablas y controles
+
+| Ruta bajo `data/msp/` y `/raw/msp/` | Contenido |
+| --- | --- |
+| `tablas/dengue.csv` | Conteos provinciales de dengue aceptados |
+| `tablas/leptospirosis.csv` | Conteos provinciales de leptospirosis aceptados |
+| `tablas/control.json` | Periodos, controles nacionales, incidencias, versiones y cobertura |
+| `tablas/documentos.csv` | Estado, huella, URL y página por original |
+
+Cada fila CSV contiene `enfermedad`, `provincia_cod` (texto de dos dígitos),
+`provincia`, `anio`, `semana_epi`, `casos_semana`, `casos_acumulados`,
+`metodo`, `estado`, `provincia_omitida`, `sha256` y `pagina`. Un valor vacío
+de `casos_semana` es desconocido. Solo las filas con `estado=ok` aportan
+casos semanales verificados. Las tablas son datos de ingesta con trazabilidad;
+la integración posterior debe tratar explícitamente los huecos.
+
+Las palabras y resultados intermedios se guardan localmente en
+`data/msp/extraccion/`. Los resultados se invalidan al cambiar el código
+del extractor y se separan por colección. El control se publica al final
+con las huellas del inventario y las tres tablas CSV. La documentación y
+la carga rechazan archivos de ejecuciones distintas o incompletas. Un
+bloqueo compartido impide descargar, extraer, documentar y cargar a la vez
+sobre los mismos archivos.
+
+### Verificar la copia HDFS
+
+La carga selecciona únicamente originales PDF, índices HTML, inventarios
+y tablas. Transfiere una copia temporal, relee todos los archivos desde
+`/raw/msp` y compara bytes y SHA-256. Solo una comprobación completa genera
+el recibo local `data/msp/carga_hdfs.json`. La caché y las carpetas de
+inspección no se cargan. Repetir la carga sustituye sus archivos y conserva
+los demás contenidos de HDFS. Si falla, repetirla correctamente antes de
+consumir las salidas; un recibo anterior no acredita un intento nuevo.
+
+```bash
+docker compose exec -T namenode hdfs dfs -ls /raw/msp
+docker compose exec -T namenode hdfs dfs -ls /raw/msp/tablas
+python -m unittest ingesta.msp.test_extraer_casos ingesta.msp.test_tablas_pdf ingesta.msp.test_integracion_casos ingesta.msp.test_subir_hdfs
+```
 
 ## Datos y salidas previstas
 
