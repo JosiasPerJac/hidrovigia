@@ -14,8 +14,10 @@ provincias a intervenir.
 
 Están disponibles el clúster local con HDFS, Kafka y Spark, su comprobación
 funcional, una plantilla de configuración y los pasos para comprobar el
-acceso a Earth Engine. Las ingestas y el procesamiento integrado están
-pendientes de implementación.
+acceso a Earth Engine. La ingesta geográfica genera el catálogo de las 24
+provincias, sus límites y la densidad de población, con carga verificada en
+HDFS. Las ingestas sanitarias y ambientales y el procesamiento integrado
+están pendientes de implementación.
 
 ## Estructura del repositorio
 
@@ -234,6 +236,92 @@ PY
 
 La consulta debe devolver entre 1 y 5 imágenes; el resultado comprobado
 fue **5**. El procesamiento del agua está pendiente de implementación.
+
+## Cargar límites y población provincial
+
+Requiere Python 3.12, el entorno virtual y Docker Desktop en ejecución.
+Desde la raíz del repositorio:
+
+```bash
+source .venv/bin/activate
+python -m pip install -r ingesta/geo/requirements.txt
+docker compose up -d --wait --wait-timeout 240 namenode datanode
+python ingesta/geo/cargar_geo.py
+```
+
+Para esta ingesta basta con HDFS. El script descarga las fuentes a
+`data/geo/fuentes/`, comprueba sus SHA-256 y genera las salidas en
+`data/geo/`. Una copia local válida se reutiliza. Si una fuente cambia de
+contenido, la ejecución se detiene para revisar su edición.
+
+Después carga los dos originales, el catálogo, los límites normalizados
+y los metadatos en `/raw/geo`. Cada archivo se vuelve a leer desde HDFS
+para comparar su SHA-256 con la copia local. Repetir el comando sustituye
+esos archivos y conserva los demás contenidos de HDFS. Un fallo de carga
+debe resolverse repitiendo el comando antes de consumir sus salidas; los
+metadatos se cargan al final.
+
+Para descargar y generar únicamente las copias locales, con HDFS detenido:
+
+```bash
+python ingesta/geo/cargar_geo.py --sin-hdfs
+```
+
+### Fuentes y criterios
+
+- **Límites:** [Ecuador COD-AB de HDX](https://data.humdata.org/dataset/cod-ab-ecu),
+  versión 01, capa `ecu_admin1.geojson`. Sus metadatos indican creación el
+  30 de mayo de 2017 y validez desde el 24 de julio de 2019. Atribución:
+  OCHA ROLAC, OCHA FIS y HDX; licencia CC BY-IGO. Se conserva esta edición
+  como referencia espacial fija para todo el periodo de análisis.
+- **Población:** [proyecciones INEC, revisión 2012](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales-2010-2020/),
+  archivo de provincias, sexos y áreas, hoja `PROYECCION FINAL`, bloque
+  `POBLACIÓN TOTAL`, columna 2020. Atribución: INEC; licencia CC BY 4.0.
+  Es una proyección fija de ambos sexos y áreas urbana y rural, publicada
+  antes del periodo de análisis. No representa población anual ni cifras
+  observadas de un censo. La densidad conserva esta referencia 2020.
+
+Los nombres se guardan en mayúsculas, sin tildes y con espacios simples.
+`SANTO DOMINGO` se normaliza a `SANTO DOMINGO DE LOS TSACHILAS`. El código
+INEC se obtiene de `adm1_srcid` (`EC01` a `EC24`), comprobando su nombre;
+`adm1_pcode` es otro identificador de HDX y no se utiliza como código INEC.
+
+Las fuentes incluyen una categoría adicional de **zonas no delimitadas**
+(`EC90` en la cartografía), que no es una provincia. Se conserva en los
+originales y se registra su exclusión en los metadatos, sin reasignar sus
+41 907 habitantes. El control de población es:
+**17 468 736 en las 24 provincias + 41 907 = 17 510 643 del total nacional**.
+Esta categoría queda fuera de las uniones provinciales y del área de los
+polígonos normalizados.
+
+El área se calcula sobre el elipsoide WGS84 en km², sumando islas y
+restando huecos. Los límites se exportan en longitud y latitud (CRS84).
+La ejecución rechaza geometrías inválidas, códigos o nombres desconocidos,
+duplicados, provincias faltantes y totales de población inconsistentes.
+
+### Salidas
+
+| Ruta bajo `/raw/geo` y `data/geo` | Contenido |
+| --- | --- |
+| `fuentes/limites_hdx_2017.geojson.zip` | Archivo HDX original, con todos sus niveles |
+| `fuentes/poblacion_inec_revision2012.xlsx` | Libro INEC original |
+| `catalogo_provincias.csv` | 24 filas, una por provincia |
+| `limites_provincias.geojson` | 24 polígonos múltiples, con las propiedades del catálogo |
+| `metadatos.json` | URL, edición, fecha de descarga UTC, SHA-256, unidades y controles |
+
+El CSV contiene `provincia_cod` (texto de dos dígitos), `provincia` (texto),
+`area_km2` (decimal), `poblacion` (entero) y `densidad_pob` (decimal,
+`poblacion / area_km2`, en hab/km²). Al leerlo, declarar `provincia_cod`
+como texto para conservar el cero inicial. El año de referencia se guarda
+en `metadatos.json`.
+
+Comprobaciones:
+
+```bash
+python -m unittest ingesta.geo.test_cargar_geo -v
+docker compose exec -T namenode hdfs dfs -ls -R /raw/geo
+docker compose exec -T namenode hdfs dfs -cat /raw/geo/catalogo_provincias.csv
+```
 
 ## Datos y salidas previstas
 
