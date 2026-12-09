@@ -16,8 +16,9 @@ Están disponibles el clúster local con HDFS, Kafka y Spark, su comprobación
 funcional, una plantilla de configuración y los pasos para comprobar el
 acceso a Earth Engine. La ingesta geográfica genera el catálogo de las 24
 provincias, sus límites y la densidad de población, con carga verificada en
-HDFS. Las ingestas sanitarias y ambientales y el procesamiento integrado
-están pendientes de implementación.
+HDFS. También está disponible la descarga e inventario de gacetas del MSP.
+La extracción de casos, las ingestas ambientales y el procesamiento
+integrado están pendientes de implementación.
 
 ## Estructura del repositorio
 
@@ -322,6 +323,97 @@ python -m unittest ingesta.geo.test_cargar_geo -v
 docker compose exec -T namenode hdfs dfs -ls -R /raw/geo
 docker compose exec -T namenode hdfs dfs -cat /raw/geo/catalogo_provincias.csv
 ```
+
+## Descargar gacetas del MSP
+
+Requiere Python 3.12 y acceso a Internet. Docker puede permanecer apagado
+durante la descarga. Desde la raíz del repositorio:
+
+```bash
+source .venv/bin/activate
+python -m pip install -r ingesta/msp/requirements.txt
+python -m ingesta.msp.descargar_gacetas
+```
+
+El comando consulta los índices oficiales de
+[gacetas vectoriales](https://www.salud.gob.ec/gacetas-vectoriales/) y
+[enfermedades zoonóticas](https://www.salud.gob.ec/enfermedades-zoonoticas/)
+del Ministerio de Salud Pública de Ecuador y sigue sus enlaces anuales de
+2020–2026. Las dos colecciones contienen los informes de dengue y
+leptospirosis, respectivamente. No construye nombres de PDF por tanteo:
+conserva los enlaces reales, incluso cuando cambian de formato o el año
+del directorio de subida es distinto del año declarado en el índice.
+
+La ejecución usa hasta tres conexiones simultáneas. Al abrir cada URL,
+reintenta hasta tres veces los fallos de red o respuestas HTTP transitorias.
+Una respuesta solo se guarda como PDF después de comprobar su encabezado,
+estructura y páginas. El límite por archivo es de 50 MiB.
+
+Para limitar una ejecución o reducir las conexiones:
+
+```bash
+python -m ingesta.msp.descargar_gacetas --anios 2020 2021 --series vectoriales --hilos 1
+```
+
+### Inventario y conservación de originales
+
+Las salidas quedan en `data/msp/`:
+
+| Ruta | Contenido |
+| --- | --- |
+| `pdf/<sha256>.pdf` | Originales verificados, identificados por su contenido |
+| `paginas/<sha256>.html` | Copias de los índices generales y anuales consultados |
+| `cache/` | URL, SHA-256 y validadores HTTP de cada descarga correcta |
+| `ejecuciones/` | Inventario JSON completo de cada ejecución |
+| `inventario.json` | Último inventario, con fuentes, fechas UTC y advertencias |
+| `inventario.csv` | Colección, año y semana declarados, URL, estado y archivo local |
+| `faltantes.csv` | Filas sin descarga correcta, conservando la razón |
+
+Al repetir el comando se comprueban los SHA-256 locales y se consulta si
+los PDF cambiaron mediante ETag o Last-Modified, cuando el servidor los
+ofrece. Una respuesta HTTP 304 conserva el original y su fecha de descarga.
+Si el contenido cambia, se guarda con otro SHA-256 y se conserva la versión
+anterior; los inventarios de cada ejecución permiten rastrear ambas.
+Distintos enlaces con contenido idéntico comparten una única copia PDF.
+Un bloqueo impide ejecutar dos descargas a la vez sobre el mismo directorio,
+para conservar la coherencia entre los inventarios y los recibos.
+
+La semana y el año proceden de la **etiqueta del índice**, todavía
+pendientes de contrastar con el contenido del PDF antes de extraer casos.
+Se conservan las etiquetas SE 53 cuando aparecen. No se renumeran semanas
+ni se decide su correspondencia con fechas a partir del nombre del archivo.
+El inventario identifica contenidos asociados a varias semanas para su
+revisión y descarta los documentos de otras colecciones, como los informes
+exclusivos de fiebre amarilla.
+
+### Ausencias y errores
+
+Los huecos se enumeran desde SE 1 hasta la mayor semana enlazada en los
+índices consultados de cada año, considerando ambas colecciones. Este
+criterio detecta huecos entre publicaciones; **no acredita la cobertura
+completa del calendario** ni clasifica semanas posteriores como faltantes.
+
+- `descargado`: PDF validado y disponible localmente.
+- `sin_enlace_en_indices`: semana sin enlace en los índices consultados;
+  no demuestra que el MSP nunca haya publicado una gaceta.
+- `indice_no_disponible`: no se pudo consultar o interpretar el índice;
+  la disponibilidad de sus semanas queda sin comprobar.
+- `error_http` o `error_red`: enlace encontrado cuya descarga falló.
+- `pdf_invalido`: respuesta que no pasó la validación del PDF.
+
+Los faltantes no se transforman en casos cero. Los errores de descarga o
+de interpretación producen salida 1 y se registran en el inventario; una
+ejecución correcta puede seguir teniendo semanas sin enlace. Para volver a
+consultar un problema transitorio se repite el mismo comando.
+
+Pruebas sin consultar el MSP, con un servidor temporal en `127.0.0.1`:
+
+```bash
+python -m unittest ingesta.msp.test_descargar_gacetas -v
+```
+
+La extracción de casos provinciales y la carga de PDF y tablas a HDFS son
+pasos posteriores. Esta descarga no genera todavía series de casos.
 
 ## Datos y salidas previstas
 
