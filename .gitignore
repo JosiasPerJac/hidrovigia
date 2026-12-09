@@ -1,0 +1,11 @@
+# Entorno y datos locales
+.env
+.venv/
+data/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
