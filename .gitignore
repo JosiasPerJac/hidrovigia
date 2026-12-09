@@ -1,7 +1,25 @@
 # Entorno y datos locales
 .env
+.env.*
+!/.env.example
 .venv/
 data/
+
+# Credenciales y claves privadas
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+credentials*.json
+service-account*.json
+service_account*.json
+*-service-account*.json
+*_service_account*.json
+client_secret*.json
+token.json
+token-*.json
+token_*.json
 
 # Archivos temporales de Python
 __pycache__/
@@ -9,3 +27,6 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Archivos del sistema
+.DS_Store
