@@ -12,10 +12,10 @@ provincias a intervenir.
 
 ## Estado del proyecto
 
-Están disponibles la estructura inicial del repositorio, una plantilla de
-configuración y los pasos para comprobar el acceso a Earth Engine.
-El clúster, las ingestas y el procesamiento integrado están pendientes de
-implementación.
+Están disponibles el clúster local con HDFS, Kafka y Spark, su comprobación
+funcional, una plantilla de configuración y los pasos para comprobar el
+acceso a Earth Engine. Las ingestas y el procesamiento integrado están
+pendientes de implementación.
 
 ## Estructura del repositorio
 
@@ -23,7 +23,12 @@ implementación.
 .env.example           # plantilla sin credenciales
 .gitignore
 README.md
-infra/                 # futura configuración e inicio del clúster
+docker-compose.yml
+infra/
+  hadoop/              # imagen, configuración, arranque y salud de HDFS
+  init/                # creación repetible de zonas y tópicos
+  pruebas/             # comprobación distribuida de Spark y Parquet
+  verificar-cluster.sh # comprobación funcional del clúster
 ingesta/
   geo/                 # límites, población y catálogo provincial
   msp/                 # gacetas de dengue y leptospirosis
@@ -36,6 +41,122 @@ docs/
   capturas/            # evidencias de ejecución
 data/                  # datos descargados y generados
 ```
+
+## Levantar el clúster local
+
+Requisitos: Docker Engine con Docker Compose y acceso a Internet para la
+primera descarga de imágenes. Esta configuración se comprobó en ARM64 con
+Docker Desktop 4.99.0, Docker Engine 29.9.3, Compose 5.7.0 y 8 GiB de RAM
+asignados a Docker. Las imágenes publicadas incluyen ARM64 y AMD64.
+
+Desde la raíz del repositorio:
+
+```bash
+docker compose up -d
+docker compose ps --all
+```
+
+La primera ejecución construye las imágenes de HDFS e inicio. El arranque
+espera a que HDFS y Kafka estén disponibles antes de crear sus zonas y
+tópicos; después inicia Spark. Los seis servicios deben quedar saludables.
+El contenedor `init` termina con **Exited (0)**: indica que completó su
+trabajo.
+
+Para esperar también a que terminen las comprobaciones de disponibilidad:
+
+```bash
+docker compose up -d --wait --wait-timeout 240
+```
+
+### Servicios y recursos
+
+| Servicio | Versión o imagen base | Límite de RAM |
+| --- | --- | --- |
+| HDFS NameNode | `ghcr.io/apache/hadoop:3.5.0` | 640 MiB |
+| HDFS DataNode | `ghcr.io/apache/hadoop:3.5.0` | 512 MiB |
+| Kafka, broker y controlador KRaft | `apache/kafka:4.1.2` | 1024 MiB |
+| Kafka UI | `ghcr.io/kafbat/kafka-ui:v1.5.1` | 512 MiB |
+| Spark master, Java 17 y Python 3 | `apache/spark:3.5.10-java17-python3` | 1280 MiB |
+| Spark worker, Java 17 y Python 3 | `apache/spark:3.5.10-java17-python3` | 2048 MiB |
+| Inicio, ejecución temporal | Hadoop 3.5.0 y herramientas Kafka 4.1.2 | 512 MiB |
+
+Las imágenes base están fijadas por versión y digest SHA-256 en el Compose
+y los Dockerfiles. Los límites suman 6016 MiB en los servicios permanentes,
+con 512 MiB adicionales durante el inicio. El worker ofrece 2 núcleos y
+1024 MiB a los ejecutores de Spark.
+
+### Accesos
+
+| Interfaz | Dirección local |
+| --- | --- |
+| HDFS NameNode | [localhost:9870](http://localhost:9870) |
+| Spark master | [localhost:8080](http://localhost:8080) |
+| Spark worker | [localhost:8081](http://localhost:8081) |
+| Kafka UI, consulta de tópicos y mensajes | [localhost:8082](http://localhost:8082) |
+| Kafka desde el equipo anfitrión | `localhost:9092` |
+
+Los puertos publicados se limitan a `127.0.0.1`. Kafka UI funciona en modo
+de consulta. Dentro de la red de Compose, las conexiones son
+`hdfs://namenode:9000`, `kafka:29092` y `spark://spark-master:7077`.
+
+### Zonas y tópicos
+
+El inicio crea `/raw`, `/processed` y `/models` en HDFS y los tópicos
+`casos-reportados`, `clima` y `alertas-riesgo`. Cada tópico tiene 3
+particiones y factor de replicación 1, correspondiente al único broker.
+
+Para consultar lo creado:
+
+```bash
+docker compose exec -T namenode hdfs dfs -ls /
+docker compose exec -T -e 'KAFKA_HEAP_OPTS=-Xms32m -Xmx128m' \
+  kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list
+```
+
+Para repetir el inicio conservando las zonas, los tópicos y sus datos:
+
+```bash
+docker compose run --rm --no-deps init
+```
+
+### Comprobar el funcionamiento
+
+Con el clúster saludable, Bash y Python 3 disponibles:
+
+```bash
+bash infra/verificar-cluster.sh
+```
+
+La comprobación usa datos temporales propios para verificar lectura y
+escritura HDFS, producción y consumo Kafka, conservación de datos al repetir
+el inicio, ejecución Python en el worker de Spark, Parquet en HDFS y las
+interfaces locales. Al terminar correctamente muestra
+`Clúster verificado correctamente` y limpia sus datos temporales.
+
+Para consultar el estado y los últimos registros:
+
+```bash
+docker compose ps --all
+docker compose logs --tail=100
+```
+
+### Detener y volver a levantar
+
+```bash
+docker compose down
+docker compose up -d
+```
+
+Los volúmenes con los metadatos y bloques de HDFS y los registros de Kafka
+se conservan con `down`. Eliminar esos volúmenes, por ejemplo mediante
+`down -v`, elimina sus datos. El NameNode solo se formatea automáticamente
+cuando su directorio de almacenamiento está vacío.
+
+### Evidencias de ejecución
+
+![Figura 1. Clúster local en Docker Desktop](docs/capturas/01-docker-cluster.jpg)
+
+![Figura 2. Zonas de HDFS en la interfaz del NameNode](docs/capturas/02-hdfs-directorios.jpg)
 
 ## Preparar Earth Engine desde un entorno nuevo
 
@@ -120,9 +241,8 @@ Las fuentes previstas son las gacetas del MSP para casos, Open-Meteo para
 temperatura y humedad, CHIRPS desde ERDDAP o UCSB para lluvia, Sentinel-1
 en Earth Engine para agua y cartografía y población de INEC o HDX.
 
-La arquitectura prevista incluye las zonas HDFS `/raw`, `/processed` y
-`/models`, Kafka en modo KRaft, Kafka UI y Spark. El despliegue se
-documentará cuando esté implementado.
+La arquitectura local incluye las zonas HDFS `/raw`, `/processed` y
+`/models`, Kafka en modo KRaft, Kafka UI y Spark.
 
 Las salidas previstas son `/processed/casos`, `/processed/clima` y
 `/processed/features` en Parquet, particionados por `anio` y `semana_epi`.
