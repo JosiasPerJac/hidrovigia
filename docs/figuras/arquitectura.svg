@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1095" viewBox="0 0 1000 1095" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2d3d"/>
+    </marker>
+    <marker id="flecha-prevista" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7885"/>
+    </marker>
+    <style>
+      .caja { fill: #f4f6f8; stroke: #44515e; stroke-width: 2; }
+      .blanca { fill: #ffffff; stroke: #44515e; stroke-width: 1.5; }
+      .prevista { fill: #ffffff; stroke: #6b7885; stroke-width: 2; stroke-dasharray: 9 6; }
+      .marco { fill: none; stroke: #44515e; stroke-width: 2; }
+      .titulo { font-size: 24px; font-weight: 700; fill: #1f2d3d; }
+      .nombre { font-size: 20px; font-weight: 700; fill: #1f2d3d; }
+      .texto { font-size: 17px; fill: #2c3a47; }
+      .gris { font-size: 17px; fill: #56636f; }
+      .flujo { stroke: #1f2d3d; stroke-width: 2.5; fill: none; marker-end: url(#flecha); }
+      .flujo-previsto { stroke: #6b7885; stroke-width: 2.5; fill: none; stroke-dasharray: 9 6; marker-end: url(#flecha-prevista); }
+    </style>
+  </defs>
+  <rect width="1000" height="1095" fill="#ffffff"/>
+
+  <!-- Fuentes -->
+  <text x="12" y="38" class="titulo">Fuentes</text>
+  <rect x="12" y="58" width="182" height="125" rx="8" class="caja"/>
+  <text x="26" y="90" class="nombre">MSP</text>
+  <text x="26" y="120" class="texto">Casos semanales</text>
+  <text x="26" y="144" class="texto">en gacetas PDF</text>
+
+  <rect x="208" y="58" width="182" height="125" rx="8" class="caja"/>
+  <text x="222" y="90" class="nombre">CHIRPS v3</text>
+  <text x="222" y="120" class="texto">Lluvia diaria</text>
+  <text x="222" y="144" class="texto">a 0,05°</text>
+
+  <rect x="404" y="58" width="182" height="125" rx="8" class="caja"/>
+  <text x="418" y="90" class="nombre">ERA5</text>
+  <text x="418" y="120" class="texto">Temperatura y</text>
+  <text x="418" y="144" class="texto">humedad, vía</text>
+  <text x="418" y="168" class="texto">Open-Meteo</text>
+
+  <rect x="600" y="58" width="182" height="125" rx="8" class="caja"/>
+  <text x="614" y="90" class="nombre">Sentinel-1</text>
+  <text x="614" y="120" class="texto">Radar VH en</text>
+  <text x="614" y="144" class="texto">Earth Engine</text>
+
+  <rect x="796" y="58" width="182" height="125" rx="8" class="caja"/>
+  <text x="810" y="90" class="nombre">HDX e INEC</text>
+  <text x="810" y="120" class="texto">Límites y</text>
+  <text x="810" y="144" class="texto">población</text>
+
+  <path d="M103,183 L103,209" class="flujo"/>
+  <path d="M299,183 L299,209" class="flujo"/>
+  <path d="M495,183 L495,209" class="flujo"/>
+  <path d="M691,183 L691,209" class="flujo"/>
+  <path d="M887,183 L887,209" class="flujo"/>
+
+  <!-- Ingesta -->
+  <rect x="12" y="214" width="966" height="112" rx="8" class="caja"/>
+  <text x="28" y="246" class="nombre">Ingesta en Python 3.12</text>
+  <text x="28" y="278" class="texto">Descarga reanudable · extracción y validación · promedios provinciales ponderados por área</text>
+  <text x="28" y="304" class="texto">Agregación a semana epidemiológica CDC · carga en HDFS con relectura y huella SHA-256</text>
+
+  <!-- Clúster -->
+  <rect x="12" y="360" width="966" height="720" rx="10" class="marco"/>
+  <text x="958" y="392" class="titulo" text-anchor="end">Clúster local con Docker Compose</text>
+
+  <rect x="32" y="410" width="420" height="530" rx="8" class="caja"/>
+  <text x="50" y="442" class="nombre">HDFS 3.5</text>
+  <text x="152" y="442" class="gris">(NameNode y DataNode)</text>
+
+  <rect x="50" y="460" width="384" height="125" rx="6" class="blanca"/>
+  <text x="66" y="490" class="nombre">/raw</text>
+  <text x="66" y="518" class="texto">geo · msp · chirps · clima · sentinel</text>
+  <text x="66" y="544" class="texto">Originales, tablas semanales</text>
+  <text x="66" y="568" class="texto">y controles de cada ingesta</text>
+
+  <rect x="50" y="620" width="384" height="140" rx="6" class="blanca"/>
+  <text x="66" y="650" class="nombre">/processed</text>
+  <text x="66" y="678" class="texto">casos · clima · features</text>
+  <text x="66" y="704" class="texto">Parquet particionado por</text>
+  <text x="66" y="728" class="texto">anio y semana_epi</text>
+
+  <rect x="50" y="820" width="384" height="100" rx="6" class="prevista"/>
+  <text x="66" y="852" class="nombre">/models</text>
+  <text x="66" y="880" class="gris">Modelos entrenados</text>
+
+  <rect x="532" y="410" width="426" height="150" rx="8" class="caja"/>
+  <text x="550" y="442" class="nombre">Spark 3.5 · batch</text>
+  <text x="550" y="470" class="gris">(master y worker)</text>
+  <text x="550" y="506" class="texto">integrar.py: limpieza e integración</text>
+  <text x="550" y="532" class="texto">variables.py: variables y rezagos</text>
+
+  <rect x="532" y="620" width="426" height="160" rx="8" class="caja"/>
+  <text x="550" y="652" class="nombre">Kafka 4.1 en modo KRaft</text>
+  <text x="550" y="684" class="texto">Tópicos: casos-reportados, clima</text>
+  <text x="550" y="708" class="texto">y alertas-riesgo</text>
+  <text x="550" y="746" class="gris">Kafka UI para inspeccionar mensajes</text>
+
+  <rect x="532" y="820" width="426" height="110" rx="8" class="prevista"/>
+  <text x="550" y="852" class="nombre">Spark Structured Streaming</text>
+  <text x="550" y="880" class="gris">Aplicación del modelo y</text>
+  <text x="550" y="904" class="gris">clasificación del riesgo</text>
+
+  <rect x="532" y="970" width="426" height="90" rx="8" class="prevista"/>
+  <text x="550" y="1002" class="nombre">Tablero de riesgo</text>
+  <text x="550" y="1030" class="gris">Mapa, series y ranking de provincias</text>
+
+  <!-- Flujos implementados -->
+  <path d="M410,326 L410,455" class="flujo"/>
+  <path d="M434,522 L527,522" class="flujo"/>
+  <path d="M532,540 C485,545 480,665 439,675" class="flujo"/>
+
+  <!-- Flujos previstos -->
+  <path d="M242,760 L242,815" class="flujo-previsto"/>
+  <text x="256" y="794" class="gris">entrenamiento (MLlib)</text>
+  <path d="M434,740 C480,740 490,745 527,745" class="flujo-previsto"/>
+  <path d="M434,870 L527,870" class="flujo-previsto"/>
+  <path d="M700,780 L700,815" class="flujo-previsto"/>
+  <path d="M790,820 L790,785" class="flujo-previsto"/>
+  <path d="M745,930 L745,965" class="flujo-previsto"/>
+
+  <!-- Leyenda -->
+  <path d="M40,1000 L110,1000" class="flujo"/>
+  <text x="122" y="1006" class="texto">Flujo implementado</text>
+  <path d="M40,1050 L110,1050" class="flujo-previsto"/>
+  <text x="122" y="1056" class="texto">Componente o flujo previsto</text>
+</svg>
