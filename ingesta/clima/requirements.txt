@@ -1,0 +1,6 @@
+certifi==2026.11.20
+epiweeks==2.4.0
+filelock==4.4.1
+numpy==2.5.5
+pyproj==3.8.0
+shapely==2.2.0
