@@ -22,7 +22,9 @@ temperatura y humedad de ERA5 (Open-Meteo), la lluvia de CHIRPS v3 y el
 porcentaje de agua estancada de Sentinel-1, todas con carga verificada en
 HDFS. Dos trabajos de Spark integran esas fuentes en `/processed/casos`,
 `/processed/clima` y `/processed/features`, en Parquet particionado y
-descritos en el [diccionario de datos](docs/diccionario-datos.md).
+descritos en el [diccionario de datos](docs/diccionario-datos.md). El
+[informe](docs/informe.md) presenta la introducción, el marco teórico y la
+metodología: arquitectura, fuentes, integración y limitaciones de los datos.
 
 ## Estructura del repositorio
 
@@ -47,6 +49,10 @@ spark/
   batch/               # integración y variables con rezagos en Spark
 docs/
   capturas/            # evidencias de ejecución
+  figuras/             # diagrama de arquitectura (SVG y PNG)
+  informe.md           # introducción, marco teórico y metodología
+  diccionario-datos.md # esquema de las salidas de Spark
+  fecha-corte*.md      # cortes y cobertura de cada fuente
 data/                  # datos descargados y generados
 ```
 
