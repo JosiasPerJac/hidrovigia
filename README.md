@@ -20,7 +20,9 @@ HDFS. También están disponibles la descarga de gacetas del MSP, la
 extracción de casos provinciales con cobertura parcial documentada, la
 temperatura y humedad de ERA5 (Open-Meteo), la lluvia de CHIRPS v3 y el
 porcentaje de agua estancada de Sentinel-1, todas con carga verificada en
-HDFS. El procesamiento integrado está pendiente de implementación.
+HDFS. Dos trabajos de Spark integran esas fuentes en `/processed/casos`,
+`/processed/clima` y `/processed/features`, en Parquet particionado y
+descritos en el [diccionario de datos](docs/diccionario-datos.md).
 
 ## Estructura del repositorio
 
@@ -42,7 +44,7 @@ ingesta/
   chirps/              # lluvia diaria CHIRPS v3
   sentinel/            # agua estancada con Sentinel-1 en Earth Engine
 spark/
-  batch/               # limpieza, integración y variables
+  batch/               # integración y variables con rezagos en Spark
 docs/
   capturas/            # evidencias de ejecución
 data/                  # datos descargados y generados
@@ -89,7 +91,9 @@ docker compose up -d --wait --wait-timeout 240
 Las imágenes base están fijadas por versión y digest SHA-256 en el Compose
 y los Dockerfiles. Los límites suman 6016 MiB en los servicios permanentes,
 con 512 MiB adicionales durante el inicio. El worker ofrece 2 núcleos y
-1024 MiB a los ejecutores de Spark.
+1024 MiB a los ejecutores de Spark. El código de `spark/batch` se monta en
+modo de solo lectura en `/opt/spark-batch` dentro de los contenedores de
+Spark.
 
 ### Accesos
 
@@ -751,7 +755,100 @@ Atribución: contiene datos modificados de Copernicus Sentinel (2017–2026 en
 el corte actual, incluidas las referencias), procesados en Google Earth
 Engine.
 
-## Datos y salidas previstas
+## Integración y variables con Spark
+
+Dos trabajos de PySpark leen las tablas semanales de `/raw` y publican tres
+conjuntos Parquet en `/processed`, particionados por `anio` y `semana_epi`.
+El esquema, las unidades y el significado de los nulos de cada columna
+están en el [diccionario de datos](docs/diccionario-datos.md).
+
+| Trabajo | Entradas | Salidas |
+| --- | --- | --- |
+| `spark/batch/integrar.py` | `/raw/geo`, `/raw/msp/tablas`, `/raw/chirps`, `/raw/clima`, `/raw/sentinel` | `/processed/casos` y `/processed/clima`, de 2019-SE49 a 2026-SE43 |
+| `spark/batch/variables.py` | `/processed/casos`, `/processed/clima` y el catálogo de `/raw/geo` | `/processed/features`, de 2020-SE01 a 2026-SE43 |
+
+Con el clúster levantado:
+
+```bash
+spark/batch/ejecutar.sh pruebas
+spark/batch/ejecutar.sh integrar
+spark/batch/ejecutar.sh variables
+```
+
+Sin argumentos, `spark/batch/ejecutar.sh` ejecuta los tres pasos en orden.
+Si las zonas de HDFS ya existen, basta con levantar HDFS y Spark:
+
+```bash
+docker compose up -d --wait --no-deps namenode datanode spark-master spark-worker
+```
+
+Los trabajos se envían con `spark-submit` desde el contenedor
+`spark-master` al clúster, con un ejecutor de 2 núcleos y 512 MiB. En este
+equipo `integrar` tarda unos 3 minutos y `variables`, menos de 2. Las
+pruebas usan Spark local en el mismo contenedor, con un `/raw` sintético de
+dos provincias que incluye la SE53, semanas sin casos verificados y semanas
+fuera del rango. El calendario se contrasta en el entorno local con
+`epiweeks`:
+
+```bash
+python -m unittest discover -s spark/batch -p test_calendario.py
+```
+
+Reglas del procesamiento:
+
+- **Semanas:** `calendario.py` implementa el calendario CDC sin
+  dependencias, porque la imagen de Spark no incluye `epiweeks`; se compara
+  día a día con `epiweeks` entre 2015 y 2028. Cada semana tiene un índice
+  absoluto, y el rezago k toma la semana con índice − k, también a través del
+  cambio de año y de la SE53.
+- **Rango:** termina en 2026-SE43, la última semana con lluvia,
+  temperatura, humedad y agua completas a la vez. `casos` y `clima` empiezan
+  cuatro semanas antes para calcular los rezagos de 2020-SE01. Los
+  argumentos `--desde` y `--hasta` permiten cambiarlo, por ejemplo
+  `spark/batch/ejecutar.sh integrar --hasta 2026-SE43`.
+- **Casos:** solo aportan las filas del MSP con estado `ok`. Las semanas sin
+  semanal verificado quedan nulas en los casos y en sus rezagos; nunca se
+  rellenan con cero ni se interpolan.
+- **Agua:** `pct_agua` incluye las semanas imputadas con el último valor
+  observado. La marca `agua_imputada` y el número de imágenes
+  `n_imagenes_s1` están en `/processed/clima`, no en `features`.
+- **Validación:** cada archivo de entrada debe coincidir con el SHA-256
+  del control de su ingesta, y con los bytes cuando el control los
+  registra. Se convierten todas las columnas, también las que no se usan,
+  y se validan la cabecera, las provincias del catálogo, las semanas CDC,
+  las fechas, las claves únicas y los rangos de valores. En `features`, la lluvia, sus rezagos, el agua, la temperatura,
+  la humedad y la densidad no pueden quedar vacíos. Si algo falla, no se
+  publica nada.
+- **Publicación:**
+  1. Cada salida se escribe en una ruta temporal.
+  2. Se relee y se compara exactamente con lo calculado.
+  3. En `features` se recalculan los rezagos por otra vía.
+  4. `casos` y `clima` se comprueban juntas antes de reemplazar ninguna, y
+     comparten un identificador de ejecución que `variables.py` exige.
+  5. Solo entonces cada salida reemplaza a la anterior con dos cambios de
+     nombre. Si el segundo falla se restituye la anterior, y una ejecución
+     interrumpida entre ambos se repara al empezar la siguiente.
+
+  `_control.json` registra la ejecución, la versión del código, las
+  huellas de las entradas, las filas, los nulos por columna y las semanas
+  con dato por año.
+
+| Conjunto | Filas | Semanas con casos o valores nulos |
+| --- | ---: | --- |
+| `/processed/casos` | 8664 | dengue en 205 semanas y leptospirosis en 123 |
+| `/processed/clima` | 8664 | temperatura y humedad nulas solo en las cuatro semanas de 2019 |
+| `/processed/features` | 8568 | sin nulos fuera de los casos y sus rezagos |
+
+Comprobaciones:
+
+```bash
+docker compose exec -T namenode hdfs dfs -ls /processed
+docker compose exec -T namenode hdfs dfs -cat /processed/features/_control.json
+```
+
+![Figura 4. Trabajos batch completados en la interfaz del Spark master](docs/capturas/04-spark-batch.jpg)
+
+## Datos y salidas
 
 Las fuentes son las gacetas del MSP para casos, Open-Meteo (ERA5) para
 temperatura y humedad, CHIRPS v3 de UCSB para lluvia, Sentinel-1 en Earth
@@ -760,12 +857,14 @@ Engine para agua y cartografía y población de INEC o HDX.
 La arquitectura local incluye las zonas HDFS `/raw`, `/processed` y
 `/models`, Kafka en modo KRaft, Kafka UI y Spark.
 
-Las salidas previstas son `/processed/casos`, `/processed/clima` y
-`/processed/features` en Parquet, particionados por `anio` y `semana_epi`.
-Las variables de cada fila usarán únicamente información disponible hasta
-esa semana. El esquema se documentará en `docs/diccionario-datos.md`.
+Las salidas `/processed/casos`, `/processed/clima` y `/processed/features`
+están en Parquet, particionadas por `anio` y `semana_epi`. Las variables de
+cada fila usan únicamente información de esa semana y de semanas
+anteriores, nunca de semanas posteriores. El esquema está en el
+[diccionario de datos](docs/diccionario-datos.md).
 
-Cada script de ingesta tendrá un comando de ejecución documentado.
+Cada ingesta y cada trabajo de Spark tiene su comando documentado en las
+secciones anteriores.
 
 ## Referencias de configuración
 
