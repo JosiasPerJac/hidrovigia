@@ -18,9 +18,9 @@ acceso a Earth Engine. La ingesta geográfica genera el catálogo de las 24
 provincias, sus límites y la densidad de población, con carga verificada en
 HDFS. También están disponibles la descarga de gacetas del MSP, la
 extracción de casos provinciales con cobertura parcial documentada, la
-temperatura y humedad de ERA5 (Open-Meteo) y la lluvia de CHIRPS v3, todas
-con carga verificada en HDFS. El agua estancada con Sentinel-1 y el
-procesamiento integrado están pendientes de implementación.
+temperatura y humedad de ERA5 (Open-Meteo), la lluvia de CHIRPS v3 y el
+porcentaje de agua estancada de Sentinel-1, todas con carga verificada en
+HDFS. El procesamiento integrado está pendiente de implementación.
 
 ## Estructura del repositorio
 
@@ -40,7 +40,7 @@ ingesta/
   msp/                 # gacetas de dengue y leptospirosis
   clima/               # temperatura y humedad ERA5 de Open-Meteo
   chirps/              # lluvia diaria CHIRPS v3
-  sentinel/            # scripts de Earth Engine para Sentinel-1
+  sentinel/            # agua estancada con Sentinel-1 en Earth Engine
 spark/
   batch/               # limpieza, integración y variables
 docs/
@@ -239,7 +239,8 @@ PY
 ```
 
 La consulta debe devolver entre 1 y 5 imágenes; el resultado comprobado
-fue **5**. El procesamiento del agua está pendiente de implementación.
+fue **5**. El cálculo del agua se describe en
+[Agua estancada (Sentinel-1)](#agua-estancada-sentinel-1).
 
 ## Cargar límites y población provincial
 
@@ -644,6 +645,112 @@ python -m unittest ingesta.comun.test_malla_semanas ingesta.comun.test_hdfs inge
 docker compose exec -T namenode hdfs dfs -ls /raw/clima /raw/chirps
 ```
 
+## Agua estancada (Sentinel-1)
+
+Requiere el entorno de Earth Engine de la sección anterior, `EE_PROJECT` en
+`.env` y las salidas de cartografía en `data/geo/`. Desde la raíz, con el
+entorno activado:
+
+```bash
+python -m pip install -r ingesta/sentinel/requirements.txt
+python -m ingesta.sentinel.sentinel preparar
+python -m ingesta.sentinel.sentinel exportar --esperar
+python -m ingesta.sentinel.sentinel descargar
+python -m ingesta.sentinel.sentinel procesar
+python -m ingesta.sentinel.documentar_corte
+docker compose up -d --wait namenode datanode
+python -m ingesta.sentinel.sentinel cargar
+```
+
+La fuente es la colección
+[`COPERNICUS/S1_GRD`](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD)
+de Earth Engine: escenas Sentinel-1 en modo IW, polarización VH, en dB. El
+método adapta a una serie semanal la
+[práctica recomendada de UN-SPIDER](https://www.un-spider.org/advisory-support/recommended-practices/recommended-practice-google-earth-engine-flood-mapping)
+para mapear inundaciones con Sentinel-1: compara cada imagen con una
+referencia de la misma órbita y descarta el agua permanente, las pendientes
+pronunciadas y los píxeles aislados.
+
+- **Malla:** EPSG:4326 con paso de 0,0009° (unos 100 m) y origen en
+  (−92,1°; 1,5°). Los límites provinciales se simplifican a 0,0005°.
+- **Referencia:** para cada órbita relativa y pasada, la mediana VH del año
+  calendario anterior más reciente con al menos 10 imágenes. Se exporta una
+  sola vez como asset, en dB × 100 con enteros de 16 bits. Las imágenes sin
+  un año previo que cumpla esa condición se excluyen y se cuentan.
+- **Agua nueva:** VH de la imagen / VH de referencia > 1,25 y VH de la
+  imagen menor que el de referencia, ambos en dB. Se excluyen el agua
+  permanente de JRC Global Surface Water 1.4 (estacionalidad ≥ 10 meses),
+  las pendientes ≥ 5° del DEM de HydroSHEDS y las manchas de menos de 8
+  píxeles conectados.
+- **Semana:** domingo a sábado en hora de Ecuador continental. Un píxel es
+  agua si lo es en alguna imagen de la semana y está observado si alguna
+  imagen con referencia lo cubre. `pct_agua` es el área con agua dividida
+  por el área observada, en porcentaje.
+- **Imputación:** si se observa menos del 50 % de la provincia, la semana
+  repite el último valor observado y queda marcada con `agua_imputada=true`,
+  `semana_origen` y `semanas_desde_observacion`. Antes de la primera
+  observación queda sin valor (`sin_observacion`).
+
+`preparar` fija el corte en el sábado de la última semana completa que
+termina antes de la última adquisición y al menos cuatro días antes de la
+ejecución, para que Earth Engine termine de ingerir las imágenes recientes.
+El corte y el plan de referencias quedan en `estado.json` y se mantienen al
+repetir los comandos. `exportar` crea en la carpeta `hidrovigia` de los
+assets del proyecto las referencias y una tabla por año epidemiológico, solo
+para lo que falta. Cada tabla se lanza cuando sus referencias existen y cada
+tarea lanzada queda registrada de inmediato en `estado.json`. Una tarea
+fallida detiene la espera; una que falló o se canceló en una ejecución
+anterior solo se repite con `--relanzar`. `--anios` limita la exportación a
+unos años. Un asset generado con otros parámetros se rechaza. La carpeta de
+assets es común a cualquier directorio local, y la huella del método
+identifica los parámetros, no el código que corre en Earth Engine: si ese
+cálculo cambia, hay que mover los assets anteriores antes de exportar de
+nuevo.
+
+Cada tabla se valida al descargarse: provincias y semanas completas, método,
+fechas, áreas coherentes e imágenes en toda área observada. Si una tabla no
+pasa la validación, se retira su copia anterior para no mezclarla con las
+nuevas. `procesar` contrasta el área de cada provincia en la malla con el
+catálogo (tolerancia del 2 %) y rechaza un año sin ninguna detección de
+agua.
+
+El cálculo completo consume unas 67 EECU-h según lo medido: unos 3,6 EECU-s
+por imagen en las referencias y unos 20 en las tablas. El nivel Community de
+Earth Engine ofrece 150 EECU-h al mes, por lo que conviene exportar primero
+un año (`--anios 2023`) y revisar el consumo que informa `exportar`.
+
+| Ruta bajo `data/sentinel/` y `/raw/sentinel/` | Contenido |
+| --- | --- |
+| `provincias_simplificadas.geojson` | Límites simplificados que se suben a Earth Engine |
+| `resultados/agua_AAAA.json` | Tabla anual de Earth Engine: áreas con agua, observada y total (m²) e imágenes por provincia y semana |
+| `agua_semanal.csv` | `pct_agua`, áreas (km²), cobertura, imágenes, imputación y estado por provincia y semana |
+| `referencias.csv` | Órbita, pasada, año e imágenes de cada referencia, con el consumo de su tarea |
+| `control.json` | Fuente, método y su huella, corte, controles, consumo y huellas de los archivos |
+
+`estado.json`, con el plan y las tareas de Earth Engine, es local y no se
+carga en HDFS. El corte, la cobertura por año, el resultado por provincia y
+las limitaciones están en
+[fecha de corte de agua estancada](docs/fecha-corte-sentinel.md).
+
+`ingesta/sentinel/mapa_agua.js` reproduce el mapa de una semana en el
+[Code Editor](https://code.earthengine.google.com/) con las referencias y las
+provincias ya exportadas: agua nueva, área observada y límites provinciales.
+Antes de ejecutarlo se reemplaza `ID_DEL_PROYECTO` por el valor de
+`EE_PROJECT`.
+
+![Figura 3. Agua nueva detectada con Sentinel-1 en Los Ríos y Guayas, semana 2023-SE11](docs/capturas/03-earth-engine-agua.jpg)
+
+Comprobaciones:
+
+```bash
+python -m unittest ingesta.sentinel.test_sentinel
+docker compose exec -T namenode hdfs dfs -ls -R /raw/sentinel
+```
+
+Atribución: contiene datos modificados de Copernicus Sentinel (2017–2026 en
+el corte actual, incluidas las referencias), procesados en Google Earth
+Engine.
+
 ## Datos y salidas previstas
 
 Las fuentes son las gacetas del MSP para casos, Open-Meteo (ERA5) para
@@ -668,4 +775,8 @@ Cada script de ingesta tendrá un comando de ejecución documentado.
 - [API histórica de Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api)
 - [CHIRPS v3: datos diarios y método de desagregación](https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/readme.txt)
 - Funk, C., Peterson, P., Harrison, L., et al. (2026). The Climate Hazards Center Infrared Precipitation with Stations, Version 3. *Scientific Data, 13*, 718. https://doi.org/10.1038/s41597-026-07096-4
+- [Sentinel-1 GRD en el catálogo de Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD)
+- [UN-SPIDER: práctica recomendada para mapear inundaciones con Sentinel-1 en Earth Engine](https://www.un-spider.org/advisory-support/recommended-practices/recommended-practice-google-earth-engine-flood-mapping)
+- Pekel, J.-F., Cottam, A., Gorelick, N., & Belward, A. S. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature, 540*(7633), 418–422. https://doi.org/10.1038/nature20584
+- Lehner, B., Verdin, K., & Jarvis, A. (2008). New global hydrography derived from spaceborne elevation data. *Eos, Transactions American Geophysical Union, 89*(10), 93–94. https://doi.org/10.1029/2008EO100001
 - Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society, 146*(730), 1999–2049. https://doi.org/10.1002/qj.3803
