@@ -16,9 +16,11 @@ Están disponibles el clúster local con HDFS, Kafka y Spark, su comprobación
 funcional, una plantilla de configuración y los pasos para comprobar el
 acceso a Earth Engine. La ingesta geográfica genera el catálogo de las 24
 provincias, sus límites y la densidad de población, con carga verificada en
-HDFS. También está disponible la descarga e inventario de gacetas del MSP.
-La extracción de casos, las ingestas ambientales y el procesamiento
-integrado están pendientes de implementación.
+HDFS. También están disponibles la descarga de gacetas del MSP, la
+extracción de casos provinciales con cobertura parcial documentada, la
+temperatura y humedad de ERA5 (Open-Meteo) y la lluvia de CHIRPS v3, todas
+con carga verificada en HDFS. El agua estancada con Sentinel-1 y el
+procesamiento integrado están pendientes de implementación.
 
 ## Estructura del repositorio
 
@@ -33,10 +35,11 @@ infra/
   pruebas/             # comprobación distribuida de Spark y Parquet
   verificar-cluster.sh # comprobación funcional del clúster
 ingesta/
+  comun/               # pesos de malla, semanas epidemiológicas y carga HDFS
   geo/                 # límites, población y catálogo provincial
   msp/                 # gacetas de dengue y leptospirosis
-  clima/               # temperatura y humedad de Open-Meteo
-  chirps/              # lluvia diaria
+  clima/               # temperatura y humedad ERA5 de Open-Meteo
+  chirps/              # lluvia diaria CHIRPS v3
   sentinel/            # scripts de Earth Engine para Sentinel-1
 spark/
   batch/               # limpieza, integración y variables
@@ -498,11 +501,154 @@ docker compose exec -T namenode hdfs dfs -ls /raw/msp/tablas
 python -m unittest ingesta.msp.test_extraer_casos ingesta.msp.test_tablas_pdf ingesta.msp.test_integracion_casos ingesta.msp.test_subir_hdfs
 ```
 
+## Temperatura y humedad (Open-Meteo, ERA5)
+
+Requiere Python 3.12, acceso a Internet y las salidas de la ingesta de
+cartografía en `data/geo/`. Desde la raíz, con el entorno activado:
+
+```bash
+python -m pip install -r ingesta/clima/requirements.txt
+python -m ingesta.clima.openmeteo descargar
+python -m ingesta.clima.openmeteo procesar
+docker compose up -d --wait namenode datanode
+python -m ingesta.clima.openmeteo cargar
+```
+
+La fuente es la [API histórica de Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api)
+con el modelo `era5` (reanálisis ERA5, malla de 0,25°). Se piden las medias
+diarias `temperature_2m_mean` (°C) y `relative_humidity_2m_mean` (%) en el
+centro de cada celda ERA5 que toca alguna provincia: 432 celdas, con centros
+en múltiplos de 0,25°. El parámetro `elevation=nan` desactiva el reescalado
+por altitud, de modo que cada valor corresponde a la celda completa. Los días
+son civiles locales: `America/Guayaquil` (UTC−5) en el continente y
+`Pacific/Galapagos` (UTC−6) en Galápagos.
+
+El valor provincial es la media de las celdas ponderada por el área
+geodésica WGS84 de su intersección con la provincia. La suma de esas áreas
+se contrasta con el área del catálogo provincial. El periodo empieza el
+29 de diciembre de 2019 (inicio de 2020-SE1) y termina en el último día con
+ambas variables en las dos zonas horarias al iniciar la descarga; ese corte
+queda fijado en
+`solicitudes.json` y se mantiene al reanudar. Los meses más recientes
+pueden proceder de ERA5T, la versión preliminar de ERA5.
+
+El uso gratuito de la API está limitado a 600 llamadas por minuto, 5000 por
+hora y 10 000 por día, con un coste proporcional a días × variables por
+ubicación; el periodo completo cuesta unas 36 llamadas por celda. La descarga
+se divide en lotes de 10 celdas, se limita a 500 por minuto, 4500 por hora y
+9000 por día UTC, y guarda cada respuesta tal como llega. Al alcanzar el
+límite diario termina con código 3 y conserva lo descargado; repetir el
+comando después de las 00:00 UTC continúa con los lotes pendientes. Un
+rechazo por cuota (HTTP 429) detiene la ejecución sin registrar el lote.
+Cada petición se anota antes de enviarse y cuenta para esos límites aunque
+su respuesta se rechace o el lote deba repetirse.
+
+Cada respuesta se valida antes de guardarse: celda devuelta, zona horaria,
+unidades, fechas exactas del periodo y valores presentes y plausibles.
+
+| Ruta bajo `data/clima/` y `/raw/clima/` | Contenido |
+| --- | --- |
+| `celdas_era5.csv` | Provincia, celda, centro y área de la intersección (km²) |
+| `solicitudes.json` | Parámetros, corte, peticiones enviadas con su coste y registro de cada lote: URL, fecha UTC, coste y SHA-256 |
+| `respuestas/lote_NNN.json` | Respuesta original de cada lote |
+| `clima_diario.csv` | `temp_media` (°C) y `humedad_media` (%) diarias por provincia |
+| `clima_semanal.csv` | Medias por semana epidemiológica |
+| `control.json` | Fuente, atribución, periodo, controles y huellas de los archivos |
+
+Atribución: datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/)
+(CC BY 4.0), basados en ERA5 del Copernicus Climate Change Service
+(Hersbach et al., 2020).
+
+## Lluvia diaria (CHIRPS v3)
+
+Requiere las mismas condiciones. Desde la raíz, con el entorno activado:
+
+```bash
+python -m pip install -r ingesta/chirps/requirements.txt
+python -m ingesta.chirps.chirps descargar
+python -m ingesta.chirps.chirps procesar
+docker compose up -d --wait namenode datanode
+python -m ingesta.chirps.chirps cargar
+```
+
+La fuente es [CHIRPS v3.0](https://data.chc.ucsb.edu/products/CHIRPS/v3.0/)
+del Climate Hazards Center (UCSB), producto diario **final** con
+desagregación `rnl`, de dominio público. CHIRPS se calcula por péntadas y
+el valor diario reparte cada total pentadal según la distribución diaria de
+ERA5; las fechas son días civiles UTC. La suma semanal atenúa la
+incertidumbre de ese reparto. Se usa la versión 3 porque el Climate Hazards
+Center anuncia el retiro de CHIRPS v2 en diciembre de 2026 y la copia v2
+publicada en ERDDAP termina el 30 de junio de 2026. No se usan los productos
+preliminares ni la copia de Earth Engine.
+
+Cada día es un GeoTIFF global de 7200 × 2400 píxeles de 0,05°, en float32
+con compresión LZW y una franja por fila. Cada día se lee con una sola
+petición HTTP de varios rangos: el final del archivo, donde está el
+directorio TIFF, y las filas que contienen Ecuador, cuya posición se prevé a
+partir del día anterior con un margen de 1 MB. Si las filas quedan fuera del
+margen, se piden aparte. Se transfieren unos 3 MB por día en lugar de 13 MB.
+Si el servidor no admite varios rangos se usan dos peticiones por día, y si
+el directorio no está al final se localiza desde la cabecera. Comprueba dimensiones,
+compresión, georreferencia y que el archivo no cambie entre rangos (ETag e
+`If-Range`). Los valores deben ser −9999 (sin dato) o estar entre 0 y
+2000 mm. Las peticiones se espacian y la pausa aumenta si el servidor
+responde HTTP 429. Los días se guardan en `cache/` y la descarga se reanuda
+desde el primer día pendiente.
+
+Los píxeles se ponderan por el área geodésica de su intersección con cada
+provincia (8844 píxeles). Los píxeles sin dato se excluyen y la tabla
+diaria informa la fracción del área provincial con dato. El periodo empieza
+el 1 de diciembre de 2019, para disponer de cuatro semanas previas a
+2020-SE1, y termina en el último día final publicado al iniciar la descarga.
+El corte y los días sin archivo quedan fijados en `estado.json`; al reanudar
+no se vuelven a pedir los listados. La caché registra sus ventanas de
+recorte en `cache/ventanas.json` y no se reutiliza con otras.
+
+| Ruta bajo `data/chirps/` y `/raw/chirps/` | Contenido |
+| --- | --- |
+| `pesos_pixeles.csv` | Provincia, píxel, centro y área de la intersección (km²) |
+| `listados/rnl_AAAA.html` | Listados de UCSB usados para determinar los días publicados |
+| `recortes/chirps_v3_rnl_AAAA.npz` | Recortes diarios de Ecuador continental y Galápagos (float32), fechas y ventanas |
+| `descargas.csv` | Procedencia por día: URL, ETag, fecha de modificación, rango leído y SHA-256 |
+| `lluvia_diaria.csv` | `lluvia_mm` diaria por provincia, fracción de área con dato y estado |
+| `lluvia_semanal.csv` | Lluvia acumulada por semana epidemiológica (mm) |
+| `control.json` | Fuente, periodo, ventanas, controles y huellas de los archivos |
+
+Los recortes se leen con `numpy.load(..., allow_pickle=False)`. La carpeta
+`cache/` es local y no se carga en HDFS.
+
+### Semanas y cortes de las series ambientales
+
+Las dos ingestas agregan con el calendario CDC (domingo a sábado) de
+`epiweeks`, igual que los casos. `lluvia_mm` es la suma de siete días;
+`temp_media` y `humedad_media` son la media de siete días. Una semana con
+algún día sin dato, o que excede el periodo descargado, queda con estado
+`incompleta` y sin valor; nunca se rellena con cero. Cada fuente tiene su
+propio corte, registrado en su `control.json` y en
+[fecha de corte de clima y lluvia](docs/fecha-corte-clima.md).
+
+La carga en HDFS retira primero el `control.json` remoto y el recibo local
+`carga_hdfs.json` anteriores, sube los datos, los relee y compara bytes y
+SHA-256, y publica el control al final. Si algo falla, el destino queda sin
+control: los datos no están acreditados y la carga debe repetirse. Ese documento
+se regenera, después de procesar ambas fuentes, con:
+
+```bash
+python -m ingesta.comun.documentar_corte_clima
+```
+
+Comprobaciones:
+
+```bash
+python -m unittest ingesta.comun.test_malla_semanas ingesta.comun.test_hdfs ingesta.comun.test_documentar_corte_clima ingesta.clima.test_openmeteo ingesta.chirps.test_chirps
+docker compose exec -T namenode hdfs dfs -ls /raw/clima /raw/chirps
+```
+
 ## Datos y salidas previstas
 
-Las fuentes previstas son las gacetas del MSP para casos, Open-Meteo para
-temperatura y humedad, CHIRPS desde ERDDAP o UCSB para lluvia, Sentinel-1
-en Earth Engine para agua y cartografía y población de INEC o HDX.
+Las fuentes son las gacetas del MSP para casos, Open-Meteo (ERA5) para
+temperatura y humedad, CHIRPS v3 de UCSB para lluvia, Sentinel-1 en Earth
+Engine para agua y cartografía y población de INEC o HDX.
 
 La arquitectura local incluye las zonas HDFS `/raw`, `/processed` y
 `/models`, Kafka en modo KRaft, Kafka UI y Spark.
@@ -519,3 +665,7 @@ Cada script de ingesta tendrá un comando de ejecución documentado.
 - [Instalación de la API de Python de Earth Engine](https://developers.google.com/earth-engine/guides/python_install)
 - [Autenticación e inicialización de Earth Engine](https://developers.google.com/earth-engine/guides/auth)
 - [earthengine-api 1.7.56 en PyPI](https://pypi.org/project/earthengine-api/1.7.56/)
+- [API histórica de Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api)
+- [CHIRPS v3: datos diarios y método de desagregación](https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/readme.txt)
+- Funk, C., Peterson, P., Harrison, L., et al. (2026). The Climate Hazards Center Infrared Precipitation with Stations, Version 3. *Scientific Data, 13*, 718. https://doi.org/10.1038/s41597-026-07096-4
+- Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society, 146*(730), 1999–2049. https://doi.org/10.1002/qj.3803
