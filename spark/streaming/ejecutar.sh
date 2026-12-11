@@ -11,8 +11,21 @@ if [[ "${1:-}" == pruebas && $# -eq 1 ]]; then
   exit
 fi
 
-docker compose exec -T -e PYTHONDONTWRITEBYTECODE=1 spark-master /opt/spark/bin/spark-submit \
+host=spark-master
+if [[ "${1:-}" == --contenedor ]]; then
+  host="${2:-}"
+  if [[ ! "$host" =~ ^[[:alnum:]][[:alnum:]-]{0,62}$ ]]; then
+    printf 'Indica un nombre de contenedor válido después de --contenedor\n' >&2
+    exit 2
+  fi
+  shift 2
+  ejecutar=(docker compose run --build --detach --rm --no-deps --name "$host" -e PYTHONDONTWRITEBYTECODE=1 spark-demo)
+else
+  ejecutar=(docker compose exec -T -e PYTHONDONTWRITEBYTECODE=1 spark-master /opt/spark/bin/spark-submit)
+fi
+
+"${ejecutar[@]}" \
   --master spark://spark-master:7077 --driver-memory 512m --executor-memory 512m \
-  --conf spark.driver.host=spark-master --conf spark.driver.bindAddress=0.0.0.0 \
+  --conf spark.driver.host="$host" --conf spark.driver.bindAddress=0.0.0.0 \
   --conf spark.cores.max=2 --conf spark.executor.cores=2 --conf spark.sql.shuffle.partitions=8 \
   --py-files "$archivos" /opt/spark-streaming/alertas.py "$@"

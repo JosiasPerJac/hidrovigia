@@ -213,6 +213,14 @@ services:
       retries: 12
       start_period: 15s
 
+  spark-demo:
+    <<: *spark
+    profiles: [demo]
+    restart: "no"
+    mem_limit: 1280m
+    cpus: 1.5
+    entrypoint: [/opt/spark/bin/spark-submit]
+
   dashboard:
     build: ./dashboard
     restart: unless-stopped
