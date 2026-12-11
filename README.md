@@ -23,8 +23,8 @@ porcentaje de agua estancada de Sentinel-1, todas con carga verificada en
 HDFS. Dos trabajos de Spark integran esas fuentes en `/processed/casos`,
 `/processed/clima` y `/processed/features`, en Parquet particionado y
 descritos en el [diccionario de datos](docs/diccionario-datos.md). El
-[informe](docs/informe.md) presenta la introducción, el marco teórico y la
-metodología: arquitectura, fuentes, integración y limitaciones de los datos.
+[informe](docs/informe.md) documenta la arquitectura, la evaluación temporal
+de los modelos, la reproducción histórica y las limitaciones del prototipo.
 
 El trabajo de etiquetado agrega `/processed/etiquetas` con los objetivos de
 brote para dengue y leptospirosis y los detalles del canal endémico.
@@ -63,7 +63,7 @@ dashboard/            # panel local con Streamlit y Plotly
 docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
-  informe.md           # introducción, marco teórico y metodología
+  informe.md           # informe académico y evidencias de ejecución
   diccionario-datos.md # esquema de las salidas de Spark
   fecha-corte*.md      # cortes y cobertura de cada fuente
 data/                  # datos descargados y generados
