@@ -26,6 +26,9 @@ descritos en el [diccionario de datos](docs/diccionario-datos.md). El
 [informe](docs/informe.md) presenta la introducción, el marco teórico y la
 metodología: arquitectura, fuentes, integración y limitaciones de los datos.
 
+El trabajo de etiquetado agrega `/processed/etiquetas` con los objetivos de
+brote para dengue y leptospirosis y los detalles del canal endémico.
+
 ## Estructura del repositorio
 
 ```text
@@ -47,6 +50,7 @@ ingesta/
   sentinel/            # agua estancada con Sentinel-1 en Earth Engine
 spark/
   batch/               # integración y variables con rezagos en Spark
+  ml/                  # canal endémico y etiquetas de brote
 docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
@@ -853,6 +857,50 @@ docker compose exec -T namenode hdfs dfs -cat /processed/features/_control.json
 ```
 
 ![Figura 4. Trabajos batch completados en la interfaz del Spark master](docs/capturas/04-spark-batch.jpg)
+
+## Canal endémico y etiquetas de brote
+
+Con el clúster en marcha y `/processed/features` cargado en HDFS, ejecuta:
+
+```bash
+bash spark/ml/ejecutar.sh pruebas
+bash spark/ml/ejecutar.sh etiquetas
+docker compose exec -T namenode hdfs dfs -cat /processed/etiquetas/_control.json
+```
+
+En Windows con Git Bash, exporta `MSYS_NO_PATHCONV=1` antes de ejecutar los comandos.
+
+El canal se calcula por provincia, enfermedad y semana epidemiológica con la
+media más dos desviaciones estándar muestrales, a partir de casos observados
+de 2020 a 2024. Se emplea el primer radio que reúne al menos tres años
+distintos con observaciones: la misma semana, hasta una semana a cada lado
+o hasta dos semanas a cada lado. Diciembre y enero son contiguos en la
+ventana estacional de cada año de referencia. En años de 52 semanas, la
+semana 53 se representa entre la semana 52 y la 1 para buscar vecinas.
+
+Al etiquetar un año de 2020 a 2024, se excluyen sus observaciones de la
+referencia que se usa para evaluarlo. En 2025 y 2026 se usa toda la
+referencia de 2020 a 2024 y se aplica el mismo canal a ambos años.
+
+Un conteo semanal por encima de su umbral confirma un brote. La etiqueta en
+`t` vale `1` si se confirma un brote en `t+2`, `t+3` o `t+4`. Vale `0`
+si se evaluaron las tres semanas y ninguna superó su umbral. Queda nula
+cuando falta evidencia para ambos resultados. Las filas de entrenamiento
+cuyo horizonte cruza a 2025 también quedan sin etiqueta, para que los
+datos de 2025–2026 se reserven para la prueba.
+
+La salida conserva las claves de `/processed/features` y se particiona por
+`anio` y `semana_epi`. Para cada enfermedad (sufijos `_dengue` y `_lepto`)
+incluye `etiqueta`, el `umbral` de la semana de la fila, el `radio` en semanas
+usado para ese umbral, el número de `anios` distintos y las `observaciones`
+usadas. `_control.json` registra el origen y el conteo anual de etiquetas
+positivas, negativas e indeterminadas. Las columnas de umbral y cobertura
+sirven para auditar las etiquetas. Las variables predictoras se toman de
+`/processed/features`.
+
+Esta salida usa el período de referencia del modelo final. Si se reserva
+2024 para ajustar hiperparámetros, ese ensayo requiere recalcular el canal
+con 2020–2023 y mantener los horizontes de entrenamiento dentro de ese corte.
 
 ## Datos y salidas
 

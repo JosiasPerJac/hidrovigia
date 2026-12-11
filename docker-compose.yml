@@ -24,6 +24,7 @@ x-spark: &spark
     - ./infra/hadoop/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
     - ./infra/pruebas:/opt/infra/pruebas:ro
     - ./spark/batch:/opt/spark-batch:ro
+    - ./spark/ml:/opt/spark-ml:ro
 
 services:
   namenode:
