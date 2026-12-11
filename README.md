@@ -5,6 +5,8 @@ Proyecto académico de alerta temprana de brotes de **dengue** y
 el riesgo con 2 a 4 semanas de anticipación y entregar un ranking de
 provincias a intervenir.
 
+Para ejecutar el recorrido completo, sigue la [demo local](#repetir-la-demo). El [guion del video](docs/guion-video.md) indica qué mostrar en pantalla.
+
 - **Unidad de análisis:** provincia × semana epidemiológica, para las 24
   provincias del país.
 - **Entrenamiento previsto:** 2020–2024.
@@ -60,6 +62,7 @@ spark/
 kafka/
   productores/        # reproducción de históricos y verificación en Kafka
 dashboard/            # panel local con Streamlit y Plotly
+demo/                 # arranque, reproducción y verificación de la demo
 docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
@@ -1059,6 +1062,107 @@ de `/processed/casos` y `/processed/clima`, y los lotes de
 define `HIDROVIGIA_ALERTAS` con la ruta de sus alertas en `.env` y vuelve a
 levantar el dashboard. La [captura del panel](docs/capturas/07-dashboard.png)
 muestra los tres componentes con datos de una reproducción real.
+
+## Repetir la demo
+
+La demo reproduce **2025-SE06 a 2025-SE12**. Las primeras cuatro semanas
+aportan antecedentes. Spark calcula alertas para 2025-SE10, SE11 y SE12.
+El resultado esperado son **168 mensajes en cada tópico de entrada** y
+**144 alertas** para 24 provincias, tres semanas y dos enfermedades.
+
+### Preparación desde un clúster limpio
+
+Ejecuta los bloques desde la raíz del repositorio. En Windows usa Git Bash y
+ejecuta `export MSYS_NO_PATHCONV=1` antes de los comandos de Docker.
+
+```bash
+docker compose up -d --build --wait --wait-timeout 240
+```
+
+Si ya están cargados `/processed/{casos,clima,features}`, `/raw/geo` y
+`/models/hidrovigia`, pasa a [Ejecutar y verificar](#ejecutar-y-verificar).
+Para una instalación nueva, coloca el paquete de datos de entrega en
+`data/hidrovigia-datos-v1-handoff.tar.gz`. El histórico y los modelos se
+mantienen fuera de Git. Si dispones solo de las fuentes originales, sigue
+las ingestas y el [procesamiento batch](#integración-y-variables-con-spark)
+de este README antes de entrenar los modelos.
+
+Con el paquete de entrega y las cuatro rutas de destino aún sin crear:
+
+```bash
+paquete=data/hidrovigia-datos-v1-handoff.tar.gz
+printf '%s  %s\n' c5faa39f885230cb2f75aeed9bb093e5ff00eaac895d72760af87b8e63e789bb "$paquete" | sha256sum -c -
+```
+
+Continúa cuando la comprobación de la huella indique `OK`:
+
+```bash
+temporal=$(docker compose exec -T namenode mktemp -d /tmp/hidrovigia-demo.XXXXXXXX)
+docker compose cp "$paquete" "namenode:$temporal/paquete.tar.gz"
+docker compose exec -T namenode bash -s -- "$temporal" <<'BASH'
+set -euo pipefail
+temporal=$1
+[[ "$temporal" =~ ^/tmp/hidrovigia-demo\.[[:alnum:]]{8}$ ]]
+trap 'rm -rf -- "$temporal"' EXIT
+for ruta in /processed/casos /processed/clima /processed/features /raw/geo; do
+  if hdfs dfs -test -e "$ruta"; then
+    printf 'La ruta %s ya existe. Reutiliza los datos cargados.\n' "$ruta" >&2
+    exit 1
+  fi
+done
+tar -xzf "$temporal/paquete.tar.gz" -C "$temporal"
+datos="$temporal/hidrovigia-datos-v1-handoff"
+hdfs dfs -put -t 8 "$datos"/processed/{casos,clima,features} /processed/
+hdfs dfs -put "$datos/raw/geo" /raw/
+hdfs dfs -count /processed/{casos,clima,features} /raw/geo
+BASH
+```
+
+La carga debe mostrar 363 archivos en casos, 363 en clima, 359 en variables
+y tres en geografía. Después genera las etiquetas y entrena los modelos:
+
+```bash
+bash spark/ml/ejecutar.sh etiquetas
+bash spark/ml/ejecutar.sh modelos
+```
+
+### Ejecutar y verificar
+
+Usa el mismo identificador en los tres comandos. Genera uno nuevo cuando
+quieras repetir el recorrido completo.
+
+```bash
+id="demo-$(date +%Y%m%d-%H%M%S)"
+bash demo/ejecutar.sh iniciar "$id"
+```
+
+1. Abre el [tablero de la demo](http://localhost:8502/). Antes de publicar
+   debe mostrar que aún no hay alertas. Deja también abiertas [Kafka UI](http://localhost:8082/)
+   y la [interfaz de Spark](http://localhost:8080/). Spark muestra la
+   aplicación `hidrovigia-alertas` al conectarse.
+2. En la misma terminal ejecuta `bash demo/ejecutar.sh reproducir "$id"`.
+   El productor espera 4 segundos entre semanas y muestra cuántos mensajes
+   confirmó Kafka. En Kafka UI, la cabecera `reproduccion_id` identifica
+   los mensajes del ensayo.
+3. En el tablero selecciona «Última disponible». En cuanto Spark complete
+   un lote, el mapa, el ranking y la serie aparecerán con la reproducción
+   de la demo. Puedes seguir el cálculo en otra terminal con
+   `docker logs -f hidrovigia-flujo-ID`, reemplazando `ID` por el identificador completo.
+4. Ejecuta `bash demo/ejecutar.sh verificar "$id"` después de que termine
+   el productor. El verificador contrasta ambos tópicos con HDFS, detiene
+   el driver continuo de esta demo, procesa los offsets pendientes y
+   comprueba las **144 alertas en HDFS y Kafka**, sin duplicados. El
+   tablero de la demo queda visible para revisar el resultado.
+5. Para cerrar el ensayo, ejecuta `bash demo/ejecutar.sh detener "$id"`.
+   El tablero principal sigue en el puerto 8501. Los resultados del ensayo
+   quedan en `/streaming/<id>/alertas` y identificados en Kafka.
+
+Si el puerto 8502 está ocupado por otro ensayo, ciérralo con `detener` y su
+identificador. Si se interrumpe una reproducción después de iniciarla,
+usa un identificador nuevo para el siguiente ensayo.
+
+**Video.** El [guion de grabación](docs/guion-video.md) propone una toma de
+8 minutos y 20 segundos. Enlace de publicación pendiente.
 
 ## Datos y salidas
 
