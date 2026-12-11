@@ -28,6 +28,7 @@ metodología: arquitectura, fuentes, integración y limitaciones de los datos.
 
 El trabajo de etiquetado agrega `/processed/etiquetas` con los objetivos de
 brote para dengue y leptospirosis y los detalles del canal endémico.
+Los productores reproducen los históricos de casos y clima en Kafka.
 
 ## Estructura del repositorio
 
@@ -51,6 +52,8 @@ ingesta/
 spark/
   batch/               # integración y variables con rezagos en Spark
   ml/                  # etiquetas de brote, entrenamiento y evaluación
+kafka/
+  productores/        # reproducción de históricos y verificación en Kafka
 docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
@@ -941,6 +944,46 @@ GBT tuvo la mayor AUC ROC y Random Forest alertó en las 371 filas. Para
 leptospirosis, GBT encontró más brotes y produjo más falsas alertas al
 umbral de 0,5. La [captura de métricas](docs/capturas/06-metricas-modelos.png)
 recoge los resultados publicados de los cuatro modelos.
+
+## Reproducir casos y clima en Kafka
+
+Con `/processed/casos` y `/processed/clima` cargados en HDFS, levanta el
+clúster con la imagen de Spark que incluye el cliente Kafka:
+
+```bash
+docker compose up -d --build --wait
+bash kafka/productores/ejecutar.sh pruebas
+bash kafka/productores/ejecutar.sh ambos --desde 2025-SE01 --hasta 2025-SE03 --pausa 1
+```
+
+Usa `casos` o `clima` en lugar de `ambos` para ejecutar un solo productor.
+Sin fechas se usa todo el rango disponible de las fuentes elegidas. `--pausa`
+indica los segundos entre semanas y admite `0` para reproducir sin espera
+adicional. En Git Bash de Windows, exporta `MSYS_NO_PATHCONV=1` antes de ejecutar.
+
+Cada semana se publican 24 mensajes por tópico, uno por provincia. Los
+mensajes de `casos-reportados` incluyen `casos_dengue` y `casos_lepto`. Los de
+`clima` incluyen `lluvia_mm`, `temp_media`, `humedad_media`, `pct_agua`,
+`agua_imputada` y `n_imagenes_s1`. Ambos usan `provincia_cod`, `anio` y
+`semana_epi` en el JSON y `provincia_cod` como clave de Kafka. Los faltantes
+del histórico se publican como `null`. El productor espera la confirmación
+de Kafka antes de enviar la siguiente semana.
+
+Cada ejecución registra un `reproduccion_id` en la cabecera Kafka. Para
+verificar la anterior, copia su identificador y conserva el mismo modo y
+rango de semanas. El verificador lee los tópicos y compara el contenido y
+el orden por provincia con los datos de HDFS:
+
+```bash
+bash kafka/productores/ejecutar.sh ambos --desde 2025-SE01 --hasta 2025-SE03 --verificar-id ID_IMPRESO
+```
+
+Una ejecución nueva añade eventos al tópico. Si una ejecución se interrumpe,
+los mensajes ya confirmados siguen en Kafka. Para repetir un rango completo,
+usa un identificador nuevo y filtra la reproducción deseada por su cabecera.
+La reproducción se puede observar en [Kafka UI](http://localhost:8082/).
+La [captura de Kafka](docs/capturas/05-kafka-mensajes.png) muestra ambos
+tópicos durante una ejecución del histórico.
 
 ## Datos y salidas
 
