@@ -26,6 +26,7 @@ x-spark: &spark
     - ./infra/pruebas:/opt/infra/pruebas:ro
     - ./spark/batch:/opt/spark-batch:ro
     - ./spark/ml:/opt/spark-ml:ro
+    - ./kafka/productores:/opt/productores:ro
 
 services:
   namenode:
