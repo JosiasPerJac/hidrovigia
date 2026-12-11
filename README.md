@@ -50,7 +50,7 @@ ingesta/
   sentinel/            # agua estancada con Sentinel-1 en Earth Engine
 spark/
   batch/               # integración y variables con rezagos en Spark
-  ml/                  # canal endémico y etiquetas de brote
+  ml/                  # etiquetas de brote, entrenamiento y evaluación
 docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
@@ -901,6 +901,46 @@ sirven para auditar las etiquetas. Las variables predictoras se toman de
 Esta salida usa el período de referencia del modelo final. Si se reserva
 2024 para ajustar hiperparámetros, ese ensayo requiere recalcular el canal
 con 2020–2023 y mantener los horizontes de entrenamiento dentro de ese corte.
+
+## Entrenamiento y evaluación temporal
+
+Con las variables y etiquetas disponibles en HDFS:
+
+```bash
+docker compose up -d --build --wait
+bash spark/ml/ejecutar.sh modelos
+docker compose exec -T namenode hdfs dfs -cat /models/hidrovigia/metricas.json
+```
+
+La comparación usa Random Forest y GBT de Spark MLlib para cada enfermedad.
+Cada clasificador recibe la semana epidemiológica, los casos presentes y sus
+rezagos, la lluvia presente y sus rezagos, temperatura, humedad, agua
+estancada y densidad de población. Los casos ausentes se representan con
+`-1` en el pipeline guardado. Las filas con etiqueta indeterminada quedan
+fuera del ajuste y de la evaluación. Los pesos se calculan por separado en
+cada entrenamiento como `n / (2 × n_clase)`.
+
+Para el ajuste se reserva 2024 y se vuelve a etiquetar con la referencia
+2020–2023. Se comparan profundidades 3 y 5 y umbrales de 0,2 a 0,8. La
+selección prioriza F2, que da más peso al recall, y desempata por recall, F1 y
+área bajo la curva ROC. Si el corte interno carece de alguna clase, ambos
+algoritmos usan profundidad 3 y umbral 0,5. En ese caso, Random Forest es el
+modelo provisional desde antes de la prueba.
+
+Con esa configuración se entrena de nuevo con 2020–2024. Los modelos se
+guardan y se recargan para predecir el período de prueba 2025–2026. `metricas.json`
+registra la cobertura efectiva por enfermedad y año, el umbral, recall,
+precisión, F1, F2, AUC ROC y la matriz de confusión de cada candidato.
+Cualquier modelo del directorio se puede cargar con `PipelineModel.load`.
+Para obtener la alerta binaria, se compara `probability[1]` con el umbral
+registrado para ese modelo.
+
+En la ejecución de referencia, las 371 filas evaluables de dengue son de
+2025. Las 518 de leptospirosis incluyen 266 de 2025 y 252 de 2026. En dengue,
+GBT tuvo la mayor AUC ROC y Random Forest alertó en las 371 filas. Para
+leptospirosis, GBT encontró más brotes y produjo más falsas alertas al
+umbral de 0,5. La [captura de métricas](docs/capturas/06-metricas-modelos.png)
+recoge los resultados publicados de los cuatro modelos.
 
 ## Datos y salidas
 
