@@ -29,6 +29,8 @@ metodología: arquitectura, fuentes, integración y limitaciones de los datos.
 El trabajo de etiquetado agrega `/processed/etiquetas` con los objetivos de
 brote para dengue y leptospirosis y los detalles del canal endémico.
 Los productores reproducen los históricos de casos y clima en Kafka.
+Spark Structured Streaming consume los dos tópicos y guarda las alertas en
+HDFS y Kafka.
 
 ## Estructura del repositorio
 
@@ -52,6 +54,7 @@ ingesta/
 spark/
   batch/               # integración y variables con rezagos en Spark
   ml/                  # etiquetas de brote, entrenamiento y evaluación
+  streaming/           # unión de casos y clima, inferencia y alertas
 kafka/
   productores/        # reproducción de históricos y verificación en Kafka
 docs/
@@ -984,6 +987,50 @@ usa un identificador nuevo y filtra la reproducción deseada por su cabecera.
 La reproducción se puede observar en [Kafka UI](http://localhost:8082/).
 La [captura de Kafka](docs/capturas/05-kafka-mensajes.png) muestra ambos
 tópicos durante una ejecución del histórico.
+
+## Calcular alertas con Spark Structured Streaming
+
+Carga el catálogo provincial en `/raw/geo`, los modelos en
+`/models/hidrovigia` y publica una reproducción de casos y clima. Para
+procesar sus mensajes disponibles y terminar, ejecuta:
+
+```bash
+docker compose up -d --build --wait
+bash spark/streaming/ejecutar.sh pruebas
+bash spark/streaming/ejecutar.sh --hasta-agotar --reproduccion-id ID_IMPRESO
+bash spark/streaming/ejecutar.sh --verificar
+```
+
+En Git Bash de Windows, exporta `MSYS_NO_PATHCONV=1` primero. Sin
+`--hasta-agotar`, Spark comprueba cada 15 segundos si llegaron mensajes.
+El directorio por defecto es `/streaming/riesgo`. Para cambiar los modelos
+o la reproducción seleccionada, usa otro `--estado` y conserva ese mismo
+parámetro al verificar. Para escuchar todas las reproducciones en el mismo
+flujo, omite `--reproduccion-id` al iniciar un directorio nuevo. Los eventos
+de reproducciones distintas tienen claves de unión independientes.
+
+Spark une casos y clima por identificador de reproducción, provincia y
+semana CDC. Agrega la densidad del catálogo provincial y reconstruye los
+rezagos exactos de las cuatro semanas anteriores. Una reproducción parcial
+requiere incluir cuatro semanas de antecedentes antes de la primera semana
+que quieras evaluar. Los casos faltantes siguen el tratamiento de los
+modelos de G2. La predicción requiere clima y lluvia con valores válidos.
+
+El flujo lee la selección de `metricas.json`. Con los modelos publicados de
+referencia usa GBT para dengue y Random Forest provisional para leptospirosis.
+El riesgo es alto cuando la probabilidad alcanza el umbral elegido en G2,
+medio desde la mitad del umbral y bajo por debajo de la mitad. El umbral
+completo es el que se evaluó en G2. La mitad es una regla operativa del
+prototipo para distinguir los dos niveles inferiores.
+
+- Kafka recibe las alertas en `alertas-riesgo`, con `alerta_id` como clave.
+- HDFS conserva el mismo contenido en `/streaming/riesgo/alertas` como Parquet
+  por lote. Incluye reproducción, provincia, semana, fecha de inicio,
+  enfermedad (`dengue` o `lepto`), probabilidad, nivel, umbral y modelo.
+- El checkpoint conserva los offsets. Si falla la entrega a Kafka, el
+  reintento recupera el lote guardado de HDFS. Un fallo después de enviar al
+  broker y antes de registrar la confirmación puede repetir el mensaje en
+  Kafka. El consumidor puede deduplicarlo por `alerta_id`.
 
 ## Datos y salidas
 
