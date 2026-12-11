@@ -10,7 +10,8 @@ x-hadoop: &hadoop
     HADOOP_HEAPSIZE_MAX: "256"
 
 x-spark: &spark
-  image: apache/spark:3.5.10-java17-python3@sha256:f1110dcf657da69b714af4c5aa91655f966570f0bd4c3c78e5ea31163b47bb3c
+  build:
+    context: ./spark/ml
   restart: unless-stopped
   stop_grace_period: 30s
   environment: &spark-environment
