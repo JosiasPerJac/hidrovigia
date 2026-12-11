@@ -31,6 +31,8 @@ brote para dengue y leptospirosis y los detalles del canal endémico.
 Los productores reproducen los históricos de casos y clima en Kafka.
 Spark Structured Streaming consume los dos tópicos y guarda las alertas en
 HDFS y Kafka.
+El dashboard local muestra el mapa provincial, el ranking de alertas y la
+serie semanal de casos y lluvia.
 
 ## Estructura del repositorio
 
@@ -57,6 +59,7 @@ spark/
   streaming/           # unión de casos y clima, inferencia y alertas
 kafka/
   productores/        # reproducción de históricos y verificación en Kafka
+dashboard/            # panel local con Streamlit y Plotly
 docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
@@ -80,9 +83,9 @@ docker compose up -d
 docker compose ps --all
 ```
 
-La primera ejecución construye las imágenes de HDFS e inicio. El arranque
+La primera ejecución construye las imágenes de HDFS, inicio, Spark y el dashboard. El arranque
 espera a que HDFS y Kafka estén disponibles antes de crear sus zonas y
-tópicos; después inicia Spark. Los seis servicios deben quedar saludables.
+tópicos; después inicia Spark. Los siete servicios deben quedar saludables.
 El contenedor `init` termina con **Exited (0)**: indica que completó su
 trabajo.
 
@@ -102,10 +105,11 @@ docker compose up -d --wait --wait-timeout 240
 | Kafka UI | `ghcr.io/kafbat/kafka-ui:v1.5.1` | 512 MiB |
 | Spark master, Java 17 y Python 3 | `apache/spark:3.5.10-java17-python3` | 1280 MiB |
 | Spark worker, Java 17 y Python 3 | `apache/spark:3.5.10-java17-python3` | 2048 MiB |
+| Dashboard, Streamlit | `python:3.12-slim-bookworm` | 640 MiB |
 | Inicio, ejecución temporal | Hadoop 3.5.0 y herramientas Kafka 4.1.2 | 512 MiB |
 
 Las imágenes base están fijadas por versión y digest SHA-256 en el Compose
-y los Dockerfiles. Los límites suman 6016 MiB en los servicios permanentes,
+y los Dockerfiles. Los límites suman 6656 MiB en los servicios permanentes,
 con 512 MiB adicionales durante el inicio. El worker ofrece 2 núcleos y
 1024 MiB a los ejecutores de Spark. El código de `spark/batch` se monta en
 modo de solo lectura en `/opt/spark-batch` dentro de los contenedores de
@@ -119,6 +123,7 @@ Spark.
 | Spark master | [localhost:8080](http://localhost:8080) |
 | Spark worker | [localhost:8081](http://localhost:8081) |
 | Kafka UI, consulta de tópicos y mensajes | [localhost:8082](http://localhost:8082) |
+| Dashboard de riesgo provincial | [localhost:8501](http://localhost:8501) |
 | Kafka desde el equipo anfitrión | `localhost:9092` |
 
 Los puertos publicados se limitan a `127.0.0.1`. Kafka UI funciona en modo
@@ -1031,6 +1036,29 @@ prototipo para distinguir los dos niveles inferiores.
   reintento recupera el lote guardado de HDFS. Un fallo después de enviar al
   broker y antes de registrar la confirmación puede repetir el mensaje en
   Kafka. El consumidor puede deduplicarlo por `alerta_id`.
+
+## Dashboard de riesgo provincial
+
+Con los datos históricos y al menos un lote del flujo de alertas en HDFS:
+
+```bash
+docker compose up -d --build --wait dashboard
+```
+
+Abre [el dashboard en localhost](http://localhost:8501/). El filtro de
+enfermedad, reproducción y semana se aplica al mapa y al ranking. El filtro
+de provincia y la ventana histórica controlan la gráfica de casos vs.
+lluvia. Los casos sin verificación quedan como huecos en la gráfica. La
+opción «Última disponible» sigue la semana más reciente de la reproducción
+elegida. El panel vuelve a consultar las alertas cada 15 segundos mientras
+la sesión del navegador está abierta.
+
+El panel lee los polígonos de `/raw/geo/limites_provincias.geojson`, las series
+de `/processed/casos` y `/processed/clima`, y los lotes de
+`/streaming/riesgo/alertas`. Para un flujo iniciado con otro `--estado`,
+define `HIDROVIGIA_ALERTAS` con la ruta de sus alertas en `.env` y vuelve a
+levantar el dashboard. La [captura del panel](docs/capturas/07-dashboard.png)
+muestra los tres componentes con datos de una reproducción real.
 
 ## Datos y salidas
 
