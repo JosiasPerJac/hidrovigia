@@ -1,0 +1,47 @@
+:root {
+  --tinta: #172f37;
+  --secundario: #536c73;
+  --borde: #dae8e8;
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbar"] { display: none; }
+[data-testid="stMainBlockContainer"] { max-width: 1500px; padding-top: 2rem; padding-bottom: 2.5rem; }
+.portada {
+  background: #12343d;
+  border-radius: 15px;
+  padding: 20px 28px 19px;
+  color: #f5fcfc;
+  border-left: 5px solid #64c2ae;
+}
+.marca { color: #a7eadc; font-size: 15px; font-weight: 720; letter-spacing: .035em; }
+.portada h1 { color: #fff; font-size: clamp(24px, 3.1vw, 37px); margin: 2px 0 4px; padding: 0; line-height: 1.25; }
+.portada p { color: #d2e9e8; margin: 0; font-size: 15px; }
+.resumen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.resumen-celda { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 9px;
+  background: white; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 15px; }
+.resumen-celda i { display: block; width: 9px; height: 9px; border-radius: 50%; }
+.resumen-celda span { font-size: 13px; font-weight: 640; color: var(--secundario); }
+.resumen-celda strong { font-size: 25px; font-variant-numeric: tabular-nums; line-height: 1; }
+[data-testid="stVerticalBlockBorderWrapper"], [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] {
+  border-color: var(--borde);
+}
+.st-key-panel_mapa, .st-key-panel_ranking, .st-key-panel_serie { background: white; border-radius: 12px; }
+.ranking { max-height: 403px; overflow: auto; border: 1px solid var(--borde); border-radius: 9px; }
+.ranking table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.ranking thead th { position: sticky; top: 0; z-index: 1; background: #edf5f4; color: var(--secundario); }
+.ranking td, .ranking th { padding: 9px 8px; border-bottom: 1px solid #e9f0f0; text-align: left; }
+.ranking tbody tr:nth-child(even) { background: #f6faf9; }
+.ranking tr.fila-activa { background: #def2ee; }
+.ranking tr.fila-activa th { color: #075f58; }
+.ranking th:last-child, .ranking td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ranking tbody th { min-width: 95px; font-weight: 620; }
+.nivel { display: inline-block; padding: 2px 7px; border-radius: 14px; font-weight: 650; white-space: nowrap; }
+.nivel-alto { background: #fae7e3; color: #8d3429; }
+.nivel-medio { background: #fff1d4; color: #694800; }
+.nivel-bajo { background: #e0f2ec; color: #1f6257; }
+@media (max-width: 650px) {
+  [data-testid="stMainBlockContainer"] { padding: 1rem 0.9rem 2rem; }
+  .portada { padding: 16px 18px; }
+  .resumen { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .resumen-celda { padding: 8px; gap: 6px; }
+}
