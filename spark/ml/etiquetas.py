@@ -119,11 +119,7 @@ def resumen_etiquetas(df):
     return {str(fila.anio): {c: fila[c] for c in fila.asDict() if c != "anio"} for fila in filas}
 
 
-def ejecutar(spark, processed):
-    processed = processed.rstrip("/")
-    origen = f"{processed}/features"
-    _, huella = leer_json(spark, f"{origen}/_control.json")
-    features = spark.read.parquet(origen).select(*CLAVES, *ENFERMEDADES.values()).cache()
+def indexar_semanas(spark, features, origen):
     extremos = features.agg(F.min("anio").alias("inicio"), F.max("anio").alias("fin")).first()
     if extremos.inicio is None:
         raise ErrorDatos(f"{origen} está vacío")
@@ -143,13 +139,26 @@ def ejecutar(spark, processed):
         features.groupBy(*CLAVES).count().filter(F.col("count") > 1),
         f"{origen} tiene claves repetidas",
     )
+    return indexadas
+
+
+def evaluar_semanas(spark, indexadas, fin_referencia):
     casos = casos_por_enfermedad(indexadas)
-    canal = calcular_canal(spark, casos)
-    semanales = (
-        casos.withColumn("anio_canal", F.least(F.col("anio"), F.lit(FIN_REFERENCIA + 1)))
+    canal = calcular_canal(spark, casos, fin=fin_referencia)
+    return (
+        casos.withColumn("anio_canal", F.least(F.col("anio"), F.lit(fin_referencia + 1)))
         .join(canal, ["provincia_cod", "enfermedad", "anio_canal", "semana_epi"], "left")
-        .withColumn("brote", (F.col("casos") > F.col("umbral")).cast("int")).cache()
+        .withColumn("brote", (F.col("casos") > F.col("umbral")).cast("int"))
     )
+
+
+def ejecutar(spark, processed):
+    processed = processed.rstrip("/")
+    origen = f"{processed}/features"
+    _, huella = leer_json(spark, f"{origen}/_control.json")
+    features = spark.read.parquet(origen).select(*CLAVES, *ENFERMEDADES.values()).cache()
+    indexadas = indexar_semanas(spark, features, origen)
+    semanales = evaluar_semanas(spark, indexadas, FIN_REFERENCIA).cache()
     etiquetas = calcular_etiquetas(semanales).cache()
     filas = features.count()
 
