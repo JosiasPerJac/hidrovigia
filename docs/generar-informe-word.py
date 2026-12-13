@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.text import WD_ALIGN_PARAGRAPH as A, WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH as A, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -76,6 +76,18 @@ for nombre in ("Número de elemento", "Título de elemento", "Nota APA"):
     doc.styles[nombre].paragraph_format.line_spacing = Pt(22)
 configurar_estilo("Celda APA", puntos=11, espacio=1.05)
 configurar_estilo("Marca de página", puntos=10, espacio=1)
+configurar_estilo("Código de asignatura", fuente="Times New Roman", puntos=11,
+                  espacio=1.15, alineacion=A.CENTER)
+for nivel in range(1, 4):
+    nombre = f"TOC {nivel}"
+    if nombre not in doc.styles:
+        doc.styles.add_style(nombre, WD_STYLE_TYPE.PARAGRAPH, builtin=True)
+    estilo = configurar_estilo(nombre)
+    formato = estilo.paragraph_format
+    formato.left_indent = Inches(.25 * (nivel - 1))
+    formato.first_line_indent = Pt(0)
+    formato.line_spacing = Pt(22)
+    formato.tab_stops.add_tab_stop(Inches(6.5), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
 configurar_estilo("Carátula", fuente="Times New Roman", puntos=14, espacio=1.15, alineacion=A.CENTER)
 configurar_estilo("Institución", fuente="Times New Roman", puntos=16, espacio=1.15,
                   alineacion=A.CENTER, negrita=True)
@@ -83,6 +95,16 @@ configurar_estilo("Título de carátula", fuente="Times New Roman", puntos=22, e
                   alineacion=A.CENTER, cursiva=True)
 configurar_estilo("Tipo de informe", fuente="Times New Roman", puntos=16, espacio=1.1,
                   alineacion=A.CENTER, negrita=True).font.color.rgb = RGBColor.from_string("741631")
+
+def campo_word(parrafo, instruccion):
+    parrafo.add_run()._r.append(xml("fldChar", fldCharType="begin", dirty="true"))
+    codigo = xml("instrText")
+    codigo.set(qn("xml:space"), "preserve")
+    codigo.text = f" {instruccion} "
+    parrafo.add_run()._r.append(codigo)
+    parrafo.add_run()._r.append(xml("fldChar", fldCharType="separate"))
+    parrafo.add_run()._r.append(xml("fldChar", fldCharType="end"))
+
 
 def regla(parrafo, borde):
     bordes = xml("pBdr")
@@ -149,7 +171,9 @@ encabezado._p.append(campo)
 pie = seccion.footer.paragraphs[0]
 pie.style = "Marca de página"
 pie.paragraph_format.tab_stops.add_tab_stop(Inches(6.5), WD_TAB_ALIGNMENT.RIGHT)
-pie.add_run(f"{asignatura}\t{autores}")
+nombre_asignatura, _, codigo_asignatura = asignatura.rpartition(" (")
+codigo_asignatura = codigo_asignatura.removesuffix(")")
+pie.add_run(f"{nombre_asignatura}\t{autores}")
 regla(pie, "top")
 
 def portada_linea(valor, estilo="Carátula", antes=0):
@@ -161,13 +185,15 @@ parrafo = portada_linea("", antes=8)
 parrafo.paragraph_format.line_spacing = 1
 ilustracion(parrafo, logo, "Emblema de la Universidad Espíritu Santo", height=Inches(1.34))
 portada_linea(universidad.upper(), "Institución", 15)
-portada_linea(asignatura, antes=5)
-portada_linea(titulo, "Título de carátula", 53)
+portada_linea(nombre_asignatura, antes=5)
+portada_linea(codigo_asignatura, "Código de asignatura", 5)
+portada_linea(titulo, "Título de carátula", 42)
 portada_linea("INFORME DE PROYECTO", "Tipo de informe", 34)
 portada_linea("PRESENTADO POR", "Tipo de informe", 37)
 portada_linea(autores, antes=7)
-portada_linea(docente, antes=18)
-portada_linea(fecha, antes=14)
+portada_linea("DOCENTE", "Tipo de informe", 18)
+portada_linea(docente.removeprefix("Profesor "), antes=7)
+portada_linea(fecha, antes=17)
 distintivos = portada_linea("", antes=37)
 distintivos.alignment = A.LEFT
 distintivos.paragraph_format.line_spacing = 1
@@ -224,6 +250,10 @@ def figura(markdown, numero):
     p.paragraph_format.keep_with_next = True
     ilustracion(p, str(ruta), alt, width=Pt(ancho * escala))
 
+indice = texto("Índice", "Título del cuerpo")
+indice.paragraph_format.page_break_before = True
+campo_word(doc.add_paragraph(style="TOC 1"), r'TOC \o "1-3" \h \f H')
+
 i = inicio_resumen
 referencias = resumen = False
 while i < len(bloques):
@@ -234,6 +264,8 @@ while i < len(bloques):
         p = texto(titulo if bloque == "## Introducción" else bloque[3:],
                   "Título del cuerpo" if bloque == "## Introducción" else "Heading 1")
         p.paragraph_format.page_break_before = True
+        if bloque == "## Introducción":
+            campo_word(p, r'TC "Introducción" \f H \l "1"')
     elif bloque.startswith("#"):
         nivel, nombre = bloque.split(" ", 1)
         texto(nombre, f"Heading {len(nivel)-1}")
