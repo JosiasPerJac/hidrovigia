@@ -1190,6 +1190,13 @@ usa un identificador nuevo para el siguiente ensayo.
 **Video.** El [guion de grabación](docs/guion-video.md) propone una toma de
 8 minutos y 20 segundos. Enlace de publicación pendiente.
 
+## Créditos de los paisajes
+
+Las ilustraciones de la portada fueron generadas con OpenAI Image Generation
+para HidroVigía a partir de descripciones del río Napo (`dashboard/napo.jpg`)
+y del volcán Cotopaxi (`dashboard/cotopaxi.jpg`). Son interpretaciones visuales
+sintéticas. [Términos de uso de OpenAI](https://openai.com/policies/terms-of-use/).
+
 ## Generar el informe
 
 El informe se escribe en `docs/informe.md`. Las figuras se insertan después
