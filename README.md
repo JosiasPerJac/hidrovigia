@@ -1048,13 +1048,18 @@ Con los datos históricos y al menos un lote del flujo de alertas en HDFS:
 docker compose up -d --build --wait dashboard
 ```
 
-Abre [el dashboard en localhost](http://localhost:8501/). El filtro de
-enfermedad, reproducción y semana se aplica al mapa y al ranking. El filtro
-de provincia y la ventana histórica controlan la gráfica de casos vs.
-lluvia. Los casos sin verificación quedan como huecos en la gráfica. La
-opción «Última disponible» sigue la semana más reciente de la reproducción
-elegida. El panel vuelve a consultar las alertas cada 15 segundos mientras
-la sesión del navegador está abierta.
+Abre [el dashboard en localhost](http://localhost:8501/). Elige la enfermedad,
+la reproducción y la semana epidemiológica para actualizar el mapa y el
+ranking. «Última disponible» sigue la semana más reciente de la reproducción
+elegida. El mapa incluye un recuadro para Galápagos, y el ranking ordena las
+alertas por probabilidad. Las provincias sin alerta aparecen al final, sin
+probabilidad asignada.
+
+Al elegir una provincia, el mapa resalta su contorno, el ranking marca su
+fila y la gráfica carga su serie de casos y lluvia. Puedes consultar las
+últimas 26, 52 o 104 semanas hasta el corte seleccionado. Los casos sin
+verificación quedan como huecos en la gráfica. El panel vuelve a consultar
+las alertas cada 15 segundos mientras la sesión del navegador está abierta.
 
 El panel lee los polígonos de `/raw/geo/limites_provincias.geojson`, las series
 de `/processed/casos` y `/processed/clima`, y los lotes de
