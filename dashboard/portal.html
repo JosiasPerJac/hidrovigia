@@ -150,21 +150,46 @@ meter::-webkit-meter-bar{background:#eeeef1;border:0}
 meter::-webkit-meter-optimum-value{background:var(--color);border-radius:4px}
 meter::-moz-meter-bar{background:var(--color)}
 #ranking td:last-child span{display:inline-block;min-width:48px}
-.history{grid-area:history;--casos:#34491b;--lluvia:#bad98b}
-.history .row{justify-content:flex-start;gap:20px}
-.history .row .legend{margin:0 0 0 auto}
-.history .legend{font-size:14px}
-.history .legend span:first-child:before{width:18px;height:3px;vertical-align:middle;border-radius:2px}
-.history .legend span:last-child:before{border-radius:2px}
-#chart{display:block;width:100%;fill:#555861;font-weight:600;margin-top:10px}
-#serie-estado{font-size:13px;color:#60616b;margin-top:3px}
+.history{grid-area:history;--casos:#dbef90;--lluvia:#85d8d1;color:#fafdf9;
+  background:linear-gradient(120deg,#0f201efc,#172f2bf7);border:1px solid #ffffff30;padding:clamp(16px,2vw,32px)}
+.history .sub,#serie-estado,.history small{color:#c3d3ce;font-size:14px}
+.history select{background:#f6faf8;color:#12211c}
+.periodo,.capas{display:flex;gap:10px;flex-wrap:wrap}
+.periodo label{display:grid;gap:5px;font-size:13px;color:#d3dfdc}
+.capas button{display:flex;align-items:center;gap:8px;padding:9px 14px;background:transparent;border-color:#ffffff50}
+.capas button[aria-pressed=true]{background:#ffffff15;border-color:var(--serie);color:var(--serie)}
+.capas button[aria-pressed=false]{opacity:.68;text-decoration:line-through}
+.capas button:disabled{cursor:default}
+.capas button:before{content:"";width:16px;height:3px;border-radius:3px;background:var(--serie)}
+#ver-lluvia:before{width:8px;height:13px}
+#lectura{margin:20px 0 12px;border-block:1px solid #ffffff24;padding:14px 0;gap:16px}
+#semana-activa{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;font-size:17px;font-variant-numeric:tabular-nums}
+#valor-casos{color:var(--casos)}
+#valor-lluvia{color:var(--lluvia)}
+#chart{display:block;width:100%;fill:#c3d3ce;font-weight:600;cursor:crosshair;touch-action:pan-y}
+#cursor-semana{width:100%;margin:0;accent-color:#dbef90;cursor:ew-resize}
+#maximos{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#maximos button{background:#ffffff0c;color:#f5faf5;border-color:#ffffff38;font-size:13px;padding:9px 12px}
+#maximos button:hover{background:#ffffff20}
+#maximos strong{color:var(--serie)}
+.history.consultando{min-height:clamp(500px,43vw,650px)}
+#serie-estado{margin:14px 0 6px;line-height:1.5}
+.history .wrap{background:white;color:#19191d;margin-top:10px;border-radius:12px;padding:0 10px}
+.history summary{font-weight:650;color:var(--casos);padding:8px 0}
+@media(prefers-reduced-motion:no-preference){
+  #chart.animado .barras{transform-origin:bottom;transform-box:fill-box;animation:llover .68s ease-out both}
+  #chart.animado .trazo{stroke-dasharray:1;animation:dibujar 1s ease-out both}
+  #chart.animado .puntos{animation:marcar .45s .5s both}
+  @keyframes llover{from{transform:scaleY(0)}}
+  @keyframes dibujar{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes marcar{from{opacity:0}}
+}
 details{margin-top:8px;font-size:13px}
 summary{cursor:pointer}
 .wrap{overflow:auto;max-height:280px;scrollbar-width:thin;scrollbar-color:#b6b6b9 transparent}
 table{width:100%;border-spacing:0;text-align:left;font-size:14px}
 th,td{padding:9px 6px;border-bottom:1px solid #90909830}
 thead{position:sticky;top:0;background:white;z-index:1;color:#65656c}
-.history summary{font-weight:650;color:#3f561d}
 td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 tr.activa{background:#eff7d9}
 td[class]{color:var(--ink);font-weight:650}
@@ -232,7 +257,6 @@ footer a{color:#dbef90}
   .ranking th,.ranking td,.ranking tr button{font-size:12px}
   .ranking td[class]:before{margin-right:3px}
   #ranking td:last-child{white-space:nowrap}
-  .history .legend{font-size:12px}
   .map h2{font-size:19px}
   #names text{font-size:14px}
   #names .seleccionada{font-size:16px}
@@ -273,9 +297,11 @@ footer a{color:#dbef90}
 
 
   .history .row{justify-content:space-between}
-  .history .row .legend{order:3;margin:0;width:100%}
-  #ventana{max-width:43%}
-  .history .row>div:first-child{max-width:52%}
+  .periodo{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .periodo label{min-width:0}
+  #semana-activa{font-size:14px;gap:6px 10px}
+  #semana-activa strong{width:100%}
+  #lectura{margin-top:12px}
 }
 .portada{
   position:relative;isolation:isolate;color:white;min-height:100svh;
@@ -392,10 +418,22 @@ footer a{color:#dbef90}
 </section>
 <section class="history" id="clima" aria-label="Casos y lluvia" tabindex="-1">
 <div class="row"><div><h2>Casos y lluvia</h2><p class="sub" id="historial-nombre"></p></div>
-<div class="legend"><span style="--color:var(--casos)">Casos</span><span style="--color:var(--lluvia)">Lluvia (mm)</span></div>
-<select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></div>
-
+<div class="periodo">
+<label>Semana del panel<select id="fin-serie" disabled></select></label>
+<label>Período<select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></label>
+</div></div>
+<div id="grafica" hidden>
+<div class="row" id="lectura">
+<div class="capas" role="group" aria-label="Series visibles">
+  <button id="ver-casos" style="--serie:var(--casos)" aria-pressed="true">Casos</button>
+  <button id="ver-lluvia" style="--serie:var(--lluvia)" aria-pressed="true">Lluvia (mm)</button>
+</div>
+<div id="semana-activa"><strong id="fecha-activa"></strong><span id="valor-casos"></span><span id="valor-lluvia"></span></div>
+</div>
 <svg id="chart" role="img" aria-label="Línea de casos y barras de lluvia semanal"></svg>
+<input id="cursor-semana" type="range" min="0" step="1" aria-label="Explorar semana de la gráfica">
+<div id="maximos" role="group" aria-label="Ir a la semana del máximo observado"></div>
+</div>
 <p id="serie-estado" role="status"></p>
 <details id="datos-semanales" hidden><summary>Datos semanales</summary><div class="wrap"><table><thead><tr><th>Semana</th><th>Casos</th><th>Lluvia (mm)</th></tr></thead><tbody id="serie-filas"></tbody></table></div></details>
 </section>
@@ -482,6 +520,7 @@ async function actualizarCorte() {
     opciones($("reproduccion"), corte.reproducciones.map(id => [id, id]), corte.reproduccion || "");
     opciones($("semana"), corte.semanas.length ? [["", "Última disponible"], ...corte.semanas.map(s => [s, s])] : [],
       corte.semanas.includes(params.semana) ? params.semana : "");
+    opciones($("fin-serie"), Array.from($("semana").options, o => [o.value, o.text]), $("semana").value);
     const provincias = Object.entries(geografia).sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, "es"));
     const elegida = $("provincia").value || corte.alertas.find(f => geografia[f.provincia_cod])?.provincia_cod || provincias[0]?.[0] || "";
     opciones($("provincia"), provincias.map(([codigo, entrada]) => [codigo, entrada.nombre]), elegida);
@@ -558,7 +597,11 @@ async function actualizarSerie() {
   const clave = claveSerie();
   if (redes.claveSerie === clave || !redes.corte?.semana || !$("provincia").value || redes.cargandoSerie === clave) return;
   redes.cargandoSerie = clave;
+  redes.claveSerie = "";
+  redes.serie = null;
+  $("clima").classList.add("consultando");
   $("serie-estado").textContent = "Consultando casos y lluvia…";
+  $("grafica").hidden = true;
   $("chart").replaceChildren();
   $("datos-semanales").hidden = true;
 
@@ -573,7 +616,10 @@ async function actualizarSerie() {
   } catch (error) {
     if (claveSerie() === clave) $("serie-estado").textContent = error.message;
   } finally {
-    if (redes.cargandoSerie === clave) redes.cargandoSerie = "";
+    if (redes.cargandoSerie === clave) {
+      redes.cargandoSerie = "";
+      $("clima").classList.remove("consultando");
+    }
   }
 }
 
@@ -593,56 +639,27 @@ function mostrarSerie() {
   const datos = redes.serie;
   const casos = datos.filter(f => f.casos !== null).length;
   const lluvias = datos.filter(f => f.lluvia !== null).length;
-  $("serie-estado").textContent = casos || lluvias
-    ? casos + " de " + datos.length + " semanas con casos verificados · " + lluvias + " con lluvia"
+  const disponible = Boolean(casos || lluvias);
+  $("grafica").hidden = $("datos-semanales").hidden = !disponible;
+  $("serie-estado").textContent = disponible
+    ? (casos ? "Casos registrados en " + casos + " de " + datos.length + " semanas." : "Sin registros de casos en este período.")
+      + " " + (lluvias ? "Lluvia medida en " + lluvias + " de " + datos.length + " semanas." : "Sin mediciones de lluvia.")
+      + (casos < datos.length || lluvias < datos.length ? " Los datos faltantes se indican con —." : "")
     : "Sin registros para esta selección.";
-  const chart = $("chart");
-  chart.replaceChildren();
-  $("datos-semanales").hidden = !(casos || lluvias);
-
-  if (!(casos || lluvias)) return;
-
-  const ancho = Math.max(260, chart.clientWidth);
-  const alto = ancho < 520 ? 182 : 176;
-  const base = alto - 34, inicio = 28, izq = 31, der = ancho - 37;
-  const avance = (der - izq) / datos.length;
-  const x = i => izq + (i + .5) * avance;
-  const maxCasos = maximoEje(datos, "casos", 1);
-  const maxLluvia = maximoEje(datos, "lluvia", 1);
-  const y = (v, max) => base - (base - inicio) * v / max;
-  chart.setAttribute("viewBox", "0 0 " + ancho + " " + alto);
-  chart.append(svg("text", { x: izq, y: 15, "font-size": 11 }, "Casos"),
-    svg("text", { x: der, y: 15, "text-anchor": "end", "font-size": 11 }, "Lluvia (mm)"));
-  const marcas = maxCasos % 4 === 0 ? 4 : maxCasos % 3 === 0 ? 3 : maxCasos % 5 === 0 ? 5 : maxCasos % 2 === 0 ? 2 : 1;
-  for (let i = 0; i <= marcas; i++) {
-    const pos = y(i, marcas);
-    chart.append(svg("line", { x1: izq, x2: der, y1: pos, y2: pos, stroke: "#e3e6df" }),
-      svg("text", { x: izq - 5, y: pos + 4, "text-anchor": "end", "font-size": 11 }, maxCasos * i / marcas),
-      svg("text", { x: der + 5, y: pos + 4, "font-size": 11 }, decimal.format(maxLluvia * i / marcas)));
+  if (!disponible) return;
+  const cursor = $("cursor-semana");
+  const nueva = cursor.dataset.serie !== redes.claveSerie;
+  if (nueva) {
+    cursor.dataset.serie = redes.claveSerie;
+    cursor.max = datos.length - 1;
+    cursor.value = cursor.max;
+    for (const [campo, cantidad] of [["casos", casos], ["lluvia", lluvias]]) {
+      const boton = $("ver-" + campo);
+      boton.disabled = !casos || !lluvias;
+      boton.setAttribute("aria-pressed", Boolean(cantidad));
+    }
   }
-  const barras = svg("g", { fill: "var(--lluvia)" });
-  const puntos = svg("g", { fill: "var(--casos)" });
-  let camino = "", conectar = false;
-  const salto = Math.ceil(datos.length / (ancho < 520 ? 3 : Math.floor(ancho / 105)));
-  datos.forEach((fila, i) => {
-    const px = x(i);
-    if (fila.lluvia !== null) {
-      const py = y(fila.lluvia, maxLluvia);
-      const barra = svg("rect", { x: px - avance * .34, y: py, width: avance * .68, height: base - py, opacity: .9 });
-      barra.append(svg("title", {}, fila.semana + " · " + decimal.format(fila.lluvia) + " mm"));
-      barras.append(barra);
-    }
-    if (fila.casos !== null) {
-      const py = y(fila.casos, maxCasos);
-      camino += (conectar ? "L" : "M") + px + "," + py;
-      const punto = svg("circle", { cx: px, cy: py, r: 2.25 });
-      punto.append(svg("title", {}, fila.semana + " · " + fila.casos + " casos"));
-      puntos.append(punto);
-    }
-    conectar = fila.casos !== null;
-    if (i % salto === 0) chart.append(svg("text", { x: px, y: base + 19, "text-anchor": "middle", "font-size": 11 }, fila.semana));
-  });
-  chart.append(barras, svg("path", { d: camino, fill: "none", stroke: "var(--casos)", "stroke-width": 2.2 }), puntos);
+  dibujarSerie(datos, nueva);
   $("serie-filas").replaceChildren(...datos.map(fila => {
     const tr = nodo("tr");
     const th = nodo("th", fila.semana);
@@ -650,6 +667,127 @@ function mostrarSerie() {
     tr.append(th, nodo("td", fila.casos ?? "—"), nodo("td", fila.lluvia === null ? "—" : decimal.format(fila.lluvia)));
     return tr;
   }));
+}
+
+const chart = $("chart");
+const vistaClima = new IntersectionObserver(([vista]) => {
+  if (vista.isIntersecting) {
+    chart.classList.add("animado");
+    vistaClima.unobserve(chart);
+  }
+});
+
+function visibleSerie(campo) {
+  return $("ver-" + campo).getAttribute("aria-pressed") === "true";
+}
+for (const campo of ["casos", "lluvia"]) {
+  $("ver-" + campo).onclick = () => {
+    const otro = campo === "casos" ? "lluvia" : "casos";
+    if (!visibleSerie(otro)) $("ver-" + otro).setAttribute("aria-pressed", "true");
+    $("ver-" + campo).setAttribute("aria-pressed", !visibleSerie(campo));
+    dibujarSerie(redes.serie, true);
+  };
+}
+$("fin-serie").onchange = () => {
+  $("semana").value = $("fin-serie").value;
+  cambiarCorte();
+};
+
+function dibujarSerie(datos, animar) {
+  const casos = visibleSerie("casos"), lluvia = visibleSerie("lluvia");
+  const ancho = Math.max(250, chart.clientWidth);
+  const alto = Math.min(350, Math.max(244, ancho * .31));
+  const base = alto - 32, inicio = 33, izq = 36, der = ancho - 42;
+  const paso = (der - izq) / datos.length;
+  const x = i => izq + (i + .5) * paso;
+  const maxCasos = maximoEje(datos, "casos", 1);
+  const maxLluvia = maximoEje(datos, "lluvia", 1);
+  const y = (v, max) => base - (base - inicio) * v / max;
+  chart.classList.remove("animado");
+  chart.replaceChildren();
+  chart.setAttribute("viewBox", [0,0,ancho,alto].join(" "));
+  chart.setAttribute("aria-label", [casos && "Casos semanales", lluvia && "Lluvia semanal en milímetros"].filter(Boolean).join(" y "));
+  const texto = (px,py,ancla,valor) => chart.append(svg("text",{x:px,y:py,"text-anchor":ancla,"font-size":11},valor));
+  if (casos) texto(izq,15,"start","Casos");
+  if (lluvia) texto(der,15,"end","Lluvia (mm)");
+  const marcas = casos ? [4,5,3,2,1].find(n => maxCasos % n === 0) : 4;
+  for (let i = 0; i <= marcas; i++) {
+    const pos = y(i, marcas);
+    chart.append(svg("line",{x1:izq,x2:der,y1:pos,y2:pos,stroke:"#ffffff33","stroke-dasharray":i ? "3 5" : "none"}));
+    if (casos) texto(izq-6,pos+4,"end",maxCasos * i / marcas);
+    if (lluvia) texto(der+6,pos+4,"start",decimal.format(maxLluvia * i / marcas));
+  }
+  const gradiente = svg("linearGradient",{id:"precipitacion",x2:0,y2:1});
+  gradiente.append(svg("stop",{"stop-color":"#85d8d1"}),svg("stop",{offset:1,"stop-color":"#346e6a"}));
+  const barras = svg("g",{class:"barras",fill:"url(#precipitacion)"});
+  const puntos = svg("g",{class:"puntos",fill:"var(--casos)"});
+  const ultimo = datos.length - 1;
+  const salto = Math.ceil(84 / paso);
+  for (let i = 0; i <= ultimo - salto; i += salto) {
+    texto(x(i),base + 22,"middle",datos[i].semana);
+  }
+  texto(x(ultimo),base + 22,"middle",datos[ultimo].semana);
+  let camino = "";
+  datos.forEach((fila,i) => {
+    const px = x(i);
+    if (lluvia && fila.lluvia !== null) {
+      const py = y(fila.lluvia,maxLluvia);
+      barras.append(svg("rect",{x:px-paso*.33,y:py,width:paso*.66,height:base-py,rx:Math.min(5,paso*.2)}));
+    }
+    if (casos && fila.casos !== null) {
+      const py = y(fila.casos,maxCasos);
+      camino += (i && datos[i-1].casos !== null ? "L" : "M") + px + "," + py;
+      puntos.append(svg("circle",{cx:px,cy:py,r:Math.min(3,paso*.32)}));
+    }
+  });
+  const guia = svg("line",{y1:inicio-5,y2:base,stroke:"#fff","stroke-dasharray":"4 4"});
+  const foco = svg("circle",{r:5,stroke:"#10211c","stroke-width":2,fill:"#fff"});
+  chart.append(gradiente,barras,svg("path",{class:"trazo",d:camino,pathLength:1,fill:"none",stroke:"var(--casos)",
+    "stroke-linejoin":"round","stroke-width":2.6}),puntos,guia,foco);
+  const cursor = $("cursor-semana");
+  cursor.style.width = der - izq - paso + 16 + "px";
+  cursor.style.marginLeft = x(0) - 8 + "px";
+  function consultar(i) {
+    cursor.value = i;
+    const fila = datos[i];
+    guia.setAttribute("x1",x(i));
+    guia.setAttribute("x2",x(i));
+    const py = casos && fila.casos !== null ? y(fila.casos,maxCasos) :
+      lluvia && fila.lluvia !== null ? y(fila.lluvia,maxLluvia) : -10;
+    foco.setAttribute("cx",x(i));
+    foco.setAttribute("cy",py);
+    $("fecha-activa").textContent = fila.semana;
+    $("valor-casos").textContent = "Casos · " + (fila.casos ?? "—");
+    $("valor-lluvia").textContent = "Lluvia · " + (fila.lluvia === null ? "—" : decimal.format(fila.lluvia) + " mm");
+    cursor.setAttribute("aria-valuetext", [fila.semana,$("valor-casos").textContent,$("valor-lluvia").textContent].join(", "));
+  }
+  cursor.oninput = () => consultar(Number(cursor.value));
+  chart.onpointermove = chart.onpointerdown = evento => {
+    const rect = chart.getBoundingClientRect();
+    const px = (evento.clientX - rect.left) * ancho / rect.width;
+    consultar(Math.min(datos.length - 1, Math.max(0, Math.floor((px - izq) / paso))));
+  };
+  consultar(Number(cursor.value));
+  $("maximos").replaceChildren();
+  for (const campo of ["casos","lluvia"]) {
+    if (!visibleSerie(campo)) continue;
+    const mejor = datos.reduce((actual,fila,i) => fila[campo] !== null &&
+      (actual === -1 || fila[campo] > datos[actual][campo]) ? i : actual, -1);
+    if (mejor < 0) continue;
+    const fila = datos[mejor];
+    const boton = nodo("button", campo === "casos" ? "Máximo de casos · " : "Máxima lluvia · ");
+    boton.style.setProperty("--serie", "var(--" + campo + ")");
+    boton.append(nodo("strong", decimal.format(fila[campo]) + (campo === "lluvia" ? " mm" : "")), " · " + fila.semana);
+    boton.onclick = () => {
+      consultar(mejor);
+      cursor.focus({preventScroll:true});
+    };
+    $("maximos").append(boton);
+  }
+  if (animar) {
+    vistaClima.unobserve(chart);
+    vistaClima.observe(chart);
+  }
 }
 
 function mostrarEstado() {
