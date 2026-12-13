@@ -956,6 +956,21 @@ leptospirosis, GBT encontró más brotes y produjo más falsas alertas al
 umbral de 0,5. La [captura de métricas](docs/capturas/06-metricas-modelos.png)
 recoge los resultados publicados de los cuatro modelos.
 
+### Comparar modelos en el dashboard
+
+Con el dashboard iniciado, abre [Modelos de IA](http://localhost:8501/#modelos).
+El selector de enfermedad de la barra superior cambia la comparación nacional.
+Elige AUC ROC, sensibilidad, precisión, F1 o F2 para ver ambos resultados de
+prueba y la definición de la métrica. Las matrices cuentan registros de una
+provincia en una semana, no personas ni episodios únicos. Los filtros de
+provincia y semana solo afectan al análisis histórico del panel.
+
+El servidor consulta `/models/hidrovigia/metricas.json` en HDFS mediante
+`/api/metricas`. Tras publicar otro entrenamiento, pulsa **Actualizar métricas**.
+La evaluación corresponde al informe publicado, aunque las alertas históricas
+se hayan generado con otra versión. Si falta el informe, la sección avisa y
+el resto del dashboard sigue disponible.
+
 ## Reproducir casos y clima en Kafka
 
 Con `/processed/casos` y `/processed/clima` cargados en HDFS, levanta el

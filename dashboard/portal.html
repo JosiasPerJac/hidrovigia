@@ -408,6 +408,55 @@ footer a{color:#dbef90}
   .explicacion p{font-size:15px}
 }
 @media(max-width:380px){nav a{font-size:12px;padding-inline:1px}.ruta{--nodo:36px}}
+/* Comparación nacional sobre la prueba temporal de G2 */
+#modelos{margin-top:16px;padding:clamp(18px,3vw,46px);color:#f7fbf7;background:linear-gradient(120deg,#132a26fc,#0c1817fc);border:1px solid #ffffff30}
+#modelos h2{font-size:clamp(26px,3vw,42px);margin:9px 0}
+#modelos .kicker{font-size:11px}
+#modelos .sub,#modelos small{color:#bfd0cb}
+#modelos button{background:transparent;border-color:#ffffff42;color:#f7fbf7}
+#modelos button:hover,#modelos button:focus-visible{border-color:#dbef90}
+#modelos button[aria-pressed=true]{background:#dbef90;color:#172310}
+#criterios{display:flex;flex-wrap:wrap;gap:7px;margin:24px 0 12px}
+#definicion{line-height:1.4;color:#dcece5}
+#comparativa{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.candidato{--tinta:#85d8d1;padding:clamp(16px,2vw,30px);border-radius:20px;border:1px solid #ffffff24;background:#ffffff09;min-width:0}
+.candidato.elegido{--tinta:#dbef90;border-color:#dbef9088;background:linear-gradient(135deg,#dbef9016,#dbef9004)}
+.candidato h3{font-size:clamp(21px,2vw,30px);letter-spacing:-.03em;margin:0}
+.candidato .row span{color:var(--tinta);font-weight:650;font-size:14px}
+.candidato .dato{display:block;color:var(--tinta);font-size:clamp(38px,4vw,62px);font-weight:550;letter-spacing:-.04em;margin:12px 0 6px}
+.medidor{height:8px;background:#ffffff18;border-radius:8px;margin-bottom:22px}
+.medidor div{background:var(--tinta);height:100%;border-radius:inherit;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+  .medidor div{animation:comparar .6s ease-out}
+  @keyframes comparar{from{transform:scaleX(0)}}
+}
+.matriz{margin-top:10px;border-spacing:3px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.matriz th,.matriz td{padding:8px;border:0;text-align:center;line-height:1.25}
+.matriz th{font-weight:550;font-size:13px;color:#c4d6cf}
+.matriz th:first-child{text-align:left;padding-left:0}
+.matriz td{border-radius:9px;font-size:21px;color:#c4edd4;background:#75d7951c}
+.matriz td.error{background:#ffad8e16;color:#ffbdaa}
+.matriz td small{display:block;font-size:12px}
+#modelos .matriz td small{color:inherit}
+#lectura-modelos{font-size:clamp(16px,1.27vw,20px);line-height:1.45;max-width:85ch}
+#seleccion-modelo{border-left:2px solid #dbef90;padding-left:16px;margin-top:16px;line-height:1.55;color:#d3e1da}
+#fuente-modelos{display:block;margin-top:18px;line-height:1.5}
+#estado-modelos:not(:empty){margin:18px 0}
+@media(max-width:1140px){nav a{padding-inline:7px}nav svg{display:none}}
+@media(max-width:845px){nav a{padding-inline:4px;font-size:13px}}
+@media(max-width:800px){
+  .matriz th,.matriz td{padding:6px 2px}
+  #modelos button{padding:9px 12px;font-size:13px}
+  .candidato .row{gap:4px 10px}
+}
+@media(max-width:745px){
+  nav a{padding-inline:2px;font-size:clamp(11px,3.1vw,13px)}
+  nav a[href="#modelos"] span{display:none}
+  nav a[href="#modelos"]::after{content:"IA"}
+  #comparativa{grid-template-columns:1fr}
+  #criterios{gap:5px}
+  #criterios button{padding:8px 10px}
+}
 </style>
 <body id="inicio">
 <div id="entrada" hidden>
@@ -421,6 +470,7 @@ footer a{color:#dbef90}
   <a href="#prioridad"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V10h6v10m0 0V4h6v16m0 0v-7h6v7H3"/></svg>Ranking</a>
   <a href="#clima"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1A4 4 0 0 1 19 15M9 14l-2 5m6-3-2 5m6-7-2 5"/></svg>Clima</a>
   <a href="#flujo"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 12h3q2 0 2-2V7q0-2 3-2M10 12q3 0 3 2v3q0 2 3 2"/></svg>Flujo</a>
+  <a href="#modelos" aria-label="Modelos de IA"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="2"/><path d="M12 8v5M5 16v-3h14v3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></svg><span>Modelos</span></a>
   <a href="#proyecto"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.3"/></svg>Proyecto</a>
 </nav>
 <div class="enfermedades" role="group" aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></div>
@@ -536,6 +586,22 @@ footer a{color:#dbef90}
   <div class="explicacion">
     <div><span id="numero-paso"></span><h3 id="titulo-paso"></h3><p id="texto-paso"></p></div>
     <aside id="ejemplo"><small>Selección histórica del panel</small><strong id="origen-ejemplo"></strong><p id="resultado-ejemplo"></p></aside>
+  </div>
+</section>
+<section id="modelos" tabindex="-1" aria-labelledby="titulo-modelos">
+  <div class="row">
+    <div><p class="kicker">Inteligencia artificial · Spark MLlib</p><h2 id="titulo-modelos">Modelos predictivos</h2></div>
+    <button id="recargar-modelos">Actualizar métricas</button>
+  </div>
+  <p id="estado-modelos" role="status">Consultando métricas de entrenamiento…</p>
+  <div id="informe-modelos" hidden>
+    <p class="sub" id="cobertura-modelos"></p>
+    <div id="criterios" role="group" aria-label="Métrica de prueba"></div>
+    <p id="definicion"></p>
+    <div id="comparativa"></div>
+    <p id="lectura-modelos" aria-live="polite"></p>
+    <p id="seleccion-modelo"></p>
+    <small id="fuente-modelos"></small>
   </div>
 </section>
 <section id="proyecto" tabindex="-1" aria-label="Sobre el proyecto">
@@ -1196,6 +1262,7 @@ document.querySelectorAll(".enfermedades button").forEach(boton => {
     if (boton === enfermedad()) return;
     enfermedad().setAttribute("aria-pressed","false");
     boton.setAttribute("aria-pressed","true");
+    mostrarModelos();
     cambiarCorte();
   };
 });
@@ -1276,6 +1343,113 @@ new IntersectionObserver(([vista]) => {
   else if (!iniciado && !movimientoReducido.matches && !document.hidden) elegirPaso(0,true);
 }, {threshold:.55}).observe(ruta);
 
+// Las métricas son nacionales y dependen de la enfermedad, no de la semana o provincia.
+const criterios = {
+  auc_roc:["AUC ROC","Mide la capacidad de ordenar los brotes por encima de los registros sin brote. Un valor de 0,5 equivale al azar y 1 indica separación perfecta."],
+  recall:["Sensibilidad","De todos los brotes observados, ¿qué porcentaje detectó el modelo? También se conoce como recall."],
+  precision:["Precisión","De todas las alertas positivas emitidas, ¿qué porcentaje correspondió a brotes observados?"],
+  f1:["F1","Combina precisión y sensibilidad con el mismo peso. Cuanto más se acerca a 1, mejor es el equilibrio."],
+  f2:["F2","Da más peso a la sensibilidad que a la precisión. Se usó para elegir el modelo cuando hubo datos suficientes de validación."]
+};
+const nombresML = {rf:"Random Forest",gbt:"GBT"};
+const valorML = new Intl.NumberFormat("es-EC",{minimumFractionDigits:3,maximumFractionDigits:3});
+let informeML = null, criterio = "auc_roc";
+for (const [clave,[titulo]] of Object.entries(criterios)) {
+  const boton = nodo("button",titulo);
+  boton.value = clave;
+  boton.onclick = () => { criterio = clave; mostrarModelos(); };
+  $("criterios").append(boton);
+}
+
+function matrizML(m, nombre) {
+  const tabla = nodo("table");
+  tabla.className = "matriz";
+  tabla.setAttribute("aria-label","Matriz de confusión de " + nombre);
+  const cabecera = tabla.insertRow();
+  for (const texto of ["Observado","Con alerta","Sin alerta"]) {
+    const th = nodo("th",texto);
+    th.scope = "col";
+    cabecera.append(th);
+  }
+  for (const [nombreFila, campos] of [["Brote",["vp","fn"]],["Sin brote",["fp","vn"]]]) {
+    const tr = tabla.insertRow();
+    const th = nodo("th",nombreFila);
+    th.scope = "row";
+    tr.append(th);
+    for (const campo of campos) {
+      const celda = tr.insertCell();
+      if (campo.startsWith("f")) celda.className = "error";
+      celda.append(String(m[campo]),nodo("small", {vp:"Detectados",fn:"Omitidos",fp:"Falsas alertas",vn:"Descartados"}[campo]));
+    }
+  }
+  return tabla;
+}
+
+function mostrarModelos() {
+  if (!informeML) return;
+  const {validacion,prueba} = informeML.resultados[enfermedad().value];
+  const {rf,gbt} = prueba.algoritmos;
+  const {positivas,negativas} = prueba.cobertura;
+  const provisional = validacion.criterio === "configuracion_fija_por_cobertura_insuficiente";
+  const anios = Object.entries(prueba.filas_por_anio).map(([anio,n]) => n + " en " + anio).join(" y ");
+  $("titulo-modelos").textContent = "Modelos de " + nombreEnfermedad().toLowerCase();
+  $("cobertura-modelos").textContent = "Prueba nacional · " + (positivas + negativas) + " registros provincia-semana (" + anios + ") · " + positivas + " con brote";
+  for (const boton of $("criterios").children) boton.setAttribute("aria-pressed",boton.value === criterio);
+  $("definicion").textContent = criterios[criterio][1];
+  $("comparativa").replaceChildren();
+  for (const [clave,nombre] of Object.entries(nombresML)) {
+    const m = prueba.algoritmos[clave];
+    const elegido = clave === validacion.seleccionado;
+    const ficha = nodo("article");
+    ficha.className = elegido ? "candidato elegido" : "candidato";
+    const titulo = nodo("div");
+    titulo.className = "row";
+    titulo.append(nodo("h3",nombre),nodo("span",elegido ? (provisional ? "Provisional" : "Seleccionado") : "Alternativa"));
+    const valor = m[criterio];
+    const cifra = nodo("strong",valor == null ? "Sin datos" :
+      (criterio === "precision" || criterio === "recall" ? porcentaje : valorML).format(valor));
+    cifra.className = "dato";
+    const barra = nodo("div");
+    barra.className = "medidor";
+    const relleno = nodo("div");
+    relleno.style.width = (valor ?? 0) * 100 + "%";
+    barra.append(relleno);
+    ficha.append(titulo,cifra,barra,nodo("small","Umbral de alerta · " + porcentaje.format(m.umbral) +
+      "  ·  Profundidad " + validacion.algoritmos[clave].profundidad),matrizML(m,nombre));
+    $("comparativa").append(ficha);
+  }
+  $("lectura-modelos").textContent = "Random Forest detectó " + rf.vp + " de " + positivas + " brotes y generó " + rf.fp +
+    " falsas alertas. GBT detectó " + gbt.vp + " y generó " + gbt.fp + " falsas alertas.";
+  const periodos = informeML.periodos;
+  $("seleccion-modelo").textContent = provisional ?
+    "La cobertura del entrenamiento interno fue insuficiente para comparar modelos en validación. Se fijó " + nombresML[validacion.seleccionado] + " de forma provisional antes de la prueba." :
+    "Se eligió " + nombresML[validacion.seleccionado] + " en la validación de " + periodos.validacion + " antes de evaluar la prueba. F2 de validación · GBT " +
+    decimalValidacion(validacion.algoritmos.gbt.f2) + " · Random Forest " + decimalValidacion(validacion.algoritmos.rf.f2) + ".";
+  $("fuente-modelos").textContent = "Entrenamiento final " + periodos.entrenamiento_final.join("–") + " · Prueba prevista " + periodos.prueba.join("–") +
+    " · Fuente: HDFS / metricas.json · " + informeML.generado_utc.slice(0,10) + " UTC. Los filtros de provincia y semana no modifican esta evaluación.";
+  $("informe-modelos").hidden = false;
+  marcarSeccion();
+}
+function decimalValidacion(valor) {
+  return valor.toLocaleString("es-EC",{minimumFractionDigits:5,maximumFractionDigits:5});
+}
+async function cargarModelos() {
+  $("recargar-modelos").disabled = true;
+  $("estado-modelos").textContent = "Consultando las métricas en HDFS…";
+  try {
+    informeML = await obtener("metricas");
+    mostrarModelos();
+    $("estado-modelos").textContent = "";
+  } catch (error) {
+    informeML = null;
+    $("informe-modelos").hidden = true;
+    $("estado-modelos").textContent = "No se pudo cargar la evaluación. " + error.message;
+  } finally {
+    $("recargar-modelos").disabled = false;
+  }
+}
+$("recargar-modelos").onclick = cargarModelos;
+
 const enlaces = [...document.querySelectorAll("nav a")];
 const destinos = enlaces.map(enlace => $(enlace.hash.slice(1)));
 function marcarSeccion() {
@@ -1333,8 +1507,10 @@ if (!location.hash || location.hash === "#inicio" || location.hash === "#riesgo"
   prepararEntrada(location.hash !== "#riesgo");
 }
 const esperaEntrada = setTimeout(cerrarEntrada, 6000);
-actualizarCorte().then(() => {
+const cargaModelos = cargarModelos();
+actualizarCorte().then(async () => {
   clearTimeout(esperaEntrada);
+  if (location.hash === "#modelos" || location.hash === "#proyecto") await cargaModelos;
   // El contenido del panel se muestra después de recibir el primer corte.
   const destino = destinos.find(seccion => "#" + seccion.id === location.hash);
   if (destino) destino.scrollIntoView({behavior:"instant"});
