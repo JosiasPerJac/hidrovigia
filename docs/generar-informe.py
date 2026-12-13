@@ -98,8 +98,7 @@ def tabla(bloque, numero):
 def figura(bloque, numero):
     ruta = re.fullmatch(r'!\[[^\]]*\]\(([^)]+)\)', bloque).group(1)
     objeto = Image(str(fuente.parent / ruta))
-    max_alto = {1: 275, 2: 210, 3: 218, 4: 182, 5: 207, 6: 210, 7: 275, 8: 480}.get(numero, 360)
-    escala = min(ANCHO / objeto.imageWidth, max_alto / objeto.imageHeight)
+    escala = min(ANCHO / objeto.imageWidth, 310 / objeto.imageHeight)
     objeto.drawWidth, objeto.drawHeight = objeto.imageWidth * escala, objeto.imageHeight * escala
     objeto.hAlign = 'CENTER'
     return objeto
@@ -111,7 +110,6 @@ inicio_resumen = bloques.index('## Resumen')
 portada = bloques[1:inicio_resumen]
 contenido = [Spacer(1, 1), PageBreak()]
 en_ref, en_resumen = False, False
-figuras = []
 i = inicio_resumen
 while i < len(bloques):
     bloque = bloques[i]
@@ -136,10 +134,7 @@ while i < len(bloques):
         if i + 1 < len(bloques) and bloques[i+1].startswith('*Nota.*'):
             i += 1
             conjunto.append(p(bloques[i], 'nota'))
-        if clase == 'Figura':
-            figuras.append(KeepTogether(conjunto))
-        else:
-            contenido.append(KeepTogether(conjunto))
+        contenido.append(KeepTogether(conjunto))
     elif re.match(r'^1\. ', bloque):
         for elemento in re.split(r'\n(?=\d+\. )', bloque):
             contenido.append(p(elemento, 'lista'))
@@ -149,9 +144,6 @@ while i < len(bloques):
             estilo = 'palabras'
         contenido.append(p(bloque, estilo))
     i += 1
-
-if figuras:
-    contenido.extend([PageBreak(), *figuras])
 
 
 GRIS = colors.HexColor('#51484B')

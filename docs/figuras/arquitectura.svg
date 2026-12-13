@@ -40,7 +40,7 @@
 <text x="779" y="272" text-anchor="middle" class="detalle">Tópicos casos-reportados</text>
 <text x="779" y="292" text-anchor="middle" class="detalle">y clima</text>
 <rect x="640" y="356" width="278" height="74" rx="6" class="caja"/>
-<text x="779" y="379" text-anchor="middle" class="nombre">Spark Structured Streaming</text>
+<text x="779" y="379" text-anchor="middle" class="nombre" style="font-size:19px">Spark Structured Streaming</text>
 <text x="779" y="400" text-anchor="middle" class="detalle">Unión, inferencia</text>
 <text x="779" y="420" text-anchor="middle" class="detalle">y niveles de alerta</text>
 <rect x="336" y="356" width="278" height="74" rx="6" class="caja"/>

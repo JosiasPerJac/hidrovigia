@@ -1,4 +1,4 @@
-"""Genera el Word editable de G6 a partir de informe.md.
+"""Genera el informe en Word editable a partir de informe.md.
 Uso: python docs/generar-informe-word.py ruta/documento.docx
 """
 import io
@@ -198,9 +198,9 @@ def tabla(markdown, numero):
             parrafo.style = "Celda APA"
             if lineas[1][j].strip().endswith(":"):
                 parrafo.alignment = A.RIGHT
+            parrafo.paragraph_format.keep_with_next = i in (0, len(filas) - 1)
             if i == 0:
                 parrafo.add_run(contenido.strip()).bold = True
-                parrafo.paragraph_format.keep_with_next = True
             else:
                 en_linea(parrafo, contenido.strip())
             if i in (0, len(filas) - 1):
@@ -215,15 +215,13 @@ def figura(markdown, numero):
     ruta = raiz / ruta
     with Image.open(ruta) as imagen:
         ancho, alto = imagen.size
-    limite = [181,122,103,130,121,128,175,250][numero-1]
-    escala = min(468 / ancho, limite / alto)
+    escala = min(468 / ancho, 310 / alto)
     p = doc.add_paragraph(style="Nota APA")
     p.alignment = A.CENTER
     p.paragraph_format.line_spacing = 1
     p.paragraph_format.keep_with_next = True
     ilustracion(p, str(ruta), alt, width=Pt(ancho * escala))
 
-figuras = []
 i = 5
 referencias = resumen = False
 while i < len(bloques):
@@ -240,30 +238,19 @@ while i < len(bloques):
     elif etiqueta := re.fullmatch(r"\*\*(Tabla|Figura) (\d+)\*\*", bloque):
         clase, numero = etiqueta.group(1), int(etiqueta.group(2))
         nota = bloques[i+3] if i+3 < len(bloques) and bloques[i+3].startswith("*Nota.*") else ""
+        texto(f"{clase} {numero}", "Número de elemento").paragraph_format.space_before = Pt(6)
+        texto(bloques[i+1].strip("*"), "Título de elemento")
         if clase == "Figura":
-            figuras.append((numero, bloques[i+1], bloques[i+2], nota))
+            figura(bloques[i+2], numero)
         else:
-            texto(f"Tabla {numero}", "Número de elemento")
-            texto(bloques[i+1].strip("*"), "Título de elemento")
             tabla(bloques[i+2], numero)
-            if nota:
-                texto(nota, "Nota APA")
+        if nota:
+            texto(nota, "Nota APA").paragraph_format.space_after = Pt(6)
         i += 3 if nota else 2
     else:
         estilo = "Referencia APA" if referencias else "Resumen APA" if resumen else "Normal"
         texto(bloque, "Normal" if bloque.startswith("*Palabras clave:*") else estilo)
     i += 1
-
-for numero, epigrafe, imagen, nota in figuras:
-    p = texto(f"Figura {numero}", "Número de elemento")
-    if numero in (1, 4, 7):
-        p.paragraph_format.page_break_before = True
-    else:
-        p.paragraph_format.space_before = Pt(8)
-    texto(epigrafe.strip("*"), "Título de elemento")
-    figura(imagen, numero)
-    if nota:
-        texto(nota, "Nota APA")
 
 salida.parent.mkdir(parents=True, exist_ok=True)
 doc.save(salida)
