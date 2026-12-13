@@ -67,6 +67,10 @@ docs/
   capturas/            # evidencias de ejecución
   figuras/             # diagrama de arquitectura (SVG y PNG)
   informe.md           # informe académico y evidencias de ejecución
+  generar-informe-word.py # genera el informe en Word desde informe.md
+  generar-informe.py   # genera el informe en PDF con ReportLab
+  portada/             # logotipos de la carátula del informe
+  guion-video.md       # guion de la demostración en video
   diccionario-datos.md # esquema de las salidas de Spark
   fecha-corte*.md      # cortes y cobertura de cada fuente
 data/                  # datos descargados y generados
@@ -1037,14 +1041,17 @@ semana CDC. Agrega la densidad del catálogo provincial y reconstruye los
 rezagos exactos de las cuatro semanas anteriores. Una reproducción parcial
 requiere incluir cuatro semanas de antecedentes antes de la primera semana
 que quieras evaluar. Los casos faltantes siguen el tratamiento de los
-modelos de G2. La predicción requiere clima y lluvia con valores válidos.
+modelos entrenados. La predicción requiere clima y lluvia con valores válidos.
 
 El flujo lee la selección de `metricas.json`. Con los modelos publicados de
 referencia usa GBT para dengue y Random Forest provisional para leptospirosis.
-El riesgo es alto cuando la probabilidad alcanza el umbral elegido en G2,
-medio desde la mitad del umbral y bajo por debajo de la mitad. El umbral
-completo es el que se evaluó en G2. La mitad es una regla operativa del
-prototipo para distinguir los dos niveles inferiores.
+El riesgo es alto cuando la probabilidad alcanza el umbral elegido en la
+validación temporal, medio desde la mitad del umbral y bajo por debajo de la
+mitad. El umbral completo es el que se evaluó en la prueba. La mitad es una
+regla operativa del prototipo para distinguir los dos niveles inferiores.
+Un riesgo alto indica la probabilidad de superar el canal endémico propio de
+la provincia, no un número elevado de casos: en provincias de baja incidencia
+ese canal puede ser de uno o dos casos.
 
 - Kafka recibe las alertas en `alertas-riesgo`, con `alerta_id` como clave.
 - HDFS conserva el mismo contenido en `/streaming/riesgo/alertas` como Parquet
@@ -1183,6 +1190,23 @@ usa un identificador nuevo para el siguiente ensayo.
 **Video.** El [guion de grabación](docs/guion-video.md) propone una toma de
 8 minutos y 20 segundos. Enlace de publicación pendiente.
 
+## Generar el informe
+
+El informe se escribe en `docs/informe.md`. Las figuras se insertan después
+de su primera mención y las capturas de `docs/capturas` están recortadas a la
+zona que describe cada nota. Para obtener el documento de Word editable:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install python-docx==1.2.0 pillow==13.0.0
+.venv/bin/python docs/generar-informe-word.py data/informe.docx
+```
+
+`docs/generar-informe.py` produce una versión en PDF con ReportLab 5.1.3 y
+requiere las fuentes Calibri de Windows. La carpeta `data/` está fuera del
+control de versiones, así que el documento generado no se sube al
+repositorio.
+
 ## Datos y salidas
 
 Las fuentes son las gacetas del MSP para casos, Open-Meteo (ERA5) para
@@ -1197,6 +1221,21 @@ están en Parquet, particionadas por `anio` y `semana_epi`. Las variables de
 cada fila usan únicamente información de esa semana y de semanas
 anteriores, nunca de semanas posteriores. El esquema está en el
 [diccionario de datos](docs/diccionario-datos.md).
+
+El modelado y el flujo agregan estas salidas:
+
+| Ruta o tópico | Contenido |
+| --- | --- |
+| `/processed/etiquetas` | Canal endémico, umbral y etiqueta de brote por enfermedad, provincia y semana |
+| `/models/hidrovigia` | Random Forest y GBT por enfermedad y `metricas.json` con la validación y la prueba |
+| `/streaming/riesgo/alertas` | Alertas de la reproducción completa en Parquet, consultadas por el dashboard |
+| `/streaming/<id>/alertas` | Alertas de cada demo, separadas por identificador |
+| `casos-reportados`, `clima` | Reproducción semanal de casos y clima en JSON |
+| `alertas-riesgo` | Provincia, semana, probabilidad y nivel de riesgo, con `alerta_id` como clave |
+
+Una reproducción completa envía 361 semanas (8664 mensajes por tópico) y
+produce 17 136 alertas: 357 semanas evaluables, 24 provincias y dos
+enfermedades.
 
 Cada ingesta y cada trabajo de Spark tiene su comando documentado en las
 secciones anteriores.
