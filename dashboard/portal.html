@@ -664,6 +664,7 @@ let zoom = 1;
 const entrada = $("entrada");
 const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
 const animaciones = [];
+let haciaPortada = false;
 
 function cerrarEntrada() {
   if (entrada.hidden) return;
@@ -672,13 +673,14 @@ function cerrarEntrada() {
   for (const animacion of animaciones.splice(0)) animacion.cancel();
   $("cisterna").style.display = "none";
   animarPanorama();
-  $("riesgo").focus({preventScroll:true});
+  if (!haciaPortada) $("riesgo").focus({preventScroll:true});
   document.removeEventListener("keydown", cerrarEntrada);
   movimientoReducido.removeEventListener("change", cerrarEntrada);
 }
 
-function prepararEntrada() {
-  if (movimientoReducido.matches || principal.hidden) return;
+function prepararEntrada(portadaInicial = false) {
+  if (movimientoReducido.matches) return;
+  haciaPortada = portadaInicial;
   if (!entrada.querySelector(".brand")) {
     const marca = document.querySelector("header .brand").cloneNode(true);
     marca.removeAttribute("href");
@@ -707,6 +709,29 @@ function acercarAlInicio() {
   const contornos = Array.from($("poligonos").children, p => p.getAttribute("d"));
   $("silueta").setAttribute("d", contornos.join(" "));
   $("cisterna").style.display = "";
+  // Al entrar al sitio, el llenado revela la portada. Al abrir el panel,
+  // el mismo mapa se divide y las provincias encajan en su posición final.
+  if (haciaPortada) {
+    const revelar = entrada.animate({opacity:[1,0]}, {delay:2110,duration:650,fill:"forwards"});
+    animaciones.push(revelar,
+      mapa.animate([
+        {transform:centro + " scale(" + escala * .83 + ")",opacity:0},
+        {transform:centro + " scale(" + escala + ")",opacity:1,offset:.17},
+        {transform:centro + " scale(" + escala + ")",opacity:1,offset:.77},
+        {transform:centro + " scale(" + escala * 1.18 + ")",opacity:0}
+      ], {duration:2760,fill:"forwards"}),
+      $("territorio").animate({opacity:[0,0]}, {duration:2760,fill:"forwards"})
+    );
+    revelar.onfinish = cerrarEntrada;
+  }
+  const oleaje = {duration:1100, iterations:3};
+  animaciones.push(
+    $("nivel-agua").animate([{transform:"translateY(465px)"},{transform:"translateY(-12px)"}],
+      {delay:250,duration:1870,fill:"both",easing:"cubic-bezier(.32,.12,.68,.9)"}),
+    $("onda").animate([{transform:"translateX(0)"},{transform:"translateX(120px)"}], oleaje),
+    $("onda-fondo").animate([{transform:"translateX(60px)"},{transform:"translateX(-60px)"}], oleaje)
+  );
+  if (haciaPortada) return;
   const duracion = 4400;
   const viaje = mapa.animate([
     {transform: centro + " scale(" + escala * .86 + ")", opacity:0, easing:"ease-out"},
@@ -716,12 +741,7 @@ function acercarAlInicio() {
     {transform:"none", opacity:1, offset:.85},
     {transform:"none", opacity:1}
   ], {duration:duracion});
-  const oleaje = {duration:1100, iterations:3};
   animaciones.push(viaje,
-    $("nivel-agua").animate([{transform:"translateY(465px)"},{transform:"translateY(-12px)"}],
-      {delay:250,duration:1870,fill:"both",easing:"cubic-bezier(.32,.12,.68,.9)"}),
-    $("onda").animate([{transform:"translateX(0)"},{transform:"translateX(120px)"}], oleaje),
-    $("onda-fondo").animate([{transform:"translateX(60px)"},{transform:"translateX(-60px)"}], oleaje),
     $("cisterna").animate({opacity:[1,0]}, {delay:2150,duration:100,fill:"forwards"}),
     $("territorio").animate({opacity:[0,1]}, {delay:2110,duration:100,fill:"backwards"}),
     $("recuadro").animate({opacity:[0,1]}, {delay:3880,duration:300,fill:"backwards"}),
@@ -996,12 +1016,19 @@ $("explorar").onclick = evento => {
   acercarAlInicio();
 };
 marcarSeccion();
+if (!location.hash || location.hash === "#inicio" || location.hash === "#riesgo") {
+  prepararEntrada(location.hash !== "#riesgo");
+}
+const esperaEntrada = setTimeout(cerrarEntrada, 6000);
 actualizarCorte().then(() => {
+  clearTimeout(esperaEntrada);
   // El contenido del panel se muestra después de recibir el primer corte.
   const destino = destinos.find(seccion => "#" + seccion.id === location.hash);
   if (destino) destino.scrollIntoView({behavior:"instant"});
+  else if (!entrada.hidden) window.scrollTo({top:0,behavior:"instant"});
   marcarSeccion();
-});
+  acercarAlInicio();
+}).catch(cerrarEntrada);
 setInterval(() => { if (!document.hidden) actualizarCorte(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizarCorte(); });
 </script>
