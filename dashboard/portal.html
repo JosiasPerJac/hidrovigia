@@ -2,13 +2,14 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HidroVigía · Riesgo provincial</title>
+<title>HidroVigía · Alerta temprana en Ecuador</title>
+<link rel="preload" href="/napo.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="/cotopaxi.jpg" as="image">
 <style>
 @font-face{font-family:Urbanist;src:url(/urbanist.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:#101c15;scroll-padding-top:96px}
+html{background:#101c15;scroll-padding-top:96px;overflow-x:clip}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:auto;max-width:1650px;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 2vw 28px}
 header,.row,nav,.enfermedades,.filters,.legend,.tools,footer{display:flex;align-items:center;gap:12px}
@@ -34,7 +35,7 @@ button:hover,select:hover{border-color:#74747c}
 [aria-pressed=true]{background:#19191d;color:white}
 small,.sub{font-size:14px;color:#60616b}
 h1,h2,p{margin:0}
-h1{font-size:clamp(30px,2.7vw,42px);font-weight:550;letter-spacing:-.045em;line-height:1.1}
+.top h2{font-size:clamp(30px,2.7vw,42px);font-weight:550;letter-spacing:-.045em;line-height:1.1}
 h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
 
 .top{margin:20px 0;flex-wrap:wrap}
@@ -42,7 +43,7 @@ h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
 .filters{flex-wrap:wrap}
 .filters label{display:grid;gap:4px;font-size:13px;color:#565660}
 .filters select{max-width:190px;color:#19191d}
-header .brand,.top h1,.top .sub,.filters label{color:white;text-shadow:0 1px 5px #07130aaa}
+header .brand,.top h2,.top .sub,.filters label{color:white;text-shadow:0 1px 5px #07130aaa}
 header .brand svg path:first-child{fill:#dbef90}
 header .brand svg path:last-child{stroke:#243100}
 main{
@@ -177,7 +178,7 @@ footer a{color:#dbef90}
   nav a{font-size:14px;padding:10px}
   .enfermedades button{font-size:13px;padding:9px 12px}
   .brand{font-size:22px}
-  h1{font-size:30px}
+  .top h2{font-size:30px}
   h2{font-size:21px}
   .top{margin:16px 0}
   .filters{gap:6px}
@@ -246,6 +247,48 @@ footer a{color:#dbef90}
   #ventana{max-width:43%}
   .history .row>div:first-child{max-width:52%}
 }
+.portada{
+  position:relative;isolation:isolate;color:white;min-height:100svh;
+  margin-top:calc(-14px - var(--alto-barra,66px));padding:calc(var(--alto-barra,66px) + 50px) 4vw 5svh;
+  display:flex;flex-direction:column;justify-content:center;gap:36px;
+}
+.paisajes{position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);overflow:hidden;z-index:-1;background:#10221c}
+.paisajes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% center;transform:translate3d(0,var(--desfase,0px),0)}
+.paisajes::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#041310da,transparent 88%),linear-gradient(0deg,#06150ffd,transparent 38%,#0414120a 85%,#04141255)}
+.portada .texto{margin-block:auto}
+.kicker{display:flex;align-items:center;gap:12px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#e4f7a7;font-size:clamp(11px,1vw,14px)}
+.kicker::before{content:"";width:36px;height:2px;background:currentColor}
+.portada h1{font-size:clamp(54px,min(7.35vw,11svh),128px);line-height:.98;letter-spacing:-.059em;font-weight:550;margin:24px 0}
+.portada h1 span{display:block;color:#dbef90}
+.bajada{font-size:clamp(17px,1.45vw,23px);line-height:1.45;max-width:44ch;text-wrap:pretty;text-shadow:0 1px 8px #051513}
+.acciones,.escena,.cambio{display:flex;gap:12px;align-items:center}
+.acciones{margin-top:32px;flex-wrap:wrap}
+.acciones a,.cambio button{border:1px solid #ffffff70;background:#10211d66;backdrop-filter:blur(10px);border-radius:40px;display:inline-flex;align-items:center;justify-content:center}
+.acciones a{padding:15px 24px;font-weight:700;gap:16px;font-size:16px}
+.acciones #explorar{background:#dbef90;color:#16200e;border-color:transparent}
+.acciones a:hover,.cambio button:hover,.acciones #explorar:hover{background:white;color:#122118}
+.escena{justify-content:space-between;border-top:1px solid #ffffff50;padding-top:22px}
+.escena p{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.escena svg{width:20px;fill:none;stroke:#dbef90;stroke-width:1.6}
+.cambio button{height:44px;width:44px;padding:0;font-size:22px}
+.cambio span{letter-spacing:.12em;font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .paisajes img{transition:opacity .85s ease}
+  .portada .texto{animation:aparecer .95s ease-out both}
+  .acciones a,.cambio button{transition:background .25s,color .25s}
+  @keyframes aparecer{from{opacity:0;transform:translateY(22px)}}
+}
+@media(max-width:745px){
+  .portada{padding-inline:3vw;padding-bottom:26px}
+  .portada h1{font-size:clamp(38px,10vw,66px)}
+  .paisajes #andes{top:10%;height:90%;object-position:82% center;mask-image:linear-gradient(transparent,#000 9%)}
+  .paisajes::after{background:linear-gradient(0deg,#06150ff5,#07191288 72%,#07191233)}
+  .acciones{gap:8px}
+  .acciones a{font-size:14px;padding:13px 15px;gap:7px}
+  .cambio{gap:6px}
+  .cambio span{display:none}
+  .escena p{font-size:14px;gap:6px}
+}
 </style>
 <body id="inicio">
 <div id="entrada" hidden>
@@ -253,7 +296,7 @@ footer a{color:#dbef90}
   <p>HidroVigía · Ecuador</p>
 </div>
 <header>
-<div class="brand"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</div>
+<a class="brand" href="#inicio" aria-label="HidroVigía, inicio"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</a>
 <nav aria-label="Secciones">
   <a href="#riesgo" aria-current="location"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Mapa</a>
   <a href="#prioridad"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V10h6v10m0 0V4h6v16m0 0v-7h6v7H3"/></svg>Ranking</a>
@@ -262,7 +305,26 @@ footer a{color:#dbef90}
 </nav>
 <div class="enfermedades" role="group" aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></div>
 </header>
-<div class="row top"><div><h1>Riesgo provincial</h1><p class="sub" id="contexto">Ecuador · Pronóstico a 2–4 semanas</p></div>
+<div class="portada" id="portada">
+  <div class="paisajes" aria-hidden="true">
+    <img src="/napo.jpg" alt="" fetchpriority="high">
+    <img src="/cotopaxi.jpg" alt="" id="andes" style="opacity:0">
+  </div>
+  <div class="texto">
+    <p class="kicker">Alerta temprana · Ecuador</p>
+    <h1>Anticiparnos hoy<span>para proteger</span>el mañana.</h1>
+    <p class="bajada">Explora el riesgo de brotes de dengue y leptospirosis en las 24 provincias del Ecuador a partir de datos históricos de casos y lluvia.</p>
+    <div class="acciones">
+      <a href="#riesgo" id="explorar">Explorar mapa <span aria-hidden="true">↓</span></a>
+      <a href="#proyecto">Sobre el proyecto</a>
+    </div>
+  </div>
+  <div class="escena">
+    <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="lugar" aria-live="polite">Río Napo · Amazonía</span></p>
+    <div class="cambio"><span id="indice">01 / 02</span><button aria-label="Paisaje anterior">←</button><button aria-label="Paisaje siguiente">→</button></div>
+  </div>
+</div>
+<div class="row top" id="panel"><div><h2>Riesgo provincial</h2><p class="sub" id="contexto">Ecuador · Pronóstico a 2–4 semanas</p></div>
 <div class="filters"><label>Reproducción<select id="reproduccion" disabled></select></label><label>Semana epidemiológica<select id="semana" disabled></select></label></div></div>
 <p id="mensaje" role="status">Consultando alertas…</p>
 <main hidden>
@@ -576,23 +638,30 @@ function cerrarEntrada() {
   entrada.hidden = true;
   document.documentElement.classList.remove("en-entrada");
   for (const animacion of animaciones.splice(0)) animacion.cancel();
-  $("cisterna").remove();
+  $("cisterna").style.display = "none";
+  $("riesgo").focus({preventScroll:true});
+  document.removeEventListener("keydown", cerrarEntrada);
+  movimientoReducido.removeEventListener("change", cerrarEntrada);
 }
 
 function prepararEntrada() {
-  if (movimientoReducido.matches || location.hash) return;
-  entrada.prepend(document.querySelector("header .brand").cloneNode(true));
+  if (movimientoReducido.matches || principal.hidden) return;
+  if (!entrada.querySelector(".brand")) {
+    const marca = document.querySelector("header .brand").cloneNode(true);
+    marca.removeAttribute("href");
+    entrada.prepend(marca);
+  }
   entrada.hidden = false;
   document.documentElement.classList.add("en-entrada");
   $("saltar").onclick = cerrarEntrada;
   document.addEventListener("keydown", cerrarEntrada, {once:true});
   movimientoReducido.addEventListener("change", cerrarEntrada, {once:true});
-  setTimeout(() => { if (!animaciones.length) cerrarEntrada(); }, 6000);
+  $("saltar").focus({preventScroll:true});
 }
 
 function acercarAlInicio() {
   if (entrada.hidden || animaciones.length) return;
-  if (principal.hidden || window.scrollY > 0) return cerrarEntrada();
+  if (principal.hidden) return cerrarEntrada();
 
   // El mismo SVG viaja desde el centro de la pantalla hasta su posición final.
   const mapa = $("mapa");
@@ -798,7 +867,8 @@ function marcarSeccion() {
   const visibles = destinos.filter(seccion => !seccion.hidden && seccion.getClientRects().length);
   const solicitada = visibles.find(seccion => "#" + seccion.id === location.hash);
   const alFinal = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  let actual = visibles.findLast(seccion => seccion.getBoundingClientRect().top <= limite) || visibles[0];
+  let actual = visibles.findLast(seccion => seccion.getBoundingClientRect().top <= limite);
+  if (!actual && $("portada").getBoundingClientRect().bottom <= limite) actual = visibles[0];
   // En escritorio el mapa y el ranking comparten la misma fila.
   if (actual?.id === "prioridad" && $("riesgo").offsetTop === actual.offsetTop && solicitada !== actual) actual = $("riesgo");
   if (alFinal) actual = solicitada?.getBoundingClientRect().top >= 0 ? solicitada : $("proyecto");
@@ -810,14 +880,47 @@ function marcarSeccion() {
 window.addEventListener("scroll", marcarSeccion, {passive:true});
 window.addEventListener("hashchange", marcarSeccion);
 new ResizeObserver(marcarSeccion).observe(principal);
-prepararEntrada();
+const portada = $("portada");
+const barra = document.querySelector("header");
+function medirBarra() {
+  portada.style.setProperty("--alto-barra", barra.offsetHeight + "px");
+}
+medirBarra();
+new ResizeObserver(medirBarra).observe(barra);
+function parallax() {
+  const avance = Math.min(scrollY, portada.offsetHeight);
+  portada.style.setProperty("--desfase", (movimientoReducido.matches ? 0 : avance * .32) + "px");
+}
+window.addEventListener("scroll", parallax, {passive:true});
+movimientoReducido.addEventListener("change", parallax);
+parallax();
+for (const boton of document.querySelectorAll(".cambio button")) {
+  boton.onclick = () => {
+    const andes = $("andes").style.opacity === "0";
+    portada.querySelector("img").style.opacity = andes ? "0" : "1";
+    $("andes").style.opacity = andes ? "1" : "0";
+    $("lugar").textContent = andes ? "Cotopaxi · Sierra" : "Río Napo · Amazonía";
+    $("indice").textContent = andes ? "02 / 02" : "01 / 02";
+  };
+}
+$("explorar").onclick = evento => {
+  if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+  evento.preventDefault();
+  history.pushState(null, "", "#riesgo");
+  $("panel").scrollIntoView({behavior:"instant"});
+  if (principal.hidden) return;
+  ajustarZoom(1, false);
+  if (movimientoReducido.matches) return $("riesgo").focus({preventScroll:true});
+  prepararEntrada();
+  acercarAlInicio();
+};
+marcarSeccion();
 actualizarCorte().then(() => {
   // El contenido del panel se muestra después de recibir el primer corte.
   const destino = destinos.find(seccion => "#" + seccion.id === location.hash);
   if (destino) destino.scrollIntoView({behavior:"instant"});
   marcarSeccion();
-  acercarAlInicio();
-}, cerrarEntrada);
+});
 setInterval(() => { if (!document.hidden) actualizarCorte(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizarCorte(); });
 </script>
