@@ -108,6 +108,7 @@ body::after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(#06120d70, #06120d99 175px, transparent 350px);
 }
+#entrada::before{background-image:linear-gradient(#06181166,#061811aa),var(--paisaje,url("/napo.jpg"));background-position:70% center}
 #entrada .brand{position:absolute;top:4vh;left:4vw}
 #entrada .brand svg path:first-child{fill:white}
 #entrada .brand svg path:last-child{stroke:#394822}
@@ -317,7 +318,8 @@ footer a{color:#dbef90}
 .kicker{display:flex;align-items:center;gap:12px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#e4f7a7;font-size:clamp(11px,1vw,14px)}
 .kicker::before{content:"";width:36px;height:2px;background:currentColor}
 .portada h1{font-size:clamp(54px,min(7.35vw,11svh),128px);line-height:.98;letter-spacing:-.059em;font-weight:550;margin:24px 0}
-.portada h1 span{display:block;color:#dbef90}
+.portada h1 span{display:block}
+.portada h1 span:nth-child(2){color:#dbef90}
 .bajada{font-size:clamp(17px,1.45vw,23px);line-height:1.45;max-width:44ch;text-wrap:pretty;text-shadow:0 1px 8px #051513}
 .acciones,.escena,.cambio{display:flex;gap:12px;align-items:center}
 .acciones{margin-top:32px;flex-wrap:wrap}
@@ -332,9 +334,10 @@ footer a{color:#dbef90}
 .cambio span{letter-spacing:.12em;font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:no-preference){
   .paisajes img{transition:opacity .85s ease}
-  .portada .texto{animation:aparecer .95s ease-out both}
+  .portada .texto,.escena{opacity:var(--visibilidad,1)}
+  .paisajes{mask-image:linear-gradient(#000 88%,transparent)}
+  .portada:focus-within .texto,.portada:focus-within .escena{opacity:1}
   .acciones a,.cambio button{transition:background .25s,color .25s}
-  @keyframes aparecer{from{opacity:0;transform:translateY(22px)}}
 }
 @media(max-width:745px){
   .portada{padding-inline:3vw;padding-bottom:26px}
@@ -520,7 +523,7 @@ footer a{border:1px solid #ffffff45;padding:10px 16px}
   </div>
   <div class="texto">
     <p class="kicker">Alerta temprana · Ecuador</p>
-    <h1>Anticiparnos hoy<span>para proteger</span>el mañana.</h1>
+    <h1><span>Anticiparnos hoy</span> <span>para proteger</span> <span>el mañana.</span></h1>
     <p class="bajada">Explora el riesgo de brotes de dengue y leptospirosis en las 24 provincias del Ecuador a partir de datos históricos de casos y lluvia.</p>
     <div class="acciones">
       <a href="#riesgo" id="explorar">Explorar mapa <span aria-hidden="true">↓</span></a>
@@ -1012,9 +1015,45 @@ const entrada = $("entrada");
 const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
 const animaciones = [];
 let haciaPortada = false;
+let puente = null;
+const presentacion = [];
 
-function cerrarEntrada() {
+function finalizarPortada() {
+  for (const efecto of presentacion.splice(0)) efecto.cancel();
+}
+
+function presentarPaisaje(inicio) {
+  // Separar el movimiento de cámara del parallax de las fotos.
+  const curva = "cubic-bezier(.2,.74,.18,1)";
+  presentacion.push(portada.querySelector(".paisajes").animate(
+    {transform:["translateX(-50%) scale(1.18)","translateX(-50%)"]}, {delay:inicio,duration:3500,easing:curva,fill:"backwards"}
+  ));
+  function mostrar(elemento, pausa, titulo = false) {
+    const desde = {opacity:0,translate:titulo ? "0 50%" : "0 16px"};
+    const hasta = {opacity:1,translate:"0 0"};
+    if (titulo) {
+      desde.clipPath = "inset(0 0 100% 0)";
+      hasta.clipPath = "inset(-15% 0 -20% 0)";
+    }
+    presentacion.push(elemento.animate([desde,hasta],
+      {delay:inicio+pausa,duration:titulo ? 920 : 730,easing:curva,fill:"backwards"}));
+  }
+  mostrar(barra, 580);
+  mostrar(portada.querySelector(".kicker"), 760);
+  portada.querySelectorAll("h1 span").forEach((linea,i) => mostrar(linea, 900+i*155, true));
+  mostrar(portada.querySelector(".bajada"), 1450);
+  mostrar(portada.querySelector(".acciones"), 1620);
+  mostrar(portada.querySelector(".escena"), 1760);
+}
+
+function cerrarEntrada(evento) {
   if (entrada.hidden) return;
+  if (haciaPortada && evento?.type !== "finish") finalizarPortada();
+  if (puente) {
+    puente.cancel();
+    puente = null;
+    $("riesgo").scrollIntoView({behavior:"instant"});
+  }
   entrada.hidden = true;
   document.documentElement.classList.remove("en-entrada");
   for (const animacion of animaciones.splice(0)) animacion.cancel();
@@ -1027,6 +1066,7 @@ function cerrarEntrada() {
 
 function prepararEntrada(portadaInicial = false) {
   if (movimientoReducido.matches) return;
+  finalizarPortada();
   haciaPortada = portadaInicial;
   if (!entrada.querySelector(".brand")) {
     const marca = document.querySelector("header .brand").cloneNode(true);
@@ -1059,7 +1099,9 @@ function acercarAlInicio() {
   // Al entrar al sitio, el llenado revela la portada. Al abrir el panel,
   // el mismo mapa se divide y las provincias encajan en su posición final.
   if (haciaPortada) {
-    const revelar = entrada.animate({opacity:[1,0]}, {delay:2110,duration:650,fill:"forwards"});
+    presentarPaisaje(2110);
+    const revelar = entrada.animate({opacity:[1,0]},
+      {delay:2110,duration:1080,easing:"ease-in-out",fill:"forwards"});
     animaciones.push(revelar,
       mapa.animate([
         {transform:centro + " scale(" + escala * .83 + ")",opacity:0},
@@ -1564,6 +1606,8 @@ function parallax() {
   const desfase = movimientoReducido.matches ? 0 : Math.min(scrollY, portada.offsetHeight) * .32;
   if (desfase === ultimoDesfase) return;
   ultimoDesfase = desfase;
+  const avance = desfase / (.32 * portada.offsetHeight);
+  portada.style.setProperty("--visibilidad", Math.max(.15, 1 - avance * 1.25));
   portada.style.setProperty("--desfase", desfase + "px");
 }
 function actualizarVista() {
@@ -1597,21 +1641,40 @@ for (const boton of document.querySelectorAll(".cambio button")) {
     const andes = $("andes").style.opacity === "0";
     portada.querySelector("img").style.opacity = andes ? "0" : "1";
     $("andes").style.opacity = andes ? "1" : "0";
+    entrada.style.setProperty("--paisaje", andes ? 'url("/cotopaxi.jpg")' : 'url("/napo.jpg")');
     $("lugar").textContent = andes ? "Cotopaxi · Sierra" : "Río Napo · Amazonía";
     $("indice").textContent = andes ? "02 / 02" : "01 / 02";
   };
 }
-$("explorar").onclick = evento => {
+movimientoReducido.addEventListener("change", finalizarPortada);
+portada.addEventListener("focusin", finalizarPortada);
+function explorarMapa(evento) {
   if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+  if (portada.getBoundingClientRect().bottom <= barra.offsetHeight || principal.hidden) return;
   evento.preventDefault();
+  if (!entrada.hidden) return;
   history.pushState(null, "", "#riesgo");
-  $("riesgo").scrollIntoView({behavior:"instant"});
-  if (principal.hidden) return;
   ajustarZoom(1, false);
-  if (movimientoReducido.matches) return $("riesgo").focus({preventScroll:true});
+  if (movimientoReducido.matches) {
+    $("riesgo").scrollIntoView({behavior:"instant"});
+    return $("riesgo").focus({preventScroll:true});
+  }
   prepararEntrada();
-  acercarAlInicio();
-};
+  // Desplazar el panel solo cuando ya lo cubre el paisaje.
+  puente = entrada.animate({opacity:[0,1]}, {duration:620,easing:"ease-in-out"});
+  animaciones.push(
+    portada.querySelector(".paisajes").animate({transform:["translateX(-50%)","translateX(-50%) scale(1.09)"]}, {duration:650,easing:"ease-in"}),
+    portada.querySelector(".texto").animate({opacity:[1,0],translate:["0 0","0 -28px"]}, {duration:480,fill:"forwards"})
+  );
+  puente.onfinish = () => {
+    puente = null;
+    for (const efecto of animaciones.splice(0)) efecto.cancel();
+    $("riesgo").scrollIntoView({behavior:"instant"});
+    acercarAlInicio();
+  };
+}
+$("explorar").onclick = explorarMapa;
+document.querySelector('nav a[href="#riesgo"]').onclick = explorarMapa;
 marcarSeccion();
 if (!location.hash || location.hash === "#inicio" || location.hash === "#riesgo") {
   prepararEntrada(location.hash !== "#riesgo");
