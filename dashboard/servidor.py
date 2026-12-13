@@ -1,6 +1,8 @@
 """Servidor local del portal y API de solo lectura para los datos de HDFS."""
 
+import gzip
 import json
+from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -58,10 +60,33 @@ def obtener_serie(parametros):
     return datos.to_json(orient="records", date_format="iso")
 
 
+def acepta_gzip(cabecera):
+    for opcion in cabecera.lower().split(","):
+        nombre, _, parametro = opcion.partition(";")
+        if nombre.strip() == "gzip":
+            if not parametro:
+                return True
+            try:
+                return 0 < float(parametro.strip().removeprefix("q=")) <= 1
+            except ValueError:
+                return False
+    return False
+
+
+@lru_cache(maxsize=8)
+def comprimir(contenido):
+    return gzip.compress(contenido, compresslevel=4, mtime=0)
+
+
 class Portal(BaseHTTPRequestHandler):
     def responder(self, contenido, tipo, estado=HTTPStatus.OK, cache="no-store"):
         self.send_response(estado)
         self.send_header("Content-Type", tipo)
+        if len(contenido) >= 1024 and tipo.startswith(("text/", "application/json")):
+            self.send_header("Vary", "Accept-Encoding")
+            if acepta_gzip(self.headers.get("Accept-Encoding", "")):
+                contenido = comprimir(contenido)
+                self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(contenido)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
