@@ -494,12 +494,42 @@ footer a{border:1px solid #ffffff45;padding:10px 16px}
 @media(prefers-reduced-motion:no-preference){
   nav a,button,select,footer a,#ranking tr{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
   .tools button:hover{background:#dbef90}
-  .revelar{animation:subir .55s cubic-bezier(.2,.75,.22,1) both}
-  @keyframes subir{from{opacity:.35;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .portada .texto{transform:translateY(var(--salida,0px))}
+  @keyframes subir{
+    from{opacity:.12;translate:var(--lateral,0px) var(--ascenso,66px);scale:var(--escala,.96)}
+    to{opacity:1;translate:none;scale:none}
+  }
+  .revelar{animation:subir .8s cubic-bezier(.16,.75,.25,1) backwards}
+  @supports (animation-timeline:view()) and (animation-range:cover 0px cover 35svh){
+    /* El borde superior recorre la misma distancia en tarjetas cortas y paneles largos. */
+    html:not(.en-entrada) :is(.top,.indicador,.map,.summary,.ranking,.history,#flujo,.paso,
+      .explicacion,#modelos,.candidato,#lectura-modelos,#proyecto):not(:focus-within){
+      animation:subir auto cubic-bezier(.24,.62,.35,1) backwards;
+      animation-timeline:view(block 0px);
+      animation-range:cover var(--inicio,0px) cover var(--fin,34svh);
+      transform-origin:50% 0;
+    }
+    .indicador,.paso{--ascenso:48px;--escala:.89;--fin:26svh}
+    :is(.indicador,.paso):nth-child(2){--inicio:4svh;--fin:30svh}
+    :is(.indicador,.paso):nth-child(3){--inicio:8svh;--fin:34svh}
+    :is(.indicador,.paso):nth-child(4){--inicio:12svh;--fin:38svh}
+    .paso:nth-child(5){--inicio:16svh;--fin:42svh}
+    .map,.candidato:first-child{--lateral:-5vw;--escala:.92}
+    .ranking,.candidato:nth-child(2){--lateral:5vw;--inicio:5svh;--fin:40svh}
+    .history,#flujo,#modelos{--ascenso:84px;--escala:.94}
+    #proyecto,#lectura-modelos{--fin:18svh;--ascenso:32px}
+    body > .avance{
+      z-index:7;position:fixed;inset:0 0 auto;height:3px;pointer-events:none;
+      background:linear-gradient(90deg,#85d8d1,#dbef90);transform-origin:left;
+      animation:avance auto linear both;animation-timeline:scroll(root);
+    }
+    @keyframes avance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
 }
 @media(prefers-reduced-motion:reduce){#poligonos path,.ruta *{transition:none}}
 </style>
 <body id="inicio">
+<div class="avance" aria-hidden="true"></div>
 <div id="entrada" hidden>
   <button type="button" id="saltar">Saltar</button>
   <p>HidroVigía · Ecuador</p>
@@ -1048,7 +1078,10 @@ function presentarPaisaje(inicio) {
 
 function cerrarEntrada(evento) {
   if (entrada.hidden) return;
-  if (haciaPortada && evento?.type !== "finish") finalizarPortada();
+  if (haciaPortada && evento?.type !== "finish") {
+    finalizarPortada();
+    window.scrollTo({top:0,behavior:"instant"});
+  }
   if (puente) {
     puente.cancel();
     puente = null;
@@ -1607,6 +1640,7 @@ function parallax() {
   if (desfase === ultimoDesfase) return;
   ultimoDesfase = desfase;
   const avance = desfase / (.32 * portada.offsetHeight);
+  portada.style.setProperty("--salida", -avance * 95 + "px");
   portada.style.setProperty("--visibilidad", Math.max(.15, 1 - avance * 1.25));
   portada.style.setProperty("--desfase", desfase + "px");
 }
@@ -1623,19 +1657,16 @@ window.addEventListener("scroll", actualizarVista, {passive:true});
 window.addEventListener("resize", actualizarVista);
 movimientoReducido.addEventListener("change", parallax);
 parallax();
-// El mapa conserva su propia animación y no debe quedar dentro de una capa transformada.
-const transiciones = new IntersectionObserver(entradas => {
-  for (const vista of entradas) {
-    if (!vista.isIntersecting) continue;
-    transiciones.unobserve(vista.target);
-    if (movimientoReducido.matches || !entrada.hidden) continue;
-    vista.target.classList.add("revelar");
-    vista.target.addEventListener("animationend", evento => {
-      if (evento.target === vista.target) vista.target.classList.remove("revelar");
-    });
-  }
-}, {rootMargin:"0px 0px -6% 0px"});
-document.querySelectorAll(".top,.summary,.ranking,.history,#flujo,#modelos,#proyecto").forEach(el => transiciones.observe(el));
+// Alternativa para navegadores sin animaciones vinculadas al desplazamiento.
+if (!CSS.supports("(animation-timeline:view()) and (animation-range:cover 0px cover 35svh)")) {
+  const transiciones = new IntersectionObserver(entradas => {
+    for (const vista of entradas) {
+      vista.target.classList.toggle("revelar", vista.isIntersecting && entrada.hidden);
+    }
+  }, {rootMargin:"0px 0px -4% 0px"});
+  document.querySelectorAll(".top,.panorama,.summary,.ranking,.history,#flujo,#modelos,#proyecto")
+    .forEach(el => transiciones.observe(el));
+}
 for (const boton of document.querySelectorAll(".cambio button")) {
   boton.onclick = () => {
     const andes = $("andes").style.opacity === "0";
