@@ -7,7 +7,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import calendario
-from datos import ENFERMEDADES, ErrorHdfs, cargar_alertas, cargar_geometria, cargar_serie, corte_provincial
+from datos import (ENFERMEDADES, ErrorHdfs, cargar_alertas, cargar_geometria,
+                   cargar_metricas, cargar_serie, corte_provincial)
 
 
 PORTAL = Path(__file__).with_name("portal.html")
@@ -89,6 +90,8 @@ class Portal(BaseHTTPRequestHandler):
                 self.responder_json({"estado": "ok"})
             elif url.path == "/api/geografia":
                 self.responder_json(cargar_geometria())
+            elif url.path == "/api/metricas":
+                self.responder_json(cargar_metricas())
             elif url.path == "/api/corte":
                 self.responder_json(obtener_corte(parametros))
             elif url.path == "/api/serie":

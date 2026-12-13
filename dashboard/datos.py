@@ -21,6 +21,7 @@ import calendario
 WEBHDFS = os.getenv("HIDROVIGIA_WEBHDFS", "http://namenode:9870").rstrip("/")
 RUTA_ALERTAS = os.getenv("HIDROVIGIA_ALERTAS", "/streaming/riesgo/alertas").rstrip("/")
 RUTA_GEO = "/raw/geo/limites_provincias.geojson"
+RUTA_METRICAS = os.getenv("HIDROVIGIA_METRICAS", "/models/hidrovigia/metricas.json")
 ENFERMEDADES = {"dengue": "Dengue", "lepto": "Leptospirosis"}
 NIVELES = {"alto": "Alto", "medio": "Medio", "bajo": "Bajo", "sin_alerta": "Sin alerta"}
 COLUMNAS_ALERTAS = ["alerta_id", "reproduccion_id", "provincia_cod", "anio", "semana_epi", "fecha_inicio",
@@ -42,6 +43,18 @@ def obtener(ruta, operacion, ausente=False):
         raise ErrorHdfs(f"HDFS devolvió HTTP {error.code} para {ruta}") from error
     except (URLError, TimeoutError) as error:
         raise ErrorHdfs(f"HDFS no respondió al leer {ruta}") from error
+
+
+def cargar_metricas():
+    """Leer el informe de G2 sin mezclarlo con los cortes semanales de G4."""
+    contenido = obtener(RUTA_METRICAS, "OPEN", ausente=True)
+    if contenido is None:
+        raise ErrorHdfs("No hay métricas publicadas en HDFS. Ejecuta el entrenamiento de G2.")
+    try:
+        informe = json.loads(contenido)
+        return {campo: informe[campo] for campo in ("generado_utc", "periodos", "resultados")}
+    except (ValueError, KeyError, TypeError) as error:
+        raise ErrorHdfs("No se pudo leer el informe de métricas de G2.") from error
 
 
 def listar(ruta, ausente=True):
