@@ -48,13 +48,14 @@ header .brand svg path:first-child{fill:#dbef90}
 header .brand svg path:last-child{stroke:#243100}
 main{
   display:grid;
-  grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);
-  grid-template-areas:"map ranking" "history history";
+  grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);
+  grid-template-areas:"national national" "map detail" "map ranking" "history history";
+  grid-template-rows:auto auto 1fr auto;
   gap:16px;
 }
 section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
 .map{grid-area:map;display:flex;flex-direction:column}
-.map .stage{margin-inline:-10px}
+.map .stage{margin:14px -10px 0}
 @media(max-width:1049px){.map .stage{margin-inline:-7px}}
 .legend{font-size:14px;flex-wrap:wrap;margin:12px 0;gap:9px 18px}
 .legend span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--color);border-radius:50%;margin-right:6px}
@@ -62,6 +63,21 @@ section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
 .medio{--color:#ffd17c;--ink:#795006}
 .bajo{--color:#c0e789;--ink:#305b13}
 .sin_alerta{--color:#c6c8d1;--ink:#444958}
+.panorama{grid-area:national;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.indicador{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:16px clamp(14px,1.6vw,28px);border-radius:22px;color:white;
+  background:linear-gradient(110deg,#10221ef5,#172723db);border:1px solid #ffffff36;
+  font-variant-numeric:tabular-nums
+}
+.indicador:first-child{background:#dbef90;color:#162711;--color:#405e23}
+.indicador small{color:inherit;display:block;font-weight:650;margin-bottom:5px}
+.indicador strong{font-size:clamp(32px,3vw,48px);line-height:1;letter-spacing:-.045em;font-weight:600}
+.indicador span{font-size:14px;margin-left:10px;color:var(--color);font-weight:700}
+.indicador svg{width:clamp(42px,4.5vw,72px);flex:none;stroke:var(--color);fill:none;stroke-width:4}
+.indicador circle:first-child{stroke:currentColor;opacity:.15}
+#leyenda{margin:12px 0 0;gap:12px;font-size:12px}
+.map .row{gap:8px}
 
 .stage{
   position:relative;
@@ -113,19 +129,19 @@ html.en-entrada{overflow:hidden;scrollbar-gutter:stable;background:#0c100c}
 #tip{position:fixed;z-index:4;pointer-events:none;background:#121215;color:white;border-radius:13px;padding:10px 14px;font-size:14px}
 
 .summary{
+  grid-area:detail;
   display:grid;
-  grid-template-columns:1fr auto auto;
-  gap:24px;
-  margin-top:14px;
-  padding:0 6px;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:16px;
+  background:#f4f9e9;
   font-variant-numeric:tabular-nums;
 }
-.summary strong{font-size:19px;letter-spacing:-.025em}
+.summary strong{font-size:clamp(18px,1.55vw,26px);letter-spacing:-.025em;overflow-wrap:anywhere}
 .summary small{color:#5a5a65;display:block;margin-bottom:2px;font-size:13px}
 .summary div:last-child{text-align:right}
 #score{color:var(--ink)}
 .ranking{grid-area:ranking;display:flex;flex-direction:column}
-.ranking .wrap{flex:1;height:0;max-height:none;contain:size}
+.ranking .wrap{flex:1;height:0;min-height:190px;max-height:none;contain:size}
 #ranking td:last-child{position:relative}
 #ranking meter{width:clamp(45px,6vw,110px);height:10px;vertical-align:middle;margin-right:12px}
 meter::-webkit-meter-bar{background:#eeeef1;border:0}
@@ -169,7 +185,7 @@ footer a{color:#dbef90}
 
 @media(min-width:1050px){
   body{padding-inline:2vw}
-  .stage{min-height:clamp(410px, min(56vh, 42vw), 635px)}
+  .stage{min-height:clamp(440px,min(60vh,44vw),690px)}
   .ranking th,.ranking td{padding-block:11px}
 }
 @media(max-width:1049px){
@@ -187,7 +203,11 @@ footer a{color:#dbef90}
   section{padding:15px;border-radius:20px}
   .legend{font-size:12px;gap:7px 10px}
   .legend span:before{width:8px;height:8px;margin-right:4px}
-  .summary{gap:9px;padding:0}
+  .summary{gap:9px}
+  .panorama{gap:10px}
+  .indicador{padding:12px;border-radius:17px}
+  .indicador span{margin-left:6px;font-size:12px}
+  .indicador small{font-size:13px}
   .summary strong{font-size:16px}
   .summary small{font-size:12px}
   .tools{left:5px;top:5px}
@@ -203,6 +223,8 @@ footer a{color:#dbef90}
   nav a{padding:10px 8px}
 }
 @media(max-width:830px){
+  .indicador svg{width:33px}
+  .indicador{padding:11px 9px}
   .ranking th,.ranking td,.ranking tr button{font-size:12px}
   .ranking td[class]:before{margin-right:3px}
   #ranking td:last-child{white-space:nowrap}
@@ -236,7 +258,11 @@ footer a{color:#dbef90}
   .filters{width:100%;display:grid;grid-template-columns:1fr 1fr}
   .filters label{min-width:0}
   .filters select{width:100%;max-width:none}
-  main{grid-template-columns:100%;grid-template-areas:"map" "ranking" "history"}
+  main{grid-template-columns:100%;grid-template-areas:"national" "map" "detail" "ranking" "history";grid-template-rows:auto}
+  .panorama{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .indicador{padding:12px}
+  .indicador svg{width:clamp(30px,9vw,48px)}
+  .indicador strong{font-size:28px}
   section{padding:14px}
   .stage{min-height:0;aspect-ratio:454/462}
   .ranking .wrap{flex:none;height:225px}
@@ -324,13 +350,13 @@ footer a{color:#dbef90}
     <div class="cambio"><span id="indice">01 / 02</span><button aria-label="Paisaje anterior">←</button><button aria-label="Paisaje siguiente">→</button></div>
   </div>
 </div>
-<div class="row top" id="panel"><div><h2>Riesgo provincial</h2><p class="sub" id="contexto">Ecuador · Pronóstico a 2–4 semanas</p></div>
+<div class="row top" id="riesgo" tabindex="-1"><div><h2>Panorama nacional</h2><p class="sub" id="contexto">Ecuador · Pronóstico a 2–4 semanas</p></div>
 <div class="filters"><label>Reproducción<select id="reproduccion" disabled></select></label><label>Semana epidemiológica<select id="semana" disabled></select></label></div></div>
 <p id="mensaje" role="status">Consultando alertas…</p>
 <main hidden>
-<section class="map" id="riesgo" aria-label="Mapa de riesgo" tabindex="-1">
+<div class="panorama" id="panorama" role="group" aria-label="Distribución nacional del riesgo"></div>
+<section class="map" aria-label="Mapa de riesgo">
 <div class="row"><h2>Mapa de Ecuador</h2><select id="provincia" aria-label="Provincia"></select></div>
-<div class="legend" id="leyenda"></div>
 <div class="stage">
 <svg id="mapa" viewBox="65 0 454 462" aria-label="Riesgo por provincia">
 <g id="cisterna" aria-hidden="true" style="display:none">
@@ -354,8 +380,9 @@ footer a{color:#dbef90}
 <g id="poligonos"></g><g id="names"></g></g></svg>
 <div class="tools"><button aria-label="Acercar" id="mas">+</button><button aria-label="Alejar" id="menos">−</button><button aria-label="Restablecer mapa" id="reset">⟲</button></div>
 <div id="tip" hidden></div></div>
-<div class="row summary" aria-live="polite"><div><small>Provincia</small><strong id="nombre"></strong></div><div><small>Prioridad</small><strong id="puesto"></strong></div><div><small id="nivel"></small><strong id="score"></strong></div></div>
+<div class="legend" id="leyenda"></div>
 </section>
+<section class="row summary" aria-label="Provincia seleccionada" aria-live="polite"><div><small>Provincia</small><strong id="nombre"></strong></div><div><small>Prioridad</small><strong id="puesto"></strong></div><div><small id="nivel"></small><strong id="score"></strong></div></section>
 <section class="ranking" id="prioridad" aria-label="Prioridad de intervención" tabindex="-1"><h2>Prioridad de intervención</h2><p id="cantidad-alertas"></p>
 <div class="wrap" tabindex="0" role="region" aria-label="Ranking provincial"><table><thead><tr><th>#</th><th>Provincia</th><th>Riesgo</th><th>Probabilidad</th></tr></thead><tbody id="ranking"></tbody></table></div>
 </section>
@@ -625,7 +652,7 @@ function mostrarEstado() {
   principal.hidden = !redes.corte?.semana;
   $("mensaje").textContent = redes.error ? "Error al actualizar. " + redes.error :
     principal.hidden ? "Aún no hay alertas para esta enfermedad. Se consulta cada 15 segundos." : "";
-  $("contexto").textContent = ["Histórico", redes.corte?.semana, "Pronóstico a 2–4 semanas"].filter(Boolean).join(" · ");
+  $("contexto").textContent = [nombreEnfermedad(), "Histórico", redes.corte?.semana, "Pronóstico a 2–4 semanas"].filter(Boolean).join(" · ");
 }
 
 let zoom = 1;
@@ -639,6 +666,7 @@ function cerrarEntrada() {
   document.documentElement.classList.remove("en-entrada");
   for (const animacion of animaciones.splice(0)) animacion.cancel();
   $("cisterna").style.display = "none";
+  animarPanorama();
   $("riesgo").focus({preventScroll:true});
   document.removeEventListener("keydown", cerrarEntrada);
   movimientoReducido.removeEventListener("change", cerrarEntrada);
@@ -743,6 +771,62 @@ function elegirProvincia(codigo) {
   mostrarPanel(true);
 }
 
+// Cada provincia tiene un solo voto, también si no hay alerta para esa semana.
+const panorama = $("panorama");
+let panoramaVisible = false;
+const observador = new IntersectionObserver(([entrada]) => {
+  panoramaVisible = entrada.isIntersecting;
+  animarPanorama();
+});
+observador.observe(panorama);
+
+function animarPanorama() {
+  if (!panoramaVisible || !entrada.hidden || movimientoReducido.matches) return;
+  for (const tarjeta of panorama.querySelectorAll("[data-animar]")) {
+    delete tarjeta.dataset.animar;
+    const arco = tarjeta.querySelector("circle:last-child");
+    arco.animate([{strokeDashoffset:"100"}, {strokeDashoffset:arco.getAttribute("stroke-dashoffset")}],
+      {duration:850,easing:"ease-out"});
+    tarjeta.querySelector("strong").animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],
+      {duration:460,easing:"ease-out"});
+  }
+}
+
+function mostrarPanorama() {
+  const codigos = Object.keys(redes.geometria);
+  const total = codigos.length;
+  const alertas = new Map(alertasProvinciales().map(f => [f.provincia_cod, f.nivel]));
+  const conteos = {alto:0, medio:0, bajo:0, sin_alerta:0};
+  for (const codigo of codigos) conteos[alertas.get(codigo) ?? "sin_alerta"]++;
+  const cobertura = total - conteos.sin_alerta;
+  const indicadores = [
+    ["", "Monitoreadas", cobertura],
+    ...["alto","medio","bajo"].map(n => [n, "Riesgo " + n, conteos[n]])
+  ];
+  panorama.replaceChildren(...indicadores.map(([nivel, titulo, cantidad]) => {
+    const fraccion = total ? cantidad / total : 0;
+    const tarjeta = nodo("div");
+    tarjeta.className = "indicador " + nivel;
+    tarjeta.dataset.animar = "";
+    const texto = nodo("div");
+    const cifra = nodo("strong", cantidad);
+    cifra.style.display = "inline-block";
+    texto.append(nodo("small",titulo), cifra, nodo("span", nivel ? porcentaje.format(fraccion) : "de " + total));
+    const anillo = svg("svg",{viewBox:"0 0 48 48","aria-hidden":"true"});
+    const base = {cx:24,cy:24,r:20};
+    anillo.append(svg("circle",base),svg("circle",{...base,pathLength:100,"stroke-dasharray":"100 100",
+      "stroke-dashoffset":100 * (1 - fraccion),transform:"rotate(-90 24 24)"}));
+    tarjeta.append(texto, anillo);
+    return tarjeta;
+  }));
+  $("leyenda").replaceChildren(...Object.entries(niveles).map(([nivel,nombre]) => {
+    const item = nodo("span", nivel === "sin_alerta" ? nombre + " · " + conteos[nivel] : nombre);
+    item.className = nivel;
+    return item;
+  }));
+  animarPanorama();
+}
+
 function mostrarMapa() {
   const codigo = $("provincia").value;
   const alertas = alertasProvinciales();
@@ -754,13 +838,6 @@ function mostrarMapa() {
   $("nivel").textContent = fila ? "Riesgo " + niveles[fila.nivel].toLowerCase() : "Sin alerta";
   $("score").className = fila?.nivel || "sin_alerta";
   $("score").textContent = fila ? porcentaje.format(fila.probabilidad) : "—";
-  $("leyenda").replaceChildren(...Object.entries(niveles).map(([nivel, nombre]) => {
-    const total = nivel === "sin_alerta" ? Object.keys(redes.geometria).length - alertas.length :
-      alertas.filter(f => f.nivel === nivel).length;
-    const item = nodo("span", nombre + " · " + total);
-    item.className = nivel;
-    return item;
-  }));
   const provincias = Object.entries(redes.geometria);
   provincias.sort(([a],[b]) => Number(a === codigo) - Number(b === codigo));
   $("poligonos").replaceChildren(...provincias.map(([clave, provincia]) => {
@@ -798,6 +875,7 @@ function mostrarMapa() {
 
 function mostrarPanel(enfocar = false) {
   if (!redes.corte?.semana) return;
+  if (!enfocar) mostrarPanorama();
   mostrarMapa();
   ajustarZoom(enfocar ? null : zoom, enfocar);
   mostrarRanking();
@@ -869,8 +947,6 @@ function marcarSeccion() {
   const alFinal = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   let actual = visibles.findLast(seccion => seccion.getBoundingClientRect().top <= limite);
   if (!actual && $("portada").getBoundingClientRect().bottom <= limite) actual = visibles[0];
-  // En escritorio el mapa y el ranking comparten la misma fila.
-  if (actual?.id === "prioridad" && $("riesgo").offsetTop === actual.offsetTop && solicitada !== actual) actual = $("riesgo");
   if (alFinal) actual = solicitada?.getBoundingClientRect().top >= 0 ? solicitada : $("proyecto");
   enlaces.forEach((enlace,i) => {
     if (destinos[i] === actual) enlace.setAttribute("aria-current","location");
@@ -907,7 +983,7 @@ $("explorar").onclick = evento => {
   if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
   evento.preventDefault();
   history.pushState(null, "", "#riesgo");
-  $("panel").scrollIntoView({behavior:"instant"});
+  $("riesgo").scrollIntoView({behavior:"instant"});
   if (principal.hidden) return;
   ajustarZoom(1, false);
   if (movimientoReducido.matches) return $("riesgo").focus({preventScroll:true});
