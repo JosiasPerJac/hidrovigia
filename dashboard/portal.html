@@ -41,7 +41,9 @@ section{background:white;border-radius:28px;padding:22px 25px;min-width:0}
 #mapa{display:block;width:100%;max-height:65vh;min-height:325px;touch-action:manipulation}
 #poligonos path{fill:var(--color);stroke:white;stroke-width:1.2;cursor:pointer;transition:fill .18s}
 #poligonos path:hover,#poligonos path:focus-visible{filter:brightness(.89);stroke:#212123;outline:none}
-#poligonos path.activa{stroke:#18181d;stroke-width:2.4;filter:drop-shadow(0 4px 4px #1113)}
+#poligonos path.activa{fill:var(--ink);stroke:white;stroke-width:1.8;filter:drop-shadow(0 3px 4px #1114)}
+#poligonos path.activa:focus-visible{stroke:#18181d;stroke-width:2.4}
+#names .seleccionada{fill:white;stroke:#18181d;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke}
 #names{font:650 11px Urbanist;pointer-events:none;fill:#301c25}
 .tools{position:absolute;top:10px;left:4px;gap:6px;flex-direction:column}
 .tools button{width:36px;height:36px;padding:0;font-size:19px}
@@ -407,6 +409,7 @@ function mostrarMapa() {
     const x = 89 + (lon + 81.35) * 66;
     const y = 5 + (1.65 - lat) * 66 + (desplazamiento[provincia.nombre] || 0);
     return svg("text", {x, y, "text-anchor":"middle", "dominant-baseline":"middle",
+      class: clave === codigo ? "seleccionada" : "",
       "font-size": clave === codigo ? 12 : 10, "font-weight": clave === codigo ? 850 : 600},
       abreviaturas[provincia.nombre] || provincia.nombre);
   });
