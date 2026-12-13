@@ -54,7 +54,28 @@ section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
   border-radius:16px;
 }
 #mapa{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
-#territorio{transform-origin:center;transform-box:view-box}
+#entrada{
+  position:fixed;inset:0;z-index:10;overflow:hidden;
+  background:radial-gradient(ellipse at center,#394822 0%,#151d11 48%,#0c100c 85%);
+  color:white;
+}
+#entrada::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(#dbef9038 1px,transparent 1px) center/22px 22px;
+  mask-image:radial-gradient(ellipse,black,transparent 83%);
+}
+#entrada .brand{position:absolute;top:4vh;left:4vw}
+#entrada .brand svg path:first-child{fill:white}
+#entrada .brand svg path:last-child{stroke:#394822}
+#entrada p{
+  position:absolute;bottom:5vh;width:100%;text-align:center;
+  font-size:clamp(12px,1.2vw,17px);letter-spacing:.22em;text-transform:uppercase;color:#dbef90;
+}
+#saltar{position:absolute;right:4vw;top:4vh;background:#ffffff12;border-color:#ffffff50}
+html.en-entrada{overflow:hidden;scrollbar-gutter:stable;background:#0c100c}
+.en-entrada #mapa{z-index:11;pointer-events:none}
+.en-entrada #mapa *{pointer-events:none}
+@media(prefers-reduced-motion:reduce){#entrada{display:none}}
 #poligonos path{fill:var(--color);stroke:white;stroke-width:1.2;cursor:pointer;transition:fill .18s}
 #poligonos path:hover,#poligonos path:focus-visible{filter:brightness(.89);stroke:#212123;outline:none}
 #poligonos path.activa{fill:var(--ink);stroke:white;stroke-width:1.8;filter:drop-shadow(0 3px 4px #1114)}
@@ -177,6 +198,10 @@ section .row{flex-wrap:wrap}
   .history .row>div:first-child{max-width:52%}
 }
 </style>
+<div id="entrada" hidden>
+  <button type="button" id="saltar">Saltar</button>
+  <p>Ecuador</p>
+</div>
 <header>
 <div class="brand"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</div>
 <nav aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></nav>
@@ -466,20 +491,50 @@ function mostrarEstado() {
 }
 
 let zoom = 1;
-let primeraVista = true;
+const entrada = $("entrada");
+const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
+const animaciones = [];
+
+function cerrarEntrada() {
+  if (entrada.hidden) return;
+  entrada.hidden = true;
+  document.documentElement.classList.remove("en-entrada");
+  for (const animacion of animaciones) animacion.cancel();
+}
+
+function prepararEntrada() {
+  if (movimientoReducido.matches) return;
+  entrada.prepend(document.querySelector("header .brand").cloneNode(true));
+  entrada.hidden = false;
+  document.documentElement.classList.add("en-entrada");
+  $("saltar").onclick = cerrarEntrada;
+  document.addEventListener("keydown", cerrarEntrada, {once:true});
+  movimientoReducido.addEventListener("change", cerrarEntrada, {once:true});
+  setTimeout(cerrarEntrada, 6000);
+}
 
 function acercarAlInicio() {
-  if (!primeraVista || principal.hidden) return;
-  primeraVista = false;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (entrada.hidden || animaciones.length) return;
+  if (principal.hidden || window.scrollY > 0) return cerrarEntrada();
 
-  $("territorio").animate([
-    { transform: "scale(.38)", opacity: .25 },
-    { transform: "scale(1)", opacity: 1 }
-  ], { duration: 1450, easing: "cubic-bezier(.22,.72,.18,1)" });
-  $("names").animate([{ opacity: 0 }, { opacity: 1 }], {
-    delay: 600, duration: 650, easing: "ease-out", fill: "backwards"
-  });
+  // El mismo SVG viaja desde el centro de la pantalla hasta su posición final.
+  const mapa = $("mapa");
+  const rect = mapa.getBoundingClientRect();
+  const x = document.documentElement.clientWidth / 2 - rect.left - rect.width / 2;
+  const y = innerHeight / 2 - rect.top - rect.height / 2;
+  const escala = Math.min(innerWidth * .95, innerHeight * .77) / Math.min(rect.width, rect.height);
+  const centro = "translate(" + x + "px," + y + "px)";
+  const viaje = mapa.animate([
+    {transform: centro + " scale(" + escala * .32 + ")", opacity: 0, easing:"cubic-bezier(.18,.72,.25,1)"},
+    {transform: centro + " scale(" + escala + ")", opacity: 1, offset:.4},
+    {transform: centro + " scale(" + escala * 1.025 + ")", offset:.55, easing:"cubic-bezier(.64,0,.2,1)"},
+    {transform:"none", opacity:1}
+  ], {duration:2400});
+  animaciones.push(viaje,
+    entrada.animate([{opacity:1},{opacity:0}], {delay:1380,duration:920,fill:"forwards"}),
+    $("names").animate([{opacity:0},{opacity:1}], {delay:650,duration:500,fill:"backwards"})
+  );
+  viaje.onfinish = cerrarEntrada;
 }
 function ajustarZoom(valor) {
   zoom = Math.max(1, Math.min(3, valor));
@@ -548,7 +603,6 @@ function mostrarMapa() {
   });
   $("names").replaceChildren(...textos);
   ajustarZoom(zoom);
-  acercarAlInicio();
 }
 
 function mostrarPanel() {
@@ -610,8 +664,12 @@ document.querySelectorAll("nav button").forEach(boton => {
 });
 $("semana").onchange = cambiarCorte;
 $("reproduccion").onchange = cambiarCorte;
-window.onresize = () => { if (!principal.hidden) mostrarSerie(); };
-actualizarCorte();
+window.onresize = () => {
+  if (animaciones.length) cerrarEntrada();
+  if (!principal.hidden) mostrarSerie();
+};
+prepararEntrada();
+actualizarCorte().then(acercarAlInicio, cerrarEntrada);
 setInterval(() => { if (!document.hidden) actualizarCorte(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizarCorte(); });
 </script>
