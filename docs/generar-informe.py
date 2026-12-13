@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from PIL import Image as ImagenRaster
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import letter
@@ -31,10 +33,7 @@ base = ParagraphStyle('APA', fontName='Calibri', fontSize=11, leading=22, alignm
                       textColor=colors.black, splitLongWords=1, allowWidows=0, allowOrphans=0)
 estilos = {
     'p': ParagraphStyle('Párrafo', base, firstLineIndent=36),
-    'institucion': ParagraphStyle('Institución', base, fontName='Times-Bold',
-                                  fontSize=15, leading=20, alignment=TA_CENTER),
-    'titulo_portada': ParagraphStyle('Título de portada', base, fontName='Times-Italic',
-                                     fontSize=22, leading=27, alignment=TA_CENTER),
+    'portada': ParagraphStyle('Portada', base, alignment=TA_CENTER),
     'titulo': ParagraphStyle('Título', base, fontName='Calibri-Bold', alignment=TA_CENTER, keepWithNext=True),
     'h2': ParagraphStyle('Nivel 1', base, fontName='Calibri-Bold', alignment=TA_CENTER, keepWithNext=True),
     'h3': ParagraphStyle('Nivel 2', base, fontName='Calibri-Bold', keepWithNext=True),
@@ -155,86 +154,72 @@ if figuras:
     contenido.extend([PageBreak(), *figuras])
 
 
-VINOTINTO = colors.HexColor('#741631')
-TINTA = colors.HexColor('#252122')
-GRIS = colors.HexColor('#5D5659')
+GRIS = colors.HexColor('#51484B')
+ruta_portada = fuente.parent / 'portada'
+autores, universidad, asignatura, fecha = portada
+logo_uees = ImageReader(str(ruta_portada / 'uees.png'))
+distintivo_qs = ImageReader(str(ruta_portada / 'qs.png'))
+
+# Usar la transparencia del distintivo blanco para dibujarlo en tinta sobre papel.
+with ImagenRaster.open(ruta_portada / 'the-2025.png') as emblema:
+    distintivo_tinta = ImagenRaster.new('RGBA', emblema.size, '#2E2528')
+    distintivo_tinta.putalpha(emblema.getchannel('A'))
+distintivo_the = ImageReader(distintivo_tinta)
 
 
-def componer_portada(canvas, doc):
-    ancho, _ = letter
-    centro = ancho / 2
-    ruta = fuente.parent / 'portada'
-    autores, universidad, asignatura, fecha = portada
+def dibujar_imagen(canvas, recurso, centro_x, centro_y, ancho_max, alto_max, recorte, mascara='auto'):
+    ancho, alto = recurso.getSize()
+    x0, y0, x1, y1 = recorte
+    escala = min(ancho_max / (x1 - x0), alto_max / (y1 - y0))
+    izquierda = centro_x - (x1 - x0) * escala / 2
+    inferior = centro_y - (y1 - y0) * escala / 2
+    canvas.saveState()
+    marco = canvas.beginPath()
+    marco.rect(izquierda, inferior, (x1 - x0) * escala, (y1 - y0) * escala)
+    canvas.clipPath(marco, stroke=0, fill=0)
+    canvas.drawImage(recurso, izquierda - x0 * escala, inferior - (alto - y1) * escala,
+                     width=ancho * escala, height=alto * escala, mask=mascara)
+    canvas.restoreState()
 
-    def centrado(texto, y, fuente_pdf='Times-Roman', tamano=14, color=TINTA):
-        canvas.setFillColor(color)
-        canvas.setFont(fuente_pdf, tamano)
-        canvas.drawCentredString(centro, y, texto)
 
-    def parrafo_centrado(texto, estilo, y):
+def componer_portada(canvas):
+    # Título en negrita, una línea en blanco y datos académicos a doble espacio.
+    y = letter[1] - 138
+    for texto, estilo, espacio in [
+        (titulo, 'titulo', 22),
+        (autores, 'portada', 0),
+        (universidad, 'portada', 0),
+        (asignatura, 'portada', 0),
+        (fecha, 'portada', 0),
+    ]:
         elemento = p(texto, estilo)
         _, altura = elemento.wrap(ANCHO, 200)
         elemento.drawOn(canvas, 72, y - altura)
+        y -= altura + espacio
 
-    def imagen_recortada(nombre, centro_x, centro_y, ancho_max, alto_max, recorte):
-        recurso = ImageReader(str(ruta / nombre))
-        _, alto = recurso.getSize()
-        x0, y0, x1, y1 = recorte
-        escala = min(ancho_max / (x1 - x0), alto_max / (y1 - y0))
-        izquierda = centro_x - (x1 - x0) * escala / 2
-        inferior = centro_y - (y1 - y0) * escala / 2
-        canvas.saveState()
-        marco = canvas.beginPath()
-        marco.rect(izquierda, inferior, (x1 - x0) * escala, (y1 - y0) * escala)
-        canvas.clipPath(marco, stroke=0, fill=0)
-        canvas.drawImage(recurso, izquierda - x0 * escala, inferior - (alto - y1) * escala,
-                         width=recurso.getSize()[0] * escala, height=alto * escala, mask='auto')
-        canvas.restoreState()
-
-    # Carátula centrada. Los emblemas conservan sus colores originales.
-    imagen_recortada('uees.png', centro, 653, 130, 109, (72, 27, 513, 478))
-    parrafo_centrado(universidad.upper(), 'institucion', 568)
-    centrado(asignatura, 525, tamano=14, color=GRIS)
-
-    canvas.setStrokeColor(VINOTINTO)
-    canvas.setLineWidth(.9)
-    canvas.line(centro - 22, 493, centro + 22, 493)
-    parrafo_centrado(titulo, 'titulo_portada', 463)
-    centrado('INFORME DE PROYECTO', 361, 'Times-Bold', 15, VINOTINTO)
-
-    centrado('PRESENTADO POR', 304, 'Calibri-Bold', 10, GRIS)
-    centrado(autores, 277, tamano=17)
-    centrado(fecha, 214, tamano=13, color=GRIS)
-
-    distintivo_ancho, distintivo_alto = 134, 77
-    for desplazamiento, fondo in [(-75, VINOTINTO), (75, colors.white)]:
-        x = centro + desplazamiento - distintivo_ancho / 2
-        canvas.setStrokeColor(colors.HexColor('#D9CED2'))
-        canvas.setLineWidth(.55)
-        canvas.setFillColor(fondo)
-        canvas.rect(x, 104, distintivo_ancho, distintivo_alto, stroke=1, fill=1)
-    imagen_recortada('the-2025.png', centro - 75, 142.5, 108, 57, (16, 58, 536, 332))
-    imagen_recortada('qs.png', centro + 75, 142.5, 108, 57, (89, 215, 565, 528))
+    dibujar_imagen(canvas, distintivo_the, 134, 117, 124, 58, (16, 58, 536, 332))
+    dibujar_imagen(canvas, distintivo_qs, letter[0] - 134, 117, 124, 58,
+                   (89, 215, 565, 528), mascara=[253, 255, 253, 255, 253, 255])
 
 
-def encabezado(canvas, doc):
+def encabezado_y_pie(canvas, doc):
     canvas.saveState()
+    izquierda, derecha = 72, letter[0] - 72
     y = letter[1] - 44
-    if doc.page == 1:
-        componer_portada(canvas, doc)
-    else:
-        canvas.setFillColor(VINOTINTO)
-        canvas.setFont('Calibri-Bold', 10)
-        canvas.drawString(72, y, 'HidroVigía')
-        canvas.setFillColor(GRIS)
-        canvas.setFont('Calibri', 10)
-        canvas.drawString(126, y, '·  Procesamiento Masivo de Datos  ·  UEES')
-        canvas.setStrokeColor(colors.HexColor('#D9CED2'))
-        canvas.setLineWidth(.55)
-        canvas.line(72, y - 10, letter[0] - 72, y - 10)
-    canvas.setFillColor(TINTA)
+    dibujar_imagen(canvas, logo_uees, izquierda + 21, y + 2, 42, 37, (72, 27, 513, 478))
+    canvas.setFillColor(colors.black)
     canvas.setFont('Calibri', 11)
-    canvas.drawRightString(letter[0] - 72, y, str(doc.page))
+    canvas.drawRightString(derecha, y, str(doc.page))
+
+    canvas.setStrokeColor(colors.HexColor('#D9CED2'))
+    canvas.setLineWidth(.55)
+    canvas.line(izquierda, 49, derecha, 49)
+    canvas.setFillColor(GRIS)
+    canvas.setFont('Calibri', 10)
+    canvas.drawString(izquierda, 32, asignatura)
+    canvas.drawRightString(derecha, 32, autores)
+    if doc.page == 1:
+        componer_portada(canvas)
     canvas.restoreState()
 
 
@@ -242,5 +227,5 @@ salida.parent.mkdir(parents=True, exist_ok=True)
 doc = BaseDocTemplate(str(salida), pagesize=letter, rightMargin=72, leftMargin=72,
                       topMargin=72, bottomMargin=72, title=titulo, author=portada[0])
 marco = Frame(72, 72, ANCHO, letter[1] - 144, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
-doc.addPageTemplates(PageTemplate(id='APA', frames=[marco], onPage=encabezado))
+doc.addPageTemplates(PageTemplate(id='APA', frames=[marco], onPage=encabezado_y_pie))
 doc.build(contenido)

@@ -18,7 +18,7 @@ HidroVigía es un prototipo de vigilancia que estima el riesgo de brote de dengu
 
 El dengue y la leptospirosis son enfermedades sensibles al clima que, en la costa del Ecuador, comparten un detonante: el exceso de agua. Las inundaciones crean criaderos para *Aedes aegypti* y favorecen el contacto con agua o suelo contaminados por *Leptospira* (Lau et al., 2010). En Ecuador, las hospitalizaciones por leptospirosis entre 2000 y 2020 se concentraron en la costa central y norte y en la Amazonía sur, con picos en períodos lluviosos (Calvopiña et al., 2022).
 
-El período de estudio incluye El Niño de 2023–2024. En 2023, el fenómeno contribuyó a lluvias intensas e inundaciones en las costas de Ecuador y Perú (World Meteorological Organization [WMO], 2024). Hasta la semana epidemiológica 36 de 2024, Ecuador había notificado 51 008 casos de dengue, un 170 % más que en las mismas semanas del año anterior (Pan American Health Organization, 2024). La vigilancia temprana puede ayudar a preparar los servicios, orientar la inspección territorial y advertir a la población (Hussain-Alkhateeb et al., 2018; Lowe et al., 2017).
+El período de estudio incluye El Niño de 2023–2024. En 2023, el fenómeno contribuyó a lluvias intensas e inundaciones en las costas de Ecuador y Perú (World Meteorological Organization, 2024). Hasta la semana epidemiológica 36 de 2024, Ecuador había notificado 51 008 casos de dengue, un 170 % más que en las mismas semanas del año anterior (Pan American Health Organization, 2024). La vigilancia temprana puede ayudar a preparar los servicios, orientar la inspección territorial y advertir a la población (Hussain-Alkhateeb et al., 2018; Lowe et al., 2017).
 
 El estudio construye y evalúa HidroVigía, un sistema que estima el riesgo de brote con dos a cuatro semanas de anticipación en las 24 provincias de Ecuador. Integra datos de salud, ambiente y población, compara dos modelos con una prueba temporal y verifica la entrega de alertas mediante una reproducción histórica.
 
@@ -26,9 +26,9 @@ El estudio construye y evalúa HidroVigía, un sistema que estima el riesgo de b
 
 ### Clima, agua y transmisión
 
-La temperatura modula el ciclo de *Ae. aegypti* y la transmisión del dengue. Los modelos mecanicistas estiman un máximo cercano a 29 °C (Mordecai et al., 2017). En El Oro se observaron asociaciones con la lluvia del mes anterior, la temperatura mínima de dos meses antes y El Niño de tres meses antes (Stewart-Ibarra y Lowe, 2013). La relación también depende de las condiciones locales. En Brasil, tanto la humedad extrema como la sequía precedieron aumentos de riesgo en distintos intervalos (Lowe et al., 2021).
+La temperatura modula el ciclo de *Ae. aegypti* y la transmisión del dengue. Los modelos mecanicistas estiman un máximo cercano a 29 °C (Mordecai et al., 2017). En El Oro se observaron asociaciones con la lluvia del mes anterior, la temperatura mínima de dos meses antes y El Niño de tres meses antes (Stewart-Ibarra & Lowe, 2013). La relación también depende de las condiciones locales. En Brasil, tanto la humedad extrema como la sequía precedieron aumentos de riesgo en distintos intervalos (Lowe et al., 2021).
 
-El contacto con agua de inundación se ha asociado con la leptospirosis (Lau et al., 2010; Naing et al., 2019). Su incubación se extiende de tres días a un mes (Haake y Levett, 2015). En Manila, los ingresos hospitalarios alcanzaron un máximo dos semanas después de las lluvias y parte de la asociación se explicó por inundaciones (Matsushita et al., 2018). Estos retrasos orientaron la selección de rezagos de una a cuatro semanas.
+El contacto con agua de inundación se ha asociado con la leptospirosis (Lau et al., 2010; Naing et al., 2019). Su incubación se extiende de tres días a un mes (Haake & Levett, 2015). En Manila, los ingresos hospitalarios alcanzaron un máximo dos semanas después de las lluvias y parte de la asociación se explicó por inundaciones (Matsushita et al., 2018). Estos retrasos orientaron la selección de rezagos de una a cuatro semanas.
 
 ### Alerta temprana y canal endémico
 
@@ -38,7 +38,7 @@ La alerta temprana combina datos de vigilancia con indicadores climáticos. EWAR
 
 Sentinel-1 capta imágenes de radar de apertura sintética en banda C (Torres et al., 2012). El agua abierta y en calma devuelve poca retrodispersión (European Space Agency [ESA], s. f.), lo que permite estimar áreas inundadas por comparación temporal (Clement et al., 2018; Twele et al., 2016). UN-SPIDER (s. f.) propone comparar imágenes en polarización VH y aplicar máscaras de agua permanente y pendiente. El cálculo se ejecutó en Google Earth Engine (Gorelick et al., 2017), con JRC Global Surface Water y HydroSHEDS como capas auxiliares (Lehner et al., 2008; Pekel et al., 2016).
 
-CHIRPS combina estimaciones satelitales y datos de estaciones. La versión 3 actualiza los insumos y corrige sesgos de medición de la precipitación (Funk et al., 2015, 2026). ERA5 es el reanálisis atmosférico que aporta las variables de temperatura y humedad (Hersbach et al., 2020).
+CHIRPS combina estimaciones satelitales y datos de estaciones (Funk et al., 2015). La versión 3 actualiza los insumos y corrige sesgos de medición de la precipitación (Funk et al., 2026). ERA5 es el reanálisis atmosférico que aporta las variables de temperatura y humedad (Hersbach et al., 2020).
 
 ### Procesamiento distribuido
 
@@ -231,17 +231,17 @@ La comparación temporal mostró que el rendimiento depende de la enfermedad, el
 
 Apache Software Foundation. (s. f.). *Overview*. Apache Parquet. Recuperado el 9 de diciembre de 2026, de https://parquet.apache.org/docs/overview/
 
-Armbrust, M., Xin, R. S., Lian, C., Huai, Y., Liu, D., Bradley, J. K., Meng, X., Kaftan, T., Franklin, M. J., Ghodsi, A., y Zaharia, M. (2015). Spark SQL: Relational data processing in Spark. En *Proceedings of the 2015 ACM SIGMOD International Conference on Management of Data* (pp. 1383–1394). ACM. https://doi.org/10.1145/2723372.2742797
+Armbrust, M., Xin, R. S., Lian, C., Huai, Y., Liu, D., Bradley, J. K., Meng, X., Kaftan, T., Franklin, M. J., Ghodsi, A., & Zaharia, M. (2015). Spark SQL: Relational data processing in Spark. En *Proceedings of the 2015 ACM SIGMOD International Conference on Management of Data* (pp. 1383–1394). ACM. https://doi.org/10.1145/2723372.2742797
 
 Bortman, M. (1999). Elaboración de corredores o canales endémicos mediante planillas de cálculo. *Revista Panamericana de Salud Pública, 5*(1), 1–8. https://doi.org/10.1590/S1020-49891999000100001
 
 Breiman, L. (2001). Random forests. *Machine Learning, 45*(1), 5–32. https://doi.org/10.1023/A:1010933404324
 
-Calvopiña, M., Vásconez, E., Coral-Almeida, M., Romero-Alvarez, D., Garcia-Bereguiain, M. A., y Orlando, A. (2022). Leptospirosis: Morbidity, mortality, and spatial distribution of hospitalized cases in Ecuador. A nationwide study 2000-2020. *PLOS Neglected Tropical Diseases, 16*(5), Artículo e0010430. https://doi.org/10.1371/journal.pntd.0010430
+Calvopiña, M., Vásconez, E., Coral-Almeida, M., Romero-Alvarez, D., Garcia-Bereguiain, M. A., & Orlando, A. (2022). Leptospirosis: Morbidity, mortality, and spatial distribution of hospitalized cases in Ecuador. A nationwide study 2000-2020. *PLOS Neglected Tropical Diseases, 16*(5), Artículo e0010430. https://doi.org/10.1371/journal.pntd.0010430
 
 Centers for Disease Control and Prevention. (s. f.). *MMWR weeks* [Hoja informativa]. https://ndc.services.cdc.gov/wp-content/uploads/MMWR_Week_overview.pdf
 
-Clement, M. A., Kilsby, C. G., y Moore, P. (2018). Multi-temporal synthetic aperture radar flood mapping using change detection. *Journal of Flood Risk Management, 11*(2), 152–168. https://doi.org/10.1111/jfr3.12303
+Clement, M. A., Kilsby, C. G., & Moore, P. (2018). Multi-temporal synthetic aperture radar flood mapping using change detection. *Journal of Flood Risk Management, 11*(2), 152–168. https://doi.org/10.1111/jfr3.12303
 
 European Space Agency. (s. f.). *S1 applications*. SentiWiki. Recuperado el 9 de diciembre de 2026, de https://sentiwiki.copernicus.eu/web/s1-applications
 
@@ -251,33 +251,33 @@ European Space Agency. (2024, 5 de diciembre). *Double win for Europe: Sentinel-
 
 Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics, 29*(5), 1189–1232. https://doi.org/10.1214/aos/1013203451
 
-Funk, C., Peterson, P., Harrison, L., Saldivar, R., Landsfeld, M., Pedreros, D., Shukla, S., Fink, A. H., Davenport, F., Peterson, S., Turner, W., Sonnier, A., Budde, M., Tabor, K., Verdin, J., Hauzaree, D., Naim, M., Alaso, D., y Husak, G. (2026). The Climate Hazards Center Infrared Precipitation with Stations, version 3. *Scientific Data, 13*, Artículo 718. https://doi.org/10.1038/s41597-026-07096-4
+Funk, C., Peterson, P., Landsfeld, M., Pedreros, D., Verdin, J., Shukla, S., Husak, G., Rowland, J., Harrison, L., Hoell, A., & Michaelsen, J. (2015). The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. *Scientific Data, 2*, Artículo 150066. https://doi.org/10.1038/sdata.2015.66
 
-Funk, C., Peterson, P., Landsfeld, M., Pedreros, D., Verdin, J., Shukla, S., Husak, G., Rowland, J., Harrison, L., Hoell, A., y Michaelsen, J. (2015). The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. *Scientific Data, 2*, Artículo 150066. https://doi.org/10.1038/sdata.2015.66
+Funk, C., Peterson, P., Harrison, L., Saldivar, R., Landsfeld, M., Pedreros, D., Shukla, S., Fink, A. H., Davenport, F., Peterson, S., Turner, W., Sonnier, A., Budde, M., Tabor, K., Verdin, J., Hauzaree, D., Naim, M., Alaso, D., & Husak, G. (2026). The Climate Hazards Center Infrared Precipitation with Stations, version 3. *Scientific Data, 13*, Artículo 718. https://doi.org/10.1038/s41597-026-07096-4
 
-Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., y Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sensing of Environment, 202*, 18–27. https://doi.org/10.1016/j.rse.2017.06.031
+Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., & Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sensing of Environment, 202*, 18–27. https://doi.org/10.1016/j.rse.2017.06.031
 
-Haake, D. A., y Levett, P. N. (2015). Leptospirosis in humans. En B. Adler (Ed.), *Leptospira and leptospirosis* (pp. 65–97). Springer. https://doi.org/10.1007/978-3-662-45059-8_5
+Haake, D. A., & Levett, P. N. (2015). Leptospirosis in humans. En B. Adler (Ed.), *Leptospira and leptospirosis* (pp. 65–97). Springer. https://doi.org/10.1007/978-3-662-45059-8_5
 
 Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Horányi, A., Muñoz-Sabater, J., Nicolas, J., Peubey, C., Radu, R., Schepers, D., Simmons, A., Soci, C., Abdalla, S., Abellan, X., Balsamo, G., Bechtold, P., Biavati, G., Bidlot, J., Bonavita, M., … Thépaut, J.-N. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society, 146*(730), 1999–2049. https://doi.org/10.1002/qj.3803
 
-Hussain-Alkhateeb, L., Kroeger, A., Olliaro, P., Rocklöv, J., Sewe, M. O., Tejeda, G., Benitez, D., Gill, B., Hakim, S. L., Gomes Carvalho, R., Bowman, L., y Petzold, M. (2018). Early warning and response system (EWARS) for dengue outbreaks: Recent advancements towards widespread applications in critical settings. *PLOS ONE, 13*(5), Artículo e0196811. https://doi.org/10.1371/journal.pone.0196811
+Hussain-Alkhateeb, L., Kroeger, A., Olliaro, P., Rocklöv, J., Sewe, M. O., Tejeda, G., Benitez, D., Gill, B., Hakim, S. L., Gomes Carvalho, R., Bowman, L., & Petzold, M. (2018). Early warning and response system (EWARS) for dengue outbreaks: Recent advancements towards widespread applications in critical settings. *PLOS ONE, 13*(5), Artículo e0196811. https://doi.org/10.1371/journal.pone.0196811
 
 Instituto Nacional de Estadística y Censos. (s. f.). *Estimaciones y proyecciones de población, revisión 2012* [Conjunto de datos]. Recuperado el 9 de diciembre de 2026, de https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales-2010-2020/
 
-Kreps, J., Narkhede, N., y Rao, J. (2011, 12 de junio). *Kafka: A distributed messaging system for log processing* [Presentación de artículo]. NetDB'11, Atenas, Grecia.
+Kreps, J., Narkhede, N., & Rao, J. (2011, 12 de junio). *Kafka: A distributed messaging system for log processing* [Presentación de artículo]. NetDB'11, Atenas, Grecia.
 
-Lau, C. L., Smythe, L. D., Craig, S. B., y Weinstein, P. (2010). Climate change, flooding, urbanisation and leptospirosis: Fuelling the fire? *Transactions of the Royal Society of Tropical Medicine and Hygiene, 104*(10), 631–638. https://doi.org/10.1016/j.trstmh.2010.07.002
+Lau, C. L., Smythe, L. D., Craig, S. B., & Weinstein, P. (2010). Climate change, flooding, urbanisation and leptospirosis: Fuelling the fire? *Transactions of the Royal Society of Tropical Medicine and Hygiene, 104*(10), 631–638. https://doi.org/10.1016/j.trstmh.2010.07.002
 
-Lehner, B., Verdin, K., y Jarvis, A. (2008). New global hydrography derived from spaceborne elevation data. *Eos, Transactions American Geophysical Union, 89*(10), 93–94. https://doi.org/10.1029/2008EO100001
+Lehner, B., Verdin, K., & Jarvis, A. (2008). New global hydrography derived from spaceborne elevation data. *Eos, Transactions American Geophysical Union, 89*(10), 93–94. https://doi.org/10.1029/2008EO100001
 
-Lowe, R., Lee, S. A., O'Reilly, K. M., Brady, O. J., Bastos, L., Carrasco-Escobar, G., de Castro Catão, R., Colón-González, F. J., Barcellos, C., Carvalho, M. S., Blangiardo, M., Rue, H., y Gasparrini, A. (2021). Combined effects of hydrometeorological hazards and urbanisation on dengue risk in Brazil: A spatiotemporal modelling study. *The Lancet Planetary Health, 5*(4), e209–e219. https://doi.org/10.1016/S2542-5196(20)30292-8
+Lowe, R., Lee, S. A., O'Reilly, K. M., Brady, O. J., Bastos, L., Carrasco-Escobar, G., de Castro Catão, R., Colón-González, F. J., Barcellos, C., Carvalho, M. S., Blangiardo, M., Rue, H., & Gasparrini, A. (2021). Combined effects of hydrometeorological hazards and urbanisation on dengue risk in Brazil: A spatiotemporal modelling study. *The Lancet Planetary Health, 5*(4), e209–e219. https://doi.org/10.1016/S2542-5196(20)30292-8
 
-Lowe, R., Stewart-Ibarra, A. M., Petrova, D., García-Díez, M., Borbor-Cordova, M. J., Mejía, R., Regato, M., y Rodó, X. (2017). Climate services for health: Predicting the evolution of the 2016 dengue season in Machala, Ecuador. *The Lancet Planetary Health, 1*(4), e142–e151. https://doi.org/10.1016/S2542-5196(17)30064-5
+Lowe, R., Stewart-Ibarra, A. M., Petrova, D., García-Díez, M., Borbor-Cordova, M. J., Mejía, R., Regato, M., & Rodó, X. (2017). Climate services for health: Predicting the evolution of the 2016 dengue season in Machala, Ecuador. *The Lancet Planetary Health, 1*(4), e142–e151. https://doi.org/10.1016/S2542-5196(17)30064-5
 
-Márquez, S., Lee, G., Gutiérrez, B., Bennett, S., Coloma, J., Eisenberg, J. N. S., y Trueba, G. (2023). Phylogenetic analysis of transmission dynamics of dengue in large and small population centers, northern Ecuador. *Emerging Infectious Diseases, 29*(5), 888–897. https://doi.org/10.3201/eid2905.221226
+Márquez, S., Lee, G., Gutiérrez, B., Bennett, S., Coloma, J., Eisenberg, J. N. S., & Trueba, G. (2023). Phylogenetic analysis of transmission dynamics of dengue in large and small population centers, northern Ecuador. *Emerging Infectious Diseases, 29*(5), 888–897. https://doi.org/10.3201/eid2905.221226
 
-Matsushita, N., Ng, C. F. S., Kim, Y., Suzuki, M., Saito, N., Ariyoshi, K., Salva, E. P., Dimaano, E. M., Villarama, J. B., Go, W. S., y Hashizume, M. (2018). The non-linear and lagged short-term relationship between rainfall and leptospirosis and the intermediate role of floods in the Philippines. *PLOS Neglected Tropical Diseases, 12*(4), Artículo e0006331. https://doi.org/10.1371/journal.pntd.0006331
+Matsushita, N., Ng, C. F. S., Kim, Y., Suzuki, M., Saito, N., Ariyoshi, K., Salva, E. P., Dimaano, E. M., Villarama, J. B., Go, W. S., & Hashizume, M. (2018). The non-linear and lagged short-term relationship between rainfall and leptospirosis and the intermediate role of floods in the Philippines. *PLOS Neglected Tropical Diseases, 12*(4), Artículo e0006331. https://doi.org/10.1371/journal.pntd.0006331
 
 Merkel, D. (2014). Docker: Lightweight Linux containers for consistent development and deployment. *Linux Journal, 2014*(239), Artículo 2. https://www.linuxjournal.com/content/docker-lightweight-linux-containers-consistent-development-and-deployment
 
@@ -285,9 +285,9 @@ Ministerio de Salud Pública. (s. f.-a). *Gacetas de enfermedades zoonóticas*. 
 
 Ministerio de Salud Pública. (s. f.-b). *Gacetas vectoriales*. Recuperado el 9 de diciembre de 2026, de https://www.salud.gob.ec/gacetas-vectoriales/
 
-Mordecai, E. A., Cohen, J. M., Evans, M. V., Gudapati, P., Johnson, L. R., Lippi, C. A., Miazgowicz, K., Murdock, C. C., Rohr, J. R., Ryan, S. J., Savage, V., Shocket, M. S., Stewart Ibarra, A., Thomas, M. B., y Weikel, D. P. (2017). Detecting the impact of temperature on transmission of Zika, dengue, and chikungunya using mechanistic models. *PLOS Neglected Tropical Diseases, 11*(4), Artículo e0005568. https://doi.org/10.1371/journal.pntd.0005568
+Mordecai, E. A., Cohen, J. M., Evans, M. V., Gudapati, P., Johnson, L. R., Lippi, C. A., Miazgowicz, K., Murdock, C. C., Rohr, J. R., Ryan, S. J., Savage, V., Shocket, M. S., Stewart Ibarra, A., Thomas, M. B., & Weikel, D. P. (2017). Detecting the impact of temperature on transmission of Zika, dengue, and chikungunya using mechanistic models. *PLOS Neglected Tropical Diseases, 11*(4), Artículo e0005568. https://doi.org/10.1371/journal.pntd.0005568
 
-Naing, C., Reid, S. A., Aye, S. N., Htet, N. H., y Ambu, S. (2019). Risk factors for human leptospirosis following flooding: A meta-analysis of observational studies. *PLOS ONE, 14*(5), Artículo e0217643. https://doi.org/10.1371/journal.pone.0217643
+Naing, C., Reid, S. A., Aye, S. N., Htet, N. H., & Ambu, S. (2019). Risk factors for human leptospirosis following flooding: A meta-analysis of observational studies. *PLOS ONE, 14*(5), Artículo e0217643. https://doi.org/10.1371/journal.pone.0217643
 
 OCHA Field Information Services Section. (s. f.). *Ecuador – Subnational administrative boundaries* [Conjunto de datos]. Humanitarian Data Exchange. Recuperado el 9 de diciembre de 2026, de https://data.humdata.org/dataset/cod-ab-ecu
 
@@ -295,20 +295,20 @@ Open-Meteo. (s. f.). *Historical weather API*. Recuperado el 9 de diciembre de 2
 
 Pan American Health Organization. (2024, 7 de octubre). *Epidemiological alert: Increase in dengue cases in the Americas Region*. https://www.paho.org/en/documents/epidemiological-alert-increase-dengue-cases-americas-region-7-october-2024
 
-Pekel, J.-F., Cottam, A., Gorelick, N., y Belward, A. S. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature, 540*(7633), 418–422. https://doi.org/10.1038/nature20584
+Pekel, J.-F., Cottam, A., Gorelick, N., & Belward, A. S. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature, 540*(7633), 418–422. https://doi.org/10.1038/nature20584
 
-Shvachko, K., Kuang, H., Radia, S., y Chansler, R. (2010). The Hadoop distributed file system. En *2010 IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST)* (pp. 1–10). IEEE. https://doi.org/10.1109/MSST.2010.5496972
+Shvachko, K., Kuang, H., Radia, S., & Chansler, R. (2010). The Hadoop distributed file system. En *2010 IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST)* (pp. 1–10). IEEE. https://doi.org/10.1109/MSST.2010.5496972
 
-Stewart-Ibarra, A. M., y Lowe, R. (2013). Climate and non-climate drivers of dengue epidemics in southern coastal Ecuador. *The American Journal of Tropical Medicine and Hygiene, 88*(5), 971–981. https://doi.org/10.4269/ajtmh.12-0478
+Stewart-Ibarra, A. M., & Lowe, R. (2013). Climate and non-climate drivers of dengue epidemics in southern coastal Ecuador. *The American Journal of Tropical Medicine and Hygiene, 88*(5), 971–981. https://doi.org/10.4269/ajtmh.12-0478
 
 Torres, R., Snoeij, P., Geudtner, D., Bibby, D., Davidson, M., Attema, E., Potin, P., Rommen, B., Floury, N., Brown, M., Traver, I. N., Deghaye, P., Duesmann, B., Rosich, B., Miranda, N., Bruno, C., L'Abbate, M., Croci, R., Pietropaolo, A., … Rostan, F. (2012). GMES Sentinel-1 mission. *Remote Sensing of Environment, 120*, 9–24. https://doi.org/10.1016/j.rse.2011.05.028
 
-Twele, A., Cao, W., Plank, S., y Martinis, S. (2016). Sentinel-1-based flood mapping: A fully automated processing chain. *International Journal of Remote Sensing, 37*(13), 2990–3004. https://doi.org/10.1080/01431161.2016.1192304
+Twele, A., Cao, W., Plank, S., & Martinis, S. (2016). Sentinel-1-based flood mapping: A fully automated processing chain. *International Journal of Remote Sensing, 37*(13), 2990–3004. https://doi.org/10.1080/01431161.2016.1192304
 
 UN-SPIDER. (s. f.). *Recommended practice: Flood mapping and damage assessment using Sentinel-1 SAR data in Google Earth Engine – Step-by-step*. United Nations Office for Outer Space Affairs. Recuperado el 9 de diciembre de 2026, de https://un-spider.org/advisory-support/recommended-practices/recommended-practice-google-earth-engine-flood-mapping/step-by-step
 
 World Meteorological Organization. (2024). *State of the climate in Latin America and the Caribbean 2023* (WMO-No. 1351). https://wmo.int/resources/publication-series/state-of-climate-latin-america-and-caribbean/state-of-climate-latin-america-and-caribbean-2023
 
-Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M. J., Ghodsi, A., Gonzalez, J., Shenker, S., y Stoica, I. (2016). Apache Spark: A unified engine for big data processing. *Communications of the ACM, 59*(11), 56–65. https://doi.org/10.1145/2934664
+Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M. J., Ghodsi, A., Gonzalez, J., Shenker, S., & Stoica, I. (2016). Apache Spark: A unified engine for big data processing. *Communications of the ACM, 59*(11), 56–65. https://doi.org/10.1145/2934664
 
 Zippenfenig, P. (2024). *Open-Meteo.com weather API* [Software]. Zenodo. https://doi.org/10.5281/zenodo.7970649
