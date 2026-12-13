@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HidroVigía · Riesgo provincial</title>
+<link rel="preload" href="/cotopaxi.jpg" as="image" media="(prefers-reduced-motion: no-preference)">
 <style>
 @font-face{font-family:Urbanist;src:url(/urbanist.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
@@ -60,9 +61,11 @@ section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
   color:white;
 }
 #entrada::before{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(#dbef9038 1px,transparent 1px) center/22px 22px;
-  mask-image:radial-gradient(ellipse,black,transparent 83%);
+  content:"";position:absolute;inset:-18px;
+  background:
+    linear-gradient(180deg,#08130f88, #08130f38 28%, #07130a55 64%, #061006bf),
+    url("/cotopaxi.jpg") 76% center / cover no-repeat;
+  filter:blur(clamp(3px,.34vw,8px));
 }
 #entrada .brand{position:absolute;top:4vh;left:4vw}
 #entrada .brand svg path:first-child{fill:white}
