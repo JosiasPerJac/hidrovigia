@@ -85,7 +85,9 @@ body::after{
 }
 #saltar{position:absolute;right:4vw;top:4vh;background:#ffffff12;border-color:#ffffff50}
 html.en-entrada{overflow:hidden;scrollbar-gutter:stable;background:#0c100c}
-.en-entrada #mapa{z-index:11;pointer-events:none}
+.en-entrada #mapa{z-index:11;pointer-events:none;overflow:visible}
+.en-entrada #poligonos path{transform-box:fill-box;transform-origin:center}
+#mapa text{transform-box:fill-box;transform-origin:center;transform:scale(var(--rotulo,1))}
 .en-entrada #mapa *{pointer-events:none}
 @media(prefers-reduced-motion:reduce){#entrada{display:none}}
 #poligonos path{fill:var(--color);stroke:white;stroke-width:1.2;cursor:pointer;transition:fill .18s}
@@ -244,7 +246,7 @@ section .row{flex-wrap:wrap}
   <use href="#silueta" fill="none" stroke="#243100" stroke-opacity=".18" stroke-width=".8"/>
 </g>
 <g id="territorio">
-<g transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
+<g id="recuadro" transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
 <text x="17" y="310" font-size="16" font-weight="650">Galápagos</text></g>
 <g id="poligonos"></g><g id="names"></g></g></svg>
 <div class="tools"><button aria-label="Acercar" id="mas">+</button><button aria-label="Alejar" id="menos">−</button><button aria-label="Restablecer mapa" id="reset">⟲</button></div>
@@ -556,12 +558,13 @@ function acercarAlInicio() {
   const contornos = Array.from($("poligonos").children, p => p.getAttribute("d"));
   $("silueta").setAttribute("d", contornos.join(" "));
   $("cisterna").style.display = "";
-  const duracion = 3600;
+  const duracion = 4400;
   const viaje = mapa.animate([
     {transform: centro + " scale(" + escala * .86 + ")", opacity:0, easing:"ease-out"},
     {transform: centro + " scale(" + escala + ")", opacity:1, offset:.12},
-    {transform: centro + " scale(" + escala + ")", opacity:1, offset:.66, easing:"ease-out"},
-    {transform: centro + " scale(" + escala * 1.055 + ")", opacity:1, offset:.74, easing:"cubic-bezier(.65,0,.2,1)"},
+    {transform: centro + " scale(" + escala + ")", opacity:1, offset:.51, easing:"ease-out"},
+    {transform: centro + " scale(" + escala * .68 + ")", opacity:1, offset:.66, easing:"cubic-bezier(.65,0,.2,1)"},
+    {transform:"none", opacity:1, offset:.85},
     {transform:"none", opacity:1}
   ], {duration:duracion});
   const oleaje = {duration:1100, iterations:3};
@@ -570,26 +573,58 @@ function acercarAlInicio() {
       {delay:250,duration:1870,fill:"both",easing:"cubic-bezier(.32,.12,.68,.9)"}),
     $("onda").animate([{transform:"translateX(0)"},{transform:"translateX(120px)"}], oleaje),
     $("onda-fondo").animate([{transform:"translateX(60px)"},{transform:"translateX(-60px)"}], oleaje),
-    $("cisterna").animate({opacity:[1,0]}, {delay:2190,duration:440,fill:"forwards"}),
-    $("territorio").animate({opacity:[0,1]}, {delay:2140,duration:470,fill:"backwards"}),
-    $("names").animate({opacity:[0,1]}, {delay:2490,duration:580,fill:"backwards"}),
-    entrada.animate({opacity:[1,0]}, {delay:2650,duration:890,fill:"forwards"})
+    $("cisterna").animate({opacity:[1,0]}, {delay:2150,duration:100,fill:"forwards"}),
+    $("territorio").animate({opacity:[0,1]}, {delay:2110,duration:100,fill:"backwards"}),
+    $("recuadro").animate({opacity:[0,1]}, {delay:3880,duration:300,fill:"backwards"}),
+    $("names").animate({opacity:[0,1]}, {delay:4060,duration:340,fill:"backwards"}),
+    entrada.querySelector(".brand").animate({opacity:[1,0]}, {delay:2630,duration:270,fill:"forwards"}),
+    entrada.animate({opacity:[1,0]}, {delay:2910,duration:650,fill:"forwards"})
   );
+  // Dispersar las piezas desde el centro geográfico y encajarlas sobre el panel visible.
+  for (const pieza of $("poligonos").children) {
+    const caja = pieza.getBBox();
+    const dx = caja.x + caja.width / 2 - 292;
+    const dy = caja.y + caja.height / 2 - 231;
+    const giro = (Number(pieza.dataset.provincia) % 7 - 3) * 3;
+    const fuera = "translate(" + dx * .57 + "px," + dy * .48 + "px) rotate(" + giro + "deg) scale(.88)";
+    const color = getComputedStyle(pieza).fill;
+    animaciones.push(pieza.animate([
+      {transform:"none",fill:"#fff",filter:"none",easing:"cubic-bezier(.2,.7,.3,1)"},
+      {transform:fuera,fill:"#fff",filter:"none",offset:.34},
+      {transform:fuera,fill:color,offset:.57,easing:"cubic-bezier(.42,0,.18,1)"},
+      {transform:"none",fill:color}
+    ], {delay:2250,duration:1790 + Math.abs(giro) * 12,fill:"backwards"}));
+  }
   viaje.onfinish = cerrarEntrada;
 }
-function ajustarZoom(valor) {
-  zoom = Math.max(1, Math.min(3, valor));
+let fotogramaZoom;
+function ajustarZoom(valor, animar = true) {
   const punto = $("poligonos").querySelector(".activa")?.getBBox();
   if (!punto) return;
-  const x = Math.max(65, Math.min(519 - 454 / zoom, punto.x + punto.width / 2 - 227 / zoom));
-  const y = Math.max(0, Math.min(462 - 462 / zoom, punto.y + punto.height / 2 - 231 / zoom));
-  $("mapa").setAttribute("viewBox", [x,y,454 / zoom,462 / zoom].join(" "));
+  cancelAnimationFrame(fotogramaZoom);
+  zoom = Math.max(1, Math.min(5, valor ?? Math.min(300 / punto.width, 305 / punto.height)));
+  const mapa = $("mapa");
+  const origen = mapa.getAttribute("viewBox").split(" ").map(Number);
+  const peso = Math.min(1, zoom - 1);
+  const x = 292 + (punto.x + punto.width / 2 - 292) * peso;
+  const y = 231 + (punto.y + punto.height / 2 - 231) * peso;
+  const destino = [x - 227 / zoom, y - 231 / zoom, 454 / zoom, 462 / zoom];
+  const inicio = performance.now();
+  function mover(ahora) {
+    const t = animar && !movimientoReducido.matches ? Math.min(1, Math.max(0, ahora - inicio) / 580) : 1;
+    const avance = t * t * (3 - 2 * t);
+    const vista = destino.map((v,i) => origen[i] + (v - origen[i]) * avance);
+    mapa.setAttribute("viewBox", vista.join(" "));
+    mapa.style.setProperty("--rotulo", Math.pow(vista[2] / 454, .78));
+    if (t < 1) fotogramaZoom = requestAnimationFrame(mover);
+  }
+  mover(inicio);
 }
 
 function elegirProvincia(codigo) {
   $("provincia").value = codigo;
   $("tip").hidden = true;
-  mostrarPanel();
+  mostrarPanel(true);
 }
 
 function mostrarMapa() {
@@ -643,12 +678,12 @@ function mostrarMapa() {
       abreviaturas[provincia.nombre] || provincia.nombre);
   });
   $("names").replaceChildren(...textos);
-  ajustarZoom(zoom);
 }
 
-function mostrarPanel() {
+function mostrarPanel(enfocar = false) {
   if (!redes.corte?.semana) return;
   mostrarMapa();
+  ajustarZoom(enfocar ? null : zoom, enfocar);
   mostrarRanking();
   const activa = $("ranking").querySelector(".activa");
   if (activa) {
