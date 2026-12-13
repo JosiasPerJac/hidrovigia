@@ -57,7 +57,7 @@ main{
   grid-template-rows:auto auto 1fr auto;
   gap:16px;
 }
-section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
+section{background:#ffffffed;border-radius:0;min-width:0;padding:20px 24px}
 .map{grid-area:map;display:flex;flex-direction:column}
 .map .stage{margin:14px -10px 0}
 @media(max-width:1049px){.map .stage{margin-inline:-7px}}
@@ -70,7 +70,7 @@ section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
 .panorama{grid-area:national;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .indicador{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:16px clamp(14px,1.6vw,28px);border-radius:22px;color:white;
+  padding:16px clamp(14px,1.6vw,28px);border-radius:0;color:white;
   background:linear-gradient(110deg,#10221ef5,#172723db);border:1px solid #ffffff36;
   font-variant-numeric:tabular-nums
 }
@@ -88,7 +88,7 @@ section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
   flex:1;
   min-height:clamp(320px,43vh,520px);
   background:radial-gradient(#143e371f .85px,transparent 1px) center/16px 16px,linear-gradient(130deg,#e6f0eb,#f9fbf5);
-  border-radius:16px;
+  border-radius:0;
 }
 #mapa{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;border-radius:inherit}
 #entrada{
@@ -232,12 +232,12 @@ footer a{color:#dbef90}
   .filters{gap:6px}
   select{font-size:13px;padding:8px}
   main{gap:12px}
-  section{padding:15px;border-radius:20px}
+  section{padding:15px;border-radius:0}
   .legend{font-size:12px;gap:7px 10px}
   .legend span:before{width:8px;height:8px;margin-right:4px}
   .summary{gap:9px}
   .panorama{gap:10px}
-  .indicador{padding:12px;border-radius:17px}
+  .indicador{padding:12px;border-radius:0}
   .indicador span{margin-left:6px;font-size:12px}
   .indicador small{font-size:13px}
   .summary strong{font-size:16px}
@@ -554,9 +554,9 @@ footer a{border:1px solid #ffffff45;padding:10px 16px}
     to{opacity:1;translate:none;clip-path:inset(-12% -2% -15%)}
   }
   @keyframes abrir-cortina{
-    from{opacity:0;clip-path:inset(0 0 95% 0 round 16px)}
+    from{opacity:0;clip-path:inset(0 0 95% 0 round 0)}
     22%{opacity:1}
-    to{clip-path:inset(0 0 0 0 round 16px)}
+    to{clip-path:inset(0 0 0 0 round 0)}
   }
   @keyframes subir-panel{from{opacity:0;translate:0 44px}}
   @keyframes elevar-tarjeta{from{opacity:0;translate:0 44px;scale:.92}}
@@ -634,7 +634,7 @@ footer a{border:1px solid #ffffff45;padding:10px 16px}
   <use href="#silueta" fill="none" stroke="#243100" stroke-opacity=".18" stroke-width=".8"/>
 </g>
 <g id="territorio">
-<g id="recuadro" transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
+<g id="recuadro" transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="0" fill="#fff" stroke="#cfd0d6"/>
 <text x="17" y="310" font-size="16" font-weight="650">Galápagos</text></g>
 <g id="poligonos"></g><g id="names"></g></g></svg>
 <div class="tools"><button aria-label="Acercar" id="mas">+</button><button aria-label="Alejar" id="menos">−</button><button aria-label="Restablecer mapa" id="reset">⟲</button></div>
