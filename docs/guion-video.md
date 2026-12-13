@@ -15,7 +15,7 @@ Duración objetivo **8 min 20 s**, con **1 min 40 s de margen**. El video presen
 
 **Pantalla.** Título del proyecto y presentación del integrante que narra.
 
-> Soy Gabriel Miño y este es HidroVigía. El proyecto estima qué provincias podrían experimentar un brote de dengue o leptospirosis dentro de dos a cuatro semanas. Después de lluvias e inundaciones, una señal temprana puede ayudar a decidir dónde revisar primero. Trabajamos con una observación por provincia y semana epidemiológica.
+> HidroVigía es un proyecto de Josias Perez y Gabriel Miño. El proyecto estima qué provincias podrían experimentar un brote de dengue o leptospirosis dentro de dos a cuatro semanas. Después de lluvias e inundaciones, una señal temprana puede ayudar a decidir dónde revisar primero. Trabajamos con una observación por provincia y semana epidemiológica.
 
 ### 0:40–1:30 · Arquitectura y datos
 
@@ -39,19 +39,19 @@ Duración objetivo **8 min 20 s**, con **1 min 40 s de margen**. El video presen
 
 **Pantalla.** Vuelve a Spark y a los logs del driver. Abre `alertas-riesgo` y muestra una alerta de la demo con `reproduccion_id`, `provincia`, `enfermedad`, `probabilidad` y `nivel`.
 
-> Spark espera los casos y el clima de la misma provincia y semana. Aplica GBT para dengue y Random Forest como modelo provisional para leptospirosis. La alerta contiene la probabilidad estimada y el nivel de riesgo. Para el tablero se conserva el mismo contenido en HDFS. Con cuatro semanas de antecedentes, las tres semanas evaluables generan 144 alertas, una por provincia y enfermedad en cada semana.
+> Spark espera los casos y el clima de la misma provincia y semana. Aplica GBT para dengue y Random Forest como modelo provisional para leptospirosis. La alerta contiene la puntuación del modelo y el nivel de riesgo. Para el tablero se conserva el mismo contenido en HDFS. Con cuatro semanas de antecedentes, las tres semanas evaluables generan 144 alertas, una por provincia y enfermedad en cada semana.
 
 ### 5:00–6:45 · Dashboard
 
 **Pantalla.** En `localhost:8502`, deja «Última disponible» para mostrar 2025-SE12. Cambia a **Leptospirosis, Guayas, 2025-SE10** y señala el mapa. Selecciona **52 semanas** en la gráfica. Pulsa una provincia del ranking y muestra cómo cambia la selección en el mapa y la serie histórica.
 
-> El tablero incorpora las alertas a medida que se guardan en HDFS. El mapa muestra el nivel de riesgo estimado y el ranking ordena las provincias por probabilidad. Para Guayas, la línea muestra casos semanales y las barras muestran lluvia. Un hueco en la línea indica que faltó un conteo verificado. El eje de la derecha mide la lluvia en milímetros.
+> El tablero incorpora las alertas a medida que se guardan en HDFS. El mapa muestra el nivel de riesgo estimado y el ranking ordena las provincias por probabilidad. Para Guayas, la línea muestra casos semanales y las barras muestran lluvia. Un hueco en la línea indica que faltó un conteo verificado. El eje de la derecha mide la lluvia en milímetros. El nivel alto señala una puntuación alta de superar el canal endémico de esa provincia en las próximas dos a cuatro semanas. El canal cambia por enfermedad y por semana según la historia local. En semanas con umbrales bajos de Azuay, Carchi o Tungurahua, uno o dos casos pueden bastar para etiquetar un brote. El ranking ordena puntuaciones de alerta. La cantidad de casos se consulta en la gráfica.
 
 ### 6:45–7:40 · Evidencia y alcance
 
-**Pantalla.** Muestra la salida de `bash demo/ejecutar.sh verificar "$id"` o grábala tras la prueba. Enfoca los 168 mensajes por tópico, las 144 alertas coincidentes y los cero duplicados. Usa la captura de métricas si deseas mencionar el desempeño de los modelos.
+**Pantalla.** Muestra la salida de `bash demo/ejecutar.sh verificar "$id"` o grábala tras la prueba. Enfoca los 168 mensajes por tópico, las 144 alertas coincidentes y los cero duplicados. Abre la pestaña Modelos para mostrar AUC ROC y F1 de dengue. Compara el GBT con la regla de alertar siempre.
 
-> La verificación leyó Kafka de nuevo y contrastó su contenido con HDFS. En este ensayo coinciden las 144 alertas. La evaluación predictiva se hizo aparte, con separación temporal. La cobertura parcial de las gacetas limita la interpretación del modelo, en especial para leptospirosis y para dengue en 2026.
+> La verificación leyó Kafka de nuevo y contrastó su contenido con HDFS. En este ensayo coinciden las 144 alertas. La evaluación predictiva se hizo aparte, con separación temporal. GBT para dengue obtuvo un AUC ROC de 0,606, cerca de 0,61 y con capacidad limitada de distinguir brotes. Su F1 fue 0,776. Alertar en todas las filas habría dado 0,795, un valor parecido y ligeramente superior. Estas cifras permiten separar la comprobación del flujo del desempeño predictivo. La cobertura parcial de las gacetas también limita la evaluación.
 
 ### 7:40–8:20 · Cierre
 
