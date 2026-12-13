@@ -61,7 +61,7 @@ spark/
   streaming/           # unión de casos y clima, inferencia y alertas
 kafka/
   productores/        # reproducción de históricos y verificación en Kafka
-dashboard/            # panel local con Streamlit y Plotly
+dashboard/            # portal local en HTML y API de solo lectura
 demo/                 # arranque, reproducción y verificación de la demo
 docs/
   capturas/            # evidencias de ejecución
@@ -108,7 +108,7 @@ docker compose up -d --wait --wait-timeout 240
 | Kafka UI | `ghcr.io/kafbat/kafka-ui:v1.5.1` | 512 MiB |
 | Spark master, Java 17 y Python 3 | `apache/spark:3.5.10-java17-python3` | 1280 MiB |
 | Spark worker, Java 17 y Python 3 | `apache/spark:3.5.10-java17-python3` | 2048 MiB |
-| Dashboard, Streamlit | `python:3.12-slim-bookworm` | 640 MiB |
+| Portal, servidor Python | `python:3.12-slim-bookworm` | 640 MiB |
 | Inicio, ejecución temporal | Hadoop 3.5.0 y herramientas Kafka 4.1.2 | 512 MiB |
 
 Las imágenes base están fijadas por versión y digest SHA-256 en el Compose
@@ -1048,25 +1048,30 @@ Con los datos históricos y al menos un lote del flujo de alertas en HDFS:
 docker compose up -d --build --wait dashboard
 ```
 
-Abre [el dashboard en localhost](http://localhost:8501/). Elige la enfermedad,
-la reproducción y la semana epidemiológica para actualizar el mapa y el
-ranking. «Última disponible» sigue la semana más reciente de la reproducción
-elegida. El mapa incluye un recuadro para Galápagos, y el ranking ordena las
-alertas por probabilidad. Las provincias sin alerta aparecen al final, sin
-probabilidad asignada.
+Abre [el dashboard en localhost](http://localhost:8501/). Usa el portal
+central o la navegación lateral para recorrer Riesgo, Historial y Alertas.
+**Ver datos** abre el mapa, la gráfica o el ranking de esa vista con los
+filtros de enfermedad, reproducción, semana y provincia. El botón de pausa
+detiene la animación del fondo y permite navegar con cambios inmediatos.
 
-Al elegir una provincia, el mapa resalta su contorno, el ranking marca su
-fila y la gráfica carga su serie de casos y lluvia. Puedes consultar las
-últimas 26, 52 o 104 semanas hasta el corte seleccionado. Los casos sin
-verificación quedan como huecos en la gráfica. El panel vuelve a consultar
-las alertas cada 15 segundos mientras la sesión del navegador está abierta.
+En el mapa, el recuadro de Galápagos y el selector permiten consultar las
+24 provincias. En Historial, elige 26, 52 o 104 semanas. La línea de casos
+deja huecos cuando falta un conteo verificado, y las barras muestran lluvia
+en milímetros. Alertas ordena por probabilidad y deja al final las provincias
+sin alerta. Los filtros se conservan al cambiar de vista.
+
+«Última disponible» sigue la semana más reciente de la reproducción elegida.
+El portal vuelve a consultar las alertas cada 15 segundos mientras la pestaña
+está visible. Los fondos son ilustraciones atmosféricas generadas e
+incluidas en el repositorio. Los polígonos, las series y las alertas
+provienen de HDFS.
 
 El panel lee los polígonos de `/raw/geo/limites_provincias.geojson`, las series
 de `/processed/casos` y `/processed/clima`, y los lotes de
 `/streaming/riesgo/alertas`. Para un flujo iniciado con otro `--estado`,
 define `HIDROVIGIA_ALERTAS` con la ruta de sus alertas en `.env` y vuelve a
-levantar el dashboard. La [captura del panel](docs/capturas/07-dashboard.png)
-muestra los tres componentes con datos de una reproducción real.
+levantar el dashboard. La [captura del panel](docs/capturas/portal-g5.jpg)
+muestra el mapa con datos de una reproducción real.
 
 ## Repetir la demo
 
@@ -1149,7 +1154,7 @@ bash demo/ejecutar.sh iniciar "$id"
    El productor espera 4 segundos entre semanas y muestra cuántos mensajes
    confirmó Kafka. En Kafka UI, la cabecera `reproduccion_id` identifica
    los mensajes del ensayo.
-3. En el tablero selecciona «Última disponible». En cuanto Spark complete
+3. En Riesgo, abre **Ver datos** y selecciona «Última disponible». En cuanto Spark complete
    un lote, el mapa, el ranking y la serie aparecerán con la reproducción
    de la demo. Puedes seguir el cálculo en otra terminal con
    `docker logs -f hidrovigia-flujo-ID`, reemplazando `ID` por el identificador completo.

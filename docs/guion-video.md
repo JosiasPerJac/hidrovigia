@@ -43,7 +43,7 @@ Duración objetivo **8 min 20 s**, con **1 min 40 s de margen**. El video presen
 
 ### 5:00–6:45 · Dashboard
 
-**Pantalla.** En `localhost:8502`, deja «Última disponible» para mostrar 2025-SE12. Cambia la enfermedad. Después selecciona **Leptospirosis, Guayas, 2025-SE10** y una ventana histórica de 52 semanas. Señala el mapa, el ranking y la gráfica.
+**Pantalla.** En `localhost:8502`, abre **Ver datos** desde Riesgo. Deja «Última disponible» para mostrar 2025-SE12. Cambia a **Leptospirosis, Guayas, 2025-SE10** y señala el mapa. Cierra el mapa, entra en Historial por el portal, abre la gráfica y selecciona **52 semanas**. En Alertas, abre el ranking para terminar el recorrido.
 
 > El tablero incorpora las alertas a medida que se guardan en HDFS. El mapa muestra el nivel de riesgo estimado y el ranking ordena las provincias por probabilidad. Para Guayas, la línea muestra casos semanales y las barras muestran lluvia. Un hueco en la línea indica que faltó un conteo verificado. El eje de la derecha mide la lluvia en milímetros.
 

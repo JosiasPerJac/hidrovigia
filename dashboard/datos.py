@@ -4,13 +4,14 @@ import io
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import urlopen
 
 import pandas as pd
 import pyarrow.parquet as pq
-import streamlit as st
 from shapely.geometry import shape
 
 import calendario
@@ -57,13 +58,17 @@ def leer_parquet(ruta, columnas):
     return pq.ParquetFile(io.BytesIO(datos)).read(columns=columnas, use_threads=False).to_pandas()
 
 
-@st.cache_data(max_entries=80, show_spinner=False)
+@lru_cache(maxsize=80)
 def leer_lote_alertas(ruta, modificado):
     return leer_parquet(ruta, COLUMNAS_ALERTAS).assign(_modificado=modificado)
 
 
-@st.cache_data(ttl=10, show_spinner=False)
 def cargar_alertas():
+    return _cargar_alertas(int(monotonic() // 10))
+
+
+@lru_cache(maxsize=1)
+def _cargar_alertas(_intervalo):
     archivos = []
     for lote in listar(RUTA_ALERTAS):
         if lote["type"] == "DIRECTORY" and lote["pathSuffix"].startswith("lote="):
@@ -84,8 +89,12 @@ def nombre_provincia(nombre):
     return " ".join(p.lower() if i and p in conectores else p for i, p in enumerate(nombre.title().split()))
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
 def cargar_geometria():
+    return _cargar_geometria(int(monotonic() // 3600))
+
+
+@lru_cache(maxsize=1)
+def _cargar_geometria(_intervalo):
     coleccion = json.loads(obtener(RUTA_GEO, "OPEN"))
     provincias = {}
     for elemento in coleccion["features"]:
@@ -117,8 +126,12 @@ def cargar_semana(codigo, campo_casos, semana):
     return valores
 
 
-@st.cache_data(ttl=600, max_entries=36, show_spinner=False)
 def cargar_serie(codigo, enfermedad, hasta, longitud):
+    return _cargar_serie(codigo, enfermedad, hasta, longitud, int(monotonic() // 600))
+
+
+@lru_cache(maxsize=36)
+def _cargar_serie(codigo, enfermedad, hasta, longitud, _intervalo):
     semanas = calendario.rango(calendario.desplazar(hasta, 1 - longitud), hasta)
     with ThreadPoolExecutor(max_workers=12) as executor:
         filas = list(executor.map(lambda s: cargar_semana(codigo, f"casos_{enfermedad}", s), semanas))
