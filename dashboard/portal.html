@@ -8,20 +8,31 @@
 @font-face{font-family:Urbanist;src:url(/urbanist.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:#101c15}
+html{background:#101c15;scroll-padding-top:96px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:auto;max-width:1650px;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 2vw 28px}
-header,.row,nav,.filters,.legend,.tools{display:flex;align-items:center;gap:12px}
-header,.row{justify-content:space-between}
-header{padding:14px 0;border-bottom:1px solid #ffffff40}
+header,.row,nav,.enfermedades,.filters,.legend,.tools,footer{display:flex;align-items:center;gap:12px}
+header,.row,footer{justify-content:space-between}
+header{
+  position:sticky;top:10px;z-index:6;margin-top:14px;padding:9px 12px 9px 20px;
+  background:#0c1a1ad9;backdrop-filter:blur(18px);border:1px solid #ffffff30;
+  border-radius:42px;box-shadow:0 6px 24px #04170a26;
+}
+a{color:inherit;text-decoration:none}
+nav{gap:3px;color:#f5f5f8}
+nav a,footer a{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border-radius:28px;font-weight:650}
+nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover,footer a:hover{background:#ffffff1c}
+nav a[aria-current]{background:#dbef90;color:#172310}
+header :focus-visible,footer :focus-visible{outline:3px solid #dbef90;outline-offset:3px}
+main section:target{box-shadow:0 0 0 3px #dbef90}
 .brand{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:750;letter-spacing:-1px}
 button,select{font:600 14px Urbanist,Arial,sans-serif;color:inherit;background:white;border:1px solid #dedee4;border-radius:28px;cursor:pointer;padding:10px 16px;max-width:100%}
 button:hover,select:hover{border-color:#74747c}
-nav{gap:3px;background:#fff;padding:4px;border-radius:40px}
-nav button{border:none;padding:10px 21px}
+.enfermedades{gap:3px;background:#fff;padding:4px;border-radius:40px}
+.enfermedades button{border:none;padding:10px 17px}
 [aria-pressed=true]{background:#19191d;color:white}
 small,.sub{font-size:14px;color:#60616b}
-.sync{display:flex;align-items:center;gap:9px}
-.sync:before{content:"";background:#719e1b;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #dfedc4}
 h1,h2,p{margin:0}
 h1{font-size:clamp(30px,2.7vw,42px);font-weight:550;letter-spacing:-.045em;line-height:1.1}
 h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
@@ -31,7 +42,7 @@ h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
 .filters{flex-wrap:wrap}
 .filters label{display:grid;gap:4px;font-size:13px;color:#565660}
 .filters select{max-width:190px;color:#19191d}
-header .brand,.sync,.top h1,.top .sub,.filters label{color:white;text-shadow:0 1px 5px #07130aaa}
+header .brand,.top h1,.top .sub,.filters label{color:white;text-shadow:0 1px 5px #07130aaa}
 header .brand svg path:first-child{fill:#dbef90}
 header .brand svg path:last-child{stroke:#243100}
 main{
@@ -147,6 +158,13 @@ tbody tr:has(button):hover{background:#f4f5ef;cursor:pointer}
 #mensaje:not(:empty){margin:12px 0;padding:12px;background:#fff5cc;border-radius:14px}
 section .row{flex-wrap:wrap}
 #provincia{max-width:45%}
+#proyecto{margin-top:16px;display:grid;grid-template-columns:1fr 1.3fr;gap:20px;
+  padding:clamp(22px,3vw,48px);color:white;background:#101f1bed;border:1px solid #ffffff24}
+#proyecto small{display:block;color:#dbef90;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+#proyecto p{line-height:1.5;max-width:66ch;font-size:clamp(16px,1.3vw,20px)}
+#proyecto p+p{margin-top:12px;color:#c4d2cb;font-size:15px}
+footer{padding:16px 8px 0;color:white;flex-wrap:wrap}
+footer a{color:#dbef90}
 
 @media(min-width:1050px){
   body{padding-inline:2vw}
@@ -155,12 +173,13 @@ section .row{flex-wrap:wrap}
 }
 @media(max-width:1049px){
   body{padding:0 12px 18px}
-  header{padding:14px 0}
+  header{padding:8px 10px 8px 14px}
+  nav a{font-size:14px;padding:10px}
+  .enfermedades button{font-size:13px;padding:9px 12px}
   .brand{font-size:22px}
   h1{font-size:30px}
   h2{font-size:21px}
   .top{margin:16px 0}
-  .sync{font-size:12px}
   .filters{gap:6px}
   select{font-size:13px;padding:8px}
   main{gap:12px}
@@ -178,8 +197,11 @@ section .row{flex-wrap:wrap}
   #cantidad-alertas{font-size:12px}
   .history .row{gap:12px}
 }
+@media(max-width:920px){
+  nav svg{display:none}
+  nav a{padding:10px 8px}
+}
 @media(max-width:830px){
-  .sync{display:none}
   .ranking th,.ranking td,.ranking tr button{font-size:12px}
   .ranking td[class]:before{margin-right:3px}
   #ranking td:last-child{white-space:nowrap}
@@ -191,12 +213,25 @@ section .row{flex-wrap:wrap}
   .filters select{max-width:145px}
   #provincia{width:40%}
 }
-@media(max-width:700px){
-  body{padding:0 12px 20px}
-  header{flex-wrap:wrap;gap:8px}
+@media(max-width:745px){
+  html{scroll-padding-top:122px}
+  header{flex-wrap:wrap;gap:8px;border-radius:24px;top:5px;padding:10px}
   .brand{font-size:19px;gap:5px}
   .brand svg{width:25px}
-  nav button{padding:8px;font-size:13px}
+  .enfermedades button{padding:8px;font-size:13px}
+  nav{order:3;width:100%}
+  nav a{flex:1;padding:9px 3px;font-size:13px}
+  #proyecto{grid-template-columns:1fr}
+  footer{font-size:13px;gap:4px}
+  footer a{padding:8px 0}
+}
+@media(max-width:360px){
+  header .brand{font-size:16px}
+  header .brand svg{width:18px}
+  .enfermedades button{font-size:12px;padding:8px 5px}
+}
+@media(max-width:700px){
+  body{padding:0 12px 20px}
   .filters{width:100%;display:grid;grid-template-columns:1fr 1fr}
   .filters label{min-width:0}
   .filters select{width:100%;max-width:none}
@@ -212,20 +247,26 @@ section .row{flex-wrap:wrap}
   .history .row>div:first-child{max-width:52%}
 }
 </style>
+<body id="inicio">
 <div id="entrada" hidden>
   <button type="button" id="saltar">Saltar</button>
   <p>HidroVigía · Ecuador</p>
 </div>
 <header>
 <div class="brand"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</div>
-<nav aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></nav>
-<small class="sync">Reproducción histórica</small>
+<nav aria-label="Secciones">
+  <a href="#riesgo" aria-current="location"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Mapa</a>
+  <a href="#prioridad"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V10h6v10m0 0V4h6v16m0 0v-7h6v7H3"/></svg>Ranking</a>
+  <a href="#clima"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1A4 4 0 0 1 19 15M9 14l-2 5m6-3-2 5m6-7-2 5"/></svg>Clima</a>
+  <a href="#proyecto"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.3"/></svg>Proyecto</a>
+</nav>
+<div class="enfermedades" role="group" aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></div>
 </header>
 <div class="row top"><div><h1>Riesgo provincial</h1><p class="sub" id="contexto">Ecuador · Pronóstico a 2–4 semanas</p></div>
 <div class="filters"><label>Reproducción<select id="reproduccion" disabled></select></label><label>Semana epidemiológica<select id="semana" disabled></select></label></div></div>
 <p id="mensaje" role="status">Consultando alertas…</p>
 <main hidden>
-<section class="map">
+<section class="map" id="riesgo" aria-label="Mapa de riesgo" tabindex="-1">
 <div class="row"><h2>Mapa de Ecuador</h2><select id="provincia" aria-label="Provincia"></select></div>
 <div class="legend" id="leyenda"></div>
 <div class="stage">
@@ -253,10 +294,10 @@ section .row{flex-wrap:wrap}
 <div id="tip" hidden></div></div>
 <div class="row summary" aria-live="polite"><div><small>Provincia</small><strong id="nombre"></strong></div><div><small>Prioridad</small><strong id="puesto"></strong></div><div><small id="nivel"></small><strong id="score"></strong></div></div>
 </section>
-<section class="ranking"><h2>Prioridad de intervención</h2><p id="cantidad-alertas"></p>
+<section class="ranking" id="prioridad" aria-label="Prioridad de intervención" tabindex="-1"><h2>Prioridad de intervención</h2><p id="cantidad-alertas"></p>
 <div class="wrap" tabindex="0" role="region" aria-label="Ranking provincial"><table><thead><tr><th>#</th><th>Provincia</th><th>Riesgo</th><th>Probabilidad</th></tr></thead><tbody id="ranking"></tbody></table></div>
 </section>
-<section class="history">
+<section class="history" id="clima" aria-label="Casos y lluvia" tabindex="-1">
 <div class="row"><div><h2>Casos y lluvia</h2><p class="sub" id="historial-nombre"></p></div>
 <div class="legend"><span style="--color:var(--casos)">Casos</span><span style="--color:var(--lluvia)">Lluvia (mm)</span></div>
 <select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></div>
@@ -266,6 +307,12 @@ section .row{flex-wrap:wrap}
 <details id="datos-semanales" hidden><summary>Datos semanales</summary><div class="wrap"><table><thead><tr><th>Semana</th><th>Casos</th><th>Lluvia (mm)</th></tr></thead><tbody id="serie-filas"></tbody></table></div></details>
 </section>
 </main>
+<section id="proyecto" tabindex="-1" aria-label="Sobre el proyecto">
+  <div><small>Sobre HidroVigía</small><h2>Alerta temprana en Ecuador</h2></div>
+  <div><p>HidroVigía combina datos semanales de casos y lluvia para estimar el riesgo de brotes de dengue y leptospirosis en las 24 provincias de Ecuador.</p>
+  <p>El panel reproduce datos históricos con fines académicos. Elige una enfermedad y una semana para comparar provincias. Selecciona una provincia para explorar su historial de casos y lluvia.</p></div>
+</section>
+<footer><span>UEES · Procesamiento Masivo de Datos</span><a href="#inicio">Volver arriba ↑</a></footer>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -275,7 +322,7 @@ const decimal = new Intl.NumberFormat("es-EC", { maximumFractionDigits:1 });
 const redes = { geometria:{}, numeroCorte:0, firmaCorte:"", claveSerie:"" };
 const principal = document.querySelector("main");
 function enfermedad() {
-  return document.querySelector("nav [aria-pressed=true]");
+  return document.querySelector(".enfermedades [aria-pressed=true]");
 }
 function nombreEnfermedad() {
   return enfermedad().textContent;
@@ -516,7 +563,7 @@ function mostrarEstado() {
   principal.hidden = !redes.corte?.semana;
   $("mensaje").textContent = redes.error ? "Error al actualizar. " + redes.error :
     principal.hidden ? "Aún no hay alertas para esta enfermedad. Se consulta cada 15 segundos." : "";
-  $("contexto").textContent = ["Ecuador", redes.corte?.semana, "Pronóstico a 2–4 semanas"].filter(Boolean).join(" · ");
+  $("contexto").textContent = ["Histórico", redes.corte?.semana, "Pronóstico a 2–4 semanas"].filter(Boolean).join(" · ");
 }
 
 let zoom = 1;
@@ -533,7 +580,7 @@ function cerrarEntrada() {
 }
 
 function prepararEntrada() {
-  if (movimientoReducido.matches) return;
+  if (movimientoReducido.matches || location.hash) return;
   entrada.prepend(document.querySelector("header .brand").cloneNode(true));
   entrada.hidden = false;
   document.documentElement.classList.add("en-entrada");
@@ -730,7 +777,7 @@ function cambiarCorte() {
   principal.hidden = true;
   actualizarCorte();
 }
-document.querySelectorAll("nav button").forEach(boton => {
+document.querySelectorAll(".enfermedades button").forEach(boton => {
   boton.onclick = () => {
     if (boton === enfermedad()) return;
     enfermedad().setAttribute("aria-pressed","false");
@@ -744,9 +791,35 @@ window.onresize = () => {
   if (animaciones.length) cerrarEntrada();
   if (!principal.hidden) mostrarSerie();
 };
+const enlaces = [...document.querySelectorAll("nav a")];
+const destinos = enlaces.map(enlace => $(enlace.hash.slice(1)));
+function marcarSeccion() {
+  const limite = document.querySelector("header").getBoundingClientRect().bottom + 40;
+  const visibles = destinos.filter(seccion => !seccion.hidden && seccion.getClientRects().length);
+  const solicitada = visibles.find(seccion => "#" + seccion.id === location.hash);
+  const alFinal = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  let actual = visibles.findLast(seccion => seccion.getBoundingClientRect().top <= limite) || visibles[0];
+  // En escritorio el mapa y el ranking comparten la misma fila.
+  if (actual?.id === "prioridad" && $("riesgo").offsetTop === actual.offsetTop && solicitada !== actual) actual = $("riesgo");
+  if (alFinal) actual = solicitada?.getBoundingClientRect().top >= 0 ? solicitada : $("proyecto");
+  enlaces.forEach((enlace,i) => {
+    if (destinos[i] === actual) enlace.setAttribute("aria-current","location");
+    else enlace.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll", marcarSeccion, {passive:true});
+window.addEventListener("hashchange", marcarSeccion);
+new ResizeObserver(marcarSeccion).observe(principal);
 prepararEntrada();
-actualizarCorte().then(acercarAlInicio, cerrarEntrada);
+actualizarCorte().then(() => {
+  // El contenido del panel se muestra después de recibir el primer corte.
+  const destino = destinos.find(seccion => "#" + seccion.id === location.hash);
+  if (destino) destino.scrollIntoView({behavior:"instant"});
+  marcarSeccion();
+  acercarAlInicio();
+}, cerrarEntrada);
 setInterval(() => { if (!document.hidden) actualizarCorte(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizarCorte(); });
 </script>
+</body>
 </html>
