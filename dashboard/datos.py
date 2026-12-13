@@ -13,6 +13,7 @@ from urllib.request import urlopen
 import pandas as pd
 import pyarrow.parquet as pq
 from shapely.geometry import shape
+from shapely.ops import polylabel
 
 import calendario
 
@@ -108,7 +109,11 @@ def _cargar_geometria(_intervalo):
                 lon, lat = anillo.xy
                 x.extend([*lon, None])
                 y.extend([*lat, None])
-        provincias[codigo] = {"nombre": nombre_provincia(propiedades["provincia"]), "x": x, "y": y}
+        centro = polylabel(max(poligonos, key=lambda p: p.area), tolerance=0.01)
+        provincias[codigo] = {
+            "nombre": nombre_provincia(propiedades["provincia"]), "x": x, "y": y,
+            "centro": [centro.x, centro.y],
+        }
     return provincias
 
 

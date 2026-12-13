@@ -1048,30 +1048,24 @@ Con los datos históricos y al menos un lote del flujo de alertas en HDFS:
 docker compose up -d --build --wait dashboard
 ```
 
-Abre [el dashboard en localhost](http://localhost:8501/). Usa el portal
-central o la navegación lateral para recorrer Riesgo, Historial y Alertas.
-**Ver datos** abre el mapa, la gráfica o el ranking de esa vista con los
-filtros de enfermedad, reproducción, semana y provincia. El botón de pausa
-detiene la animación del fondo y permite navegar con cambios inmediatos.
-
-En el mapa, el recuadro de Galápagos y el selector permiten consultar las
-24 provincias. En Historial, elige 26, 52 o 104 semanas. La línea de casos
+Abre [el dashboard en localhost](http://localhost:8501/). Elige la enfermedad,
+la reproducción y la semana. Selecciona una de las 24 provincias en el mapa,
+el selector o el ranking. Los botones de zoom amplían la provincia elegida.
+En la gráfica, elige 26, 52 o 104 semanas. La línea de casos
 deja huecos cuando falta un conteo verificado, y las barras muestran lluvia
-en milímetros. Alertas ordena por probabilidad y deja al final las provincias
-sin alerta. Los filtros se conservan al cambiar de vista.
+en milímetros. El ranking ordena por probabilidad de brote y deja al final las provincias
+sin alerta.
 
 «Última disponible» sigue la semana más reciente de la reproducción elegida.
 El portal vuelve a consultar las alertas cada 15 segundos mientras la pestaña
-está visible. Los fondos son ilustraciones atmosféricas generadas e
-incluidas en el repositorio. Los polígonos, las series y las alertas
+está visible. Los polígonos, las series y las alertas
 provienen de HDFS.
 
 El panel lee los polígonos de `/raw/geo/limites_provincias.geojson`, las series
 de `/processed/casos` y `/processed/clima`, y los lotes de
 `/streaming/riesgo/alertas`. Para un flujo iniciado con otro `--estado`,
 define `HIDROVIGIA_ALERTAS` con la ruta de sus alertas en `.env` y vuelve a
-levantar el dashboard. La [captura del panel](docs/capturas/portal-g5.jpg)
-muestra el mapa con datos de una reproducción real.
+levantar el dashboard.
 
 ## Repetir la demo
 
@@ -1154,7 +1148,7 @@ bash demo/ejecutar.sh iniciar "$id"
    El productor espera 4 segundos entre semanas y muestra cuántos mensajes
    confirmó Kafka. En Kafka UI, la cabecera `reproduccion_id` identifica
    los mensajes del ensayo.
-3. En Riesgo, abre **Ver datos** y selecciona «Última disponible». En cuanto Spark complete
+3. Selecciona «Última disponible». En cuanto Spark complete
    un lote, el mapa, el ranking y la serie aparecerán con la reproducción
    de la demo. Puedes seguir el cálculo en otra terminal con
    `docker logs -f hidrovigia-flujo-ID`, reemplazando `ID` por el identificador completo.

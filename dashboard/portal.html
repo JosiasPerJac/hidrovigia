@@ -1,542 +1,129 @@
 <!doctype html>
 <html lang="es">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>HidroVigía · Observatorio provincial</title>
+<title>HidroVigía · Riesgo provincial</title>
 <style>
-:root {
-  --white: #fff;
-  --muted: #d9e4e5;
-  --line: #ffffff47;
-  --alto: #ffa68a;
-  --medio: #ffcf84;
-  --bajo: #94dfc2;
-  --sin_alerta: #a8b8bc;
-  --edge: clamp(18px, 3.1vw, 62px);
-  --ease: cubic-bezier(.16, 1, .3, 1);
-  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; color: var(--white); background: #090807; }
-body { font-size: 15px; }
-button, select { font: inherit; color: inherit; }
-button, summary, select { cursor: pointer; }
-button { background: none; border: 0; padding: 0; }
-:focus-visible { outline: 2px solid #fff2b4; outline-offset: 5px; }
-[hidden] { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#scene, #portal-canvas, .vignette { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#scene { z-index: 0; }
-.vignette {
-  z-index: 1;
-  background: linear-gradient(180deg, #0908079c, transparent 24%, transparent 38%, #090807eb 100%),
-              linear-gradient(90deg, #09080764, transparent 37%, transparent 70%, #09080750);
-}
-#portal-canvas { z-index: 2; }
-.hud { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
-button, select, dialog, .rail { pointer-events: auto; }
-.header { position: absolute; inset: var(--edge) var(--edge) auto; display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
-.brand {
-  position: fixed; z-index: 17; top: var(--edge); left: var(--edge);
-  display: flex; align-items: center; gap: 10px; pointer-events: none;
-  transition: top 1.8s var(--ease), left 1.8s var(--ease), transform 1.8s var(--ease);
-}
-.brand svg { width: 39px; height: 39px; overflow: visible; transition: width 1.8s var(--ease), height 1.8s var(--ease); }
-.brand span { font-weight: 660; font-size: 1rem; letter-spacing: -.025em; transition: opacity .5s .65s; }
-.capsule {
-  display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line);
-  border-radius: 999px; background: #09080754; backdrop-filter: blur(14px);
-}
-.capsule button, .action, .quiet {
-  display: inline-flex; gap: .45em; min-height: 37px; align-items: center; justify-content: center;
-  border-radius: 999px; padding: 0 15px; white-space: nowrap; font-size: .82rem;
-}
-.capsule button:hover, .quiet:hover { background: #ffffff24; }
-.action { color: #101616; background: #f2f5f1; font-weight: 700; min-height: 44px; }
-.action:hover { background: #fff2bd; }
-.rail {
-  position: absolute; top: 50%; left: var(--edge); transform: translateY(-50%);
-  display: grid; gap: 5px; min-width: 95px;
-}
-.rail button { text-align: left; min-height: 36px; color: var(--muted); font-size: .8rem; }
-.rail button::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 8px 1px 0; background: #ffffff60; }
-.rail button[aria-current="true"] { color: white; font-weight: 750; font-size: 1rem; }
-.rail button[aria-current="true"]::before { background: #fff; box-shadow: 0 0 14px #ffffffbf; }
-.portal-wrap {
-  position: absolute; z-index: 2; left: 50%; top: 45%; transform: translate(-50%, -50%);
-  width: clamp(158px, 21vw, 320px);
-}
-.portal-label { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px 13px; font-size: .78rem; text-shadow: 0 1px 8px #000; }
-.portal-label span:first-child { color: #edf6f1; }
-#portal { display: block; width: 100%; aspect-ratio: 320 / 350; border-radius: 27%; }
-#portal:focus-visible { outline-offset: 7px; }
-#portal:disabled { cursor: wait; }
-.portal-glyph {
-  display: inline-grid; place-items: center; width: 43px; height: 43px; border: 1px solid #ffffffa0;
-  border-radius: 50%; background: #09080750; font-size: 1.17rem; transition: transform .28s var(--ease), background .28s;
-}
-#portal:hover .portal-glyph { transform: scale(1.13); background: #ffffff36; }
-.bottom {
-  position: absolute; inset: auto var(--edge) var(--edge);
-  display: flex; align-items: end; justify-content: space-between; gap: clamp(14px, 3vw, 55px);
-}
-.title-block { flex: 1; min-width: 0; }
-.kicker { margin: 0 0 clamp(8px, 1.2vh, 16px); font-size: clamp(.68rem, 1.15vw, .88rem); letter-spacing: .14em; text-transform: uppercase; font-weight: 650; color: #e3efef; }
-h1 { margin: 0; width: max-content; font-family: Impact, "Arial Narrow", "Franklin Gothic Condensed", sans-serif; font-weight: 400; font-size: clamp(4.5rem, 14vw, 15rem); text-transform: uppercase; line-height: .82; letter-spacing: -.02em; transform-origin: left bottom; scale: .79 1; }
-.readout { width: clamp(230px, 28vw, 420px); flex-shrink: 0; }
-.readout dl { margin: 0 0 13px; }
-.readout dl div { display: grid; grid-template-columns: minmax(78px, .8fr) 1.45fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
-.readout dt { color: var(--muted); }
-.readout dt, .readout dd { font-size: clamp(.72rem, 1.05vw, .9rem); margin: 0; overflow-wrap: anywhere; }
-.readout dd { font-weight: 620; }
-.text-link { pointer-events: auto; padding: 3px 0; color: white; border-bottom: 1px solid #ffffff75; font-weight: 650; font-size: .85rem; }
-.text-link:hover { border-color: white; }
-#mensaje { position: absolute; left: var(--edge); top: calc(var(--edge) + 55px); max-width: min(450px, 70vw); margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.35; }
-#intro { position: fixed; z-index: 15; inset: 0; background: linear-gradient(0deg, #090807ed, #09080704 65%); transition: opacity .65s; }
-#intro-count { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); margin: 0; font-size: clamp(2.4rem, 5vw, 64px); font-weight: 100; font-variant-numeric: tabular-nums; }
-#omitir { position: absolute; bottom: 5%; right: var(--edge); border: 1px solid var(--line); }
-body.entering .brand { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-body.entering .brand svg { width: 59px; height: 59px; }
-body.entering .brand span { position: absolute; opacity: 0; }
-body.entering .hud { visibility: hidden; }
-body.ready .hud { animation: reveal 650ms var(--ease) both; }
-#intro.fin { opacity: 0; pointer-events: none; }
-#intro.fin #intro-count { animation: salir .65s var(--ease) both; }
-.is-transitioning .bottom, .is-transitioning .portal-label, .is-transitioning .portal-glyph { opacity: 0; filter: blur(8px); }
-.bottom, .portal-label, .portal-glyph { transition: opacity .28s, filter .28s; }
-.title-rise h1 { animation: title-rise .9s var(--ease) both; }
-.title-rise .readout dl div { animation: title-rise .55s var(--ease) both; }
-.title-rise .readout dl div:nth-child(2) { animation-delay: 80ms; }
-.title-rise .readout dl div:nth-child(3) { animation-delay: 160ms; }
-.title-rise .readout dl div:nth-child(4) { animation-delay: 240ms; }
-@keyframes title-rise { from { opacity: 0; transform: translateY(26px); filter: blur(7px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes reveal { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@keyframes salir { to { opacity: 0; transform: translate(-50%, -34px); filter: blur(7px); } }
-#cursor {
-  position: fixed; z-index: 7; top: 0; left: 0; pointer-events: none; width: 36px; height: 36px;
-  border: 1px solid #fff; border-radius: 50%; background: #ffffff38;
-}
-#cursor::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #fff; }
-#cursor span { position: absolute; left: 50%; top: 39px; transform: translateX(-50%); font-size: .67rem; text-shadow: 0 1px 6px #000; }
-@media (hover: hover) and (pointer: fine) { body:not(.quiet-motion) #portal { cursor: none; } }
-
-dialog {
-  color: #fff; background: #142223eb; border: 1px solid #ffffff55; border-radius: 20px;
-  backdrop-filter: blur(18px); padding: clamp(18px, 3vw, 34px); max-height: min(90dvh, 900px);
-  width: min(calc(100% - 26px), 950px); overscroll-behavior: contain; scrollbar-width: thin;
-}
-dialog::backdrop { background: #050807b5; }
-dialog h2 { font-size: clamp(1.4rem, 3vw, 2.1rem); margin: 0; line-height: 1.1; }
-dialog h3 { font-size: 1.1rem; margin: 0; }
-.dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
-.dialog-head p { margin: 7px 0 0; color: var(--muted); font-size: .88rem; }
-.close { border: 1px solid var(--line); min-width: 42px; min-height: 42px; border-radius: 50%; font-size: 1.3rem; }
-.close:hover { background: #ffffff24; }
-.filters {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px;
-  margin: 20px 0; padding: 12px 0; border-block: 1px solid var(--line);
-}
-.filters label { display: grid; gap: 6px; font-size: .77rem; color: #d6e5e4; }
-select {
-  width: 100%; min-height: 40px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px;
-  background: #182b2c; text-overflow: ellipsis;
-}
-.data-heading { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
-.data-heading p, .analysis-text { color: var(--muted); font-size: .85rem; margin: 0; }
-#panel-mapa svg { display: block; max-width: 100%; max-height: 49dvh; margin: 8px auto 0; }
-#panel-mapa path { stroke: #0c1c20; stroke-width: 1.4; cursor: pointer; }
-#panel-mapa path:hover, #panel-mapa path.activa { stroke: white; stroke-width: 2.25; }
-.alto { color: var(--alto); fill: var(--alto); }
-.medio { color: var(--medio); fill: var(--medio); }
-.bajo { color: var(--bajo); fill: var(--bajo); }
-.sin_alerta { color: var(--sin_alerta); fill: #526c72; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 19px; padding: 0; margin: 8px 0; list-style: none; font-size: .82rem; }
-.legend li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: currentColor; border-radius: 50%; }
-table { width: 100%; border-spacing: 0; font-size: .87rem; text-align: left; }
-th, td { padding: 8px; border-bottom: 1px solid #ffffff29; }
-thead { background: #233737; position: sticky; top: 0; }
-th[scope="row"] { font-weight: 640; }
-td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-tr.activa { background: #ffffff17; }
-tr button { text-align: left; min-height: 29px; text-decoration: underline; text-decoration-color: #ffffff65; }
-.table-wrap { max-height: 47dvh; overflow: auto; overscroll-behavior: contain; }
-#chart { width: 100%; max-height: 41dvh; display: block; }
-#chart text { fill: #e0e8e7; }
-.casos-linea { color: #ffd298; }
-.lluvia-barras { color: #75c8c6; }
-.casos-linea::before { width: 14px !important; height: 2px !important; vertical-align: .2em; }
-details { margin-top: 13px; }
-details summary { font-size: .85rem; padding: 4px 0; }
-@media (max-width: 970px) {
-  h1 { font-size: clamp(3.8rem, 12vw, 9rem); }
-}
-@media (max-width: 620px) {
-  :root { --edge: 16px; }
-  .brand { gap: 5px; top: 18px; }
-  .brand svg { width: 30px; height: 30px; }
-  .brand span { font-size: .83rem; }
-  .header { gap: 4px; }
-  .capsule { padding: 2px; }
-  .capsule button, .action { font-size: .72rem; min-height: 33px; padding: 0 9px; }
-  .capsule button { width: 38px; padding: 0; }
-  .capsule button #motion-text { display: none; }
-  .rail { top: auto; left: var(--edge); right: var(--edge); bottom: 9px; transform: none; display: flex; gap: 16px; }
-  .rail button { font-size: .76rem; }
-  .rail button[aria-current="true"] { font-size: .85rem; }
-  .portal-wrap { top: 40%; width: clamp(132px, 42vw, 220px); }
-  .bottom { display: block; bottom: 56px; }
-  h1 { font-size: clamp(3.4rem, 13vw, 6rem); }
-  .kicker { margin-bottom: 7px; }
-  .readout { width: 100%; margin-top: clamp(9px, 2vh, 17px); }
-  .readout dl { margin-bottom: 8px; }
-  .readout dl div { padding: 4px 0; grid-template-columns: .75fr 1fr; }
-  #mensaje { top: 65px; max-width: calc(100vw - 30px); font-size: .72rem; }
-  th, td { padding: 7px 5px; font-size: .75rem; }
-  #panel-mapa svg { max-height: 43dvh; }
-}
-@media (max-height: 590px) {
-  .portal-wrap { width: min(138px, 25vh); top: 36%; }
-  .portal-label { padding-bottom: 5px; }
-  .portal-glyph { width: 32px; height: 32px; }
-  .kicker { font-size: .62rem; }
-  h1 { font-size: clamp(2.6rem, 9vw, 5.5rem); }
-}
-@media (max-width: 620px) and (max-height: 650px) {
-  .portal-wrap { top: 34%; width: 125px; }
-  .bottom { bottom: 46px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-body.quiet-motion *, body.quiet-motion *::before, body.quiet-motion *::after { animation: none !important; transition: none !important; }
+@font-face{font-family:Urbanist;src:url(/urbanist.ttf);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1650px;background:#f5f5f8;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 4vw 28px}
+header,.row,nav,.filters,.legend,.tools{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid #dddde2}
+.brand{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:750;letter-spacing:-1px}
+button,select{font:600 14px Urbanist,Arial,sans-serif;color:inherit;background:white;border:1px solid #dedee4;border-radius:28px;cursor:pointer;padding:10px 16px;max-width:100%}
+button:hover,select:hover{border-color:#74747c}
+nav{gap:3px;background:#fff;padding:4px;border-radius:40px}
+nav button{border:none;padding:10px 21px}
+[aria-pressed=true]{background:#19191d;color:white}
+small,.sub{font-size:14px;color:#60616b}
+.sync{display:flex;align-items:center;gap:9px}
+.sync:before{content:"";background:#719e1b;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #dfedc4}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.2vw,54px);font-weight:550;letter-spacing:-.045em;line-height:1.1}
+h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
+.top{margin:28px 0 24px;flex-wrap:wrap}
+.sub{margin-top:7px}
+.filters{flex-wrap:wrap}
+.filters label{display:grid;gap:5px;font-size:13px}
+.filters select{max-width:190px}
+main{display:grid;grid-template-columns:1.08fr 1fr;gap:16px}
+section{background:white;border-radius:28px;padding:22px 25px;min-width:0}
+.map{grid-row:span 2;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 27% 62%,#eff0f0,transparent 59%),white}
+.legend{font-size:14px;flex-wrap:wrap;margin:15px 0;gap:9px 18px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--color);border-radius:50%;margin-right:6px}
+.alto{--color:#ff918f;--ink:#961915}
+.medio{--color:#ffd17c;--ink:#795006}
+.bajo{--color:#c0e789;--ink:#305b13}
+.sin_alerta{--color:#c6c8d1;--ink:#444958}
+.stage{position:relative;flex:1;display:grid;align-items:center;background:radial-gradient(#20202a19 .85px,transparent 1px) center/17px 17px;border-radius:16px}
+#mapa{display:block;width:100%;max-height:65vh;min-height:325px;touch-action:manipulation}
+#poligonos path{fill:var(--color);stroke:white;stroke-width:1.2;cursor:pointer;transition:fill .18s}
+#poligonos path:hover,#poligonos path:focus-visible{filter:brightness(.89);stroke:#212123;outline:none}
+#poligonos path.activa{stroke:#18181d;stroke-width:2.4;filter:drop-shadow(0 4px 4px #1113)}
+#names{font:650 11px Urbanist;pointer-events:none;fill:#301c25}
+.tools{position:absolute;top:10px;left:4px;gap:6px;flex-direction:column}
+.tools button{width:36px;height:36px;padding:0;font-size:19px}
+#tip{position:fixed;z-index:4;pointer-events:none;background:#121215;color:white;border-radius:13px;padding:10px 14px;font-size:14px}
+.summary{margin-top:15px;border-radius:20px;background:linear-gradient(115deg,#eaf8c8,#dbef90);padding:18px 22px;flex-wrap:wrap}
+.summary strong{font-size:23px;letter-spacing:-.025em}
+.summary small{color:#374621;display:block;margin-bottom:3px}
+#score{font-size:32px;font-weight:550;letter-spacing:-1px}
+.history{background:radial-gradient(ellipse at 100% 0%,#37411b,transparent 44%),#141515;color:white}
+.history select{background:#252824;border-color:#ffffff45;color:white}
+.history .legend{color:#eee;margin:12px 0 2px;font-size:13px}
+.history .sub,.history small{color:#cfced0}
+#chart{display:block;width:100%;fill:#dadade}
+#serie-estado{font-size:13px;color:#cfced0;margin-top:3px}
+details{margin-top:8px;font-size:13px}
+summary{cursor:pointer}
+.wrap{overflow:auto;max-height:280px;scrollbar-width:thin;scrollbar-color:#b6b6b9 transparent}
+table{width:100%;border-spacing:0;text-align:left;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid #90909830}
+thead{position:sticky;top:0;background:white;z-index:1;color:#65656c}
+.history thead{background:#151515;color:#eee}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tr.activa{background:#eff7d9}
+td[class]{color:var(--ink);font-weight:650}
+td[class]:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color);margin-right:6px}
+tr button{background:none;border:0;padding:4px 0;text-align:left;font-weight:700}
+tbody tr:has(button):hover{background:#f4f5ef;cursor:pointer}
+#ranking td:last-child{font-weight:700}
+#ranking td:first-child{color:#767680}
+#cantidad-alertas{font-size:13px;margin:6px 0 10px;color:#62626b}
+#mensaje:not(:empty){margin:12px 0;padding:12px;background:#fff5cc;border-radius:14px}
+section .row{flex-wrap:wrap}
+#provincia{max-width:45%}
+@media(max-width:990px){main{grid-template-columns:1fr}.map{grid-row:auto}.sync{display:none}#mapa{max-height:580px}.top{margin:20px 0}}
+@media(max-width:600px){body{padding:0 12px 20px}header{flex-wrap:wrap;padding:14px 0}.brand{font-size:21px}nav button{font-size:13px;padding:8px 10px}.filters{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}.filters label{min-width:0}.filters select{width:100%}section{padding:17px 13px;border-radius:21px}select{font-size:13px;padding:8px 9px}th,td{font-size:13px;padding:8px 3px}.legend{font-size:13px;gap:8px}.summary{padding:12px;gap:8px}.summary strong{font-size:18px}#score{font-size:23px}#mapa{min-height:0}.tools{top:0;left:0}.tools button{width:30px;height:30px}.row{gap:8px}#names{font-size:13px}}
 </style>
-</head>
-<body class="entering">
-<canvas id="scene" aria-hidden="true"></canvas>
-<div class="vignette" aria-hidden="true"></div>
-<canvas id="portal-canvas" aria-hidden="true"></canvas>
-<div class="brand">
-  <svg viewBox="0 0 38 38" aria-hidden="true" fill="none">
-    <path d="M19 2C15 9 6 17 6 24a13 13 0 0 0 26 0C32 17 23 9 19 2Z" stroke="white" stroke-width="2"/>
-    <path d="M8 25h6l3-6 4 11 3-5h6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg><span>HidroVigía</span>
-</div>
-<div id="intro">
-  <p id="intro-count" aria-hidden="true">0%</p>
-  <button id="omitir" class="quiet" type="button">Saltar introducción</button>
-</div>
-<main class="hud">
-  <header class="header">
-    <div class="capsule">
-      <button id="motion" type="button" aria-label="Pausar animación" aria-pressed="false"><span id="motion-icon" aria-hidden="true">Ⅱ</span><span id="motion-text">Pausar</span></button>
-    </div>
-    <button id="datos" class="action" type="button">Ver datos <span aria-hidden="true">↗</span></button>
-  </header>
-  <p id="mensaje" role="status">Consultando alertas en HDFS…</p>
-  <nav class="rail" aria-label="Vistas del observatorio">
-    <button type="button" data-sector="0" aria-current="true">Riesgo</button>
-    <button type="button" data-sector="1">Historial</button>
-    <button type="button" data-sector="2">Alertas</button>
-  </nav>
-  <div class="portal-wrap">
-    <div class="portal-label" aria-hidden="true"><span>Siguiente</span><strong id="next">Historial</strong></div>
-    <button id="portal" type="button" aria-label="Ir a Historial"><span class="portal-glyph" aria-hidden="true">↗</span></button>
-  </div>
-  <div class="bottom">
-    <div class="title-block">
-      <p class="kicker">Observatorio provincial · Ecuador</p>
-      <h1 id="title">Riesgo</h1>
-    </div>
-    <div class="readout">
-      <dl id="telemetria"></dl>
-      <button id="detalle" class="text-link" type="button">Ver mapa provincial <span aria-hidden="true">↗</span></button>
-    </div>
-  </div>
-</main>
-<div id="cursor" aria-hidden="true" hidden><span>Entrar</span></div>
-<dialog id="consulta" aria-labelledby="dialog-title">
-  <div class="dialog-head"><div><h2 id="dialog-title">Mapa de riesgo provincial</h2><p id="contexto"></p></div>
-    <form method="dialog"><button class="close" aria-label="Cerrar datos" type="submit">×</button></form>
-  </div>
-  <div class="filters">
-    <label>Enfermedad<select id="enfermedad"><option value="dengue">Dengue</option><option value="lepto">Leptospirosis</option></select></label>
-    <label>Reproducción<select id="reproduccion" disabled></select></label>
-    <label>Semana epidemiológica<select id="semana" disabled></select></label>
-    <label>Provincia<select id="provincia" disabled></select></label>
-    <label id="ventana-label" hidden>Ventana histórica<select id="ventana"><option value="26">26 semanas</option><option value="52" selected>52 semanas</option><option value="104">104 semanas</option></select></label>
-  </div>
-  <p id="estado-datos" class="analysis-text" role="status" hidden></p>
-  <section id="panel-mapa" aria-label="Mapa de provincias">
-    <div class="data-heading"><h3 id="provincia-nombre"></h3><p id="provincia-score"></p></div>
-    <svg id="mapa" viewBox="0 0 620 440" role="img" aria-label="Mapa de riesgo de Ecuador con recuadro de Galápagos">
-      <title>Riesgo de brotes por provincia</title>
-      <rect x="12" y="253" width="166" height="150" rx="7" fill="#0e2022" stroke="#8da5a9"/>
-      <text x="24" y="275" fill="#fff" font-size="14">Galápagos</text>
-      <g id="poligonos"></g>
-    </svg>
-    <ul class="legend"><li class="alto">Riesgo alto</li><li class="medio">Riesgo medio</li><li class="bajo">Riesgo bajo</li><li class="sin_alerta">Sin alerta</li></ul>
-  </section>
-  <section id="panel-historial" aria-label="Casos y lluvia semanal" hidden>
-    <div class="data-heading"><h3 id="historial-nombre"></h3><p id="serie-estado" role="status"></p></div>
-    <ul class="legend" id="leyenda-serie" hidden><li class="casos-linea">Casos</li><li class="lluvia-barras">Lluvia acumulada</li></ul>
-    <svg id="chart" role="img" aria-label="Casos semanales y lluvia acumulada"></svg>
-    <details id="datos-semanales" hidden><summary>Ver datos semanales</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Datos semanales"><table>
-      <thead><tr><th scope="col">Semana</th><th scope="col">Casos</th><th scope="col">Lluvia (mm)</th></tr></thead><tbody id="serie-filas"></tbody>
-    </table></div></details>
-  </section>
-  <section id="panel-alertas" aria-label="Ranking de alertas" hidden>
-    <div class="data-heading"><h3>Ranking por probabilidad</h3><p id="cantidad-alertas"></p></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Ranking provincial"><table>
-      <thead><tr><th scope="col">Pos.</th><th scope="col">Provincia</th><th scope="col">Nivel</th><th scope="col">Probabilidad</th></tr></thead>
-      <tbody id="ranking"></tbody>
-    </table></div>
-  </section>
-</dialog>
+<header>
+<div class="brand"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</div>
+<nav aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></nav>
+<small class="sync">Reproducción histórica</small>
+</header>
+<div class="row top"><div><h1>Riesgo provincial</h1><p class="sub" id="contexto">Ecuador · Pronóstico a 2–4 semanas</p></div>
+<div class="filters"><label>Reproducción<select id="reproduccion" disabled></select></label><label>Semana epidemiológica<select id="semana" disabled></select></label></div></div>
+<p id="mensaje" role="status">Consultando alertas…</p>
+<main hidden>
+<section class="map">
+<div class="row"><h2>Mapa de Ecuador</h2><select id="provincia" aria-label="Provincia"></select></div>
+<div class="legend" id="leyenda"></div>
+<div class="stage">
+<svg id="mapa" viewBox="0 0 540 462" aria-label="Riesgo por provincia">
+<g id="territorio">
+<rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
+<text x="17" y="310" font-size="14">Galápagos</text>
+<g id="poligonos"></g><g id="names"></g></g></svg>
+<div class="tools"><button aria-label="Acercar" id="mas">+</button><button aria-label="Alejar" id="menos">−</button><button aria-label="Restablecer mapa" id="reset">⟲</button></div>
+<div id="tip" hidden></div></div>
+<div class="row summary" aria-live="polite"><div><small>Provincia</small><strong id="nombre"></strong></div><div><small>Prioridad</small><strong id="puesto"></strong></div><div><small id="nivel"></small><strong id="score"></strong></div></div>
+</section>
+<section class="history">
+<div class="row"><div><h2>Casos y lluvia</h2><p class="sub" id="historial-nombre"></p></div>
+<select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></div>
+<div class="legend"><span style="--color:#dbef90">Casos</span><span style="--color:#aaa8e5">Lluvia (mm)</span></div>
+<svg id="chart" role="img" aria-label="Línea de casos y barras de lluvia semanal"></svg>
+<p id="serie-estado" role="status"></p>
+<details id="datos-semanales" hidden><summary>Datos semanales</summary><div class="wrap"><table><thead><tr><th>Semana</th><th>Casos</th><th>Lluvia (mm)</th></tr></thead><tbody id="serie-filas"></tbody></table></div></details>
+</section>
+<section><h2>Prioridad de intervención</h2><p id="cantidad-alertas"></p>
+<div class="wrap" tabindex="0" role="region" aria-label="Ranking provincial"><table><thead><tr><th>#</th><th>Provincia</th><th>Riesgo</th><th>Probabilidad</th></tr></thead><tbody id="ranking"></tbody></table></div>
+</section></main>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const sectores = [
-  { nombre: "Riesgo", imagen: "riesgo.jpg", panel: "mapa", titulo: "Mapa de riesgo provincial", accion: "Ver mapa provincial", tonos: ["#557870", "#0a171d"] },
-  { nombre: "Historial", imagen: "historial.jpg", panel: "historial", titulo: "Casos vs. lluvia", accion: "Ver gráfica histórica", tonos: ["#476880", "#101e35"] },
-  { nombre: "Alertas", imagen: "alertas.jpg", panel: "alertas", titulo: "Ranking de alertas", accion: "Ver ranking provincial", tonos: ["#986649", "#241312"] }
-];
-const niveles = { alto: "Alto", medio: "Medio", bajo: "Bajo", sin_alerta: "Sin alerta" };
-const porcentaje = new Intl.NumberFormat("es-EC", { style: "percent", maximumFractionDigits: 1 });
-const decimal = new Intl.NumberFormat("es-EC", { maximumFractionDigits: 1 });
-const fecha = new Intl.DateTimeFormat("es-EC", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const mediaReducida = matchMedia("(prefers-reduced-motion: reduce)");
-const cursorFino = matchMedia("(hover: hover) and (pointer: fine)");
-const redes = { corte: null, firmaCorte: "", error: "", geometria: {}, serie: null, claveSerie: "", cargandoSerie: "", numeroCorte: 0 };
-const escena = $("scene").getContext("2d", { alpha: false });
-const ventana = $("portal-canvas").getContext("2d");
-const portal = $("portal");
-const dialogo = $("consulta");
-const imagenes = sectores.map(sector => {
-  const img = new Image();
-  img.src = sector.imagen;
-  img.addEventListener("load", () => { if (sinMovimiento()) dibujar(performance.now()); });
-  return img;
-});
-const animacion = {
-  sector: 0, destino: null, salto: 0, iris: 0, iniciada: performance.now(), lista: false, cuadro: 0,
-  ultimo: 0, ancho: 0, alto: 0, dpr: 1, puntero: [0, 0], giro: [0, 0], cursor: [0, 0], sobrePortal: false,
-  rect: null, pausa: false, reloj: 0
-};
-
-function sinMovimiento() {
-  return mediaReducida.matches || animacion.pausa;
+const niveles = { bajo:"Bajo", medio:"Medio", alto:"Alto", sin_alerta:"Sin alerta" };
+const porcentaje = new Intl.NumberFormat("es-EC", { style:"percent", maximumFractionDigits:1 });
+const decimal = new Intl.NumberFormat("es-EC", { maximumFractionDigits:1 });
+const redes = { geometria:{}, numeroCorte:0, firmaCorte:"", claveSerie:"" };
+const principal = document.querySelector("main");
+function enfermedad() {
+  return document.querySelector("nav [aria-pressed=true]");
 }
-
-function limitar(n) {
-  return Math.max(0, Math.min(1, n));
-}
-
-function interpolar(a, b, t) {
-  return a + (b - a) * t;
-}
-
-function suave(t) {
-  return t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-}
-
-function siguiente() {
-  return (animacion.sector + 1) % sectores.length;
-}
-
-function dimensionar() {
-  animacion.ancho = innerWidth;
-  animacion.alto = innerHeight;
-  animacion.dpr = Math.min(devicePixelRatio || 1, 2);
-  for (const ctx of [escena, ventana]) {
-    ctx.canvas.width = Math.round(innerWidth * animacion.dpr);
-    ctx.canvas.height = Math.round(innerHeight * animacion.dpr);
-    ctx.setTransform(animacion.dpr, 0, 0, animacion.dpr, 0, 0);
-  }
-  animacion.rect = portal.getBoundingClientRect();
-  if (sinMovimiento()) dibujar(performance.now());
-}
-
-function dibujarFondo(ctx, sector, instante) {
-  const { ancho, alto } = animacion;
-  const img = imagenes[sector];
-  if (img.naturalWidth) {
-    const fase = instante / 17000 + sector;
-    const escala = Math.max(ancho / img.naturalWidth, alto / img.naturalHeight) * (1.045 + .022 * Math.sin(fase));
-    const w = img.naturalWidth * escala;
-    const h = img.naturalHeight * escala;
-    const x = (ancho - w) / 2 + Math.sin(fase * .7) * Math.min((w - ancho) / 2, 17);
-    const y = (alto - h) / 2 + Math.cos(fase * .6) * Math.min((h - alto) / 2, 10);
-    ctx.drawImage(img, x, y, w, h);
-  } else {
-    const fondo = ctx.createLinearGradient(0, 0, ancho * .45, alto);
-    sectores[sector].tonos.forEach((color, i) => fondo.addColorStop(i, color));
-    ctx.fillStyle = fondo;
-    ctx.fillRect(0, 0, ancho, alto);
-  }
-}
-
-function proyectarPortal(ctx, expansion, entrada) {
-  const { rect, ancho, alto, giro } = animacion;
-  const cx = interpolar(rect.left + rect.width / 2, ancho / 2, expansion);
-  const cy = interpolar(rect.top + rect.height / 2, alto / 2, expansion);
-  const w = interpolar(rect.width * entrada, ancho + 2, expansion) / 2;
-  const h = interpolar(rect.height * entrada, alto + 2, expansion) / 2;
-  const radio = Math.min(w, h, 90 * entrada) * (1 - expansion);
-  const [ay, ax] = giro.map(valor => valor * (1 - expansion));
-  const cosY = Math.cos(ay), cosX = Math.cos(ax);
-  const sinY = Math.sin(ay), sinX = Math.sin(ax);
-  const centros = [[w - radio, -h + radio], [w - radio, h - radio],
-                   [-w + radio, h - radio], [-w + radio, -h + radio]];
-  ctx.beginPath();
-  centros.forEach(([x0, y0], esquina) => {
-    for (let punto = 0; punto < 11; punto++) {
-      const angulo = (esquina - 1 + punto / 10) * Math.PI / 2;
-      const x = x0 + Math.cos(angulo) * radio;
-      const y = y0 + Math.sin(angulo) * radio;
-      const perspectiva = 850 / (850 + x * sinY - y * sinX);
-      const px = cx + x * cosY * perspectiva;
-      const py = cy + y * cosX * perspectiva;
-      if (esquina === 0 && punto === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-  });
-  ctx.closePath();
-}
-
-function dibujar(ahora) {
-  const quieto = sinMovimiento();
-  const delta = animacion.ultimo ? Math.min(40, ahora - animacion.ultimo) : 0;
-  animacion.ultimo = ahora;
-  if (!quieto) animacion.reloj += delta;
-  const { ancho, alto } = animacion;
-  if (!animacion.rect) return;
-  dibujarFondo(escena, animacion.sector, animacion.reloj);
-  ventana.clearRect(0, 0, ancho, alto);
-
-  if (!animacion.lista) {
-    const t = limitar((ahora - animacion.iniciada) / 3000);
-    $("intro-count").textContent = Math.round(t * 100) + "%";
-    if (t === 1 || quieto) finalizarIntro();
-    return;
-  }
-
-  let destino = animacion.destino;
-  let expansion = destino === null ? 0 : suave(limitar((ahora - animacion.salto) / 1100));
-  if (destino !== null && (expansion >= 1 || quieto)) {
-    activar(destino, ahora);
-    destino = null;
-    expansion = 0;
-    dibujarFondo(escena, animacion.sector, animacion.reloj);
-  }
-  const entrada = quieto ? 1 : suave(limitar((ahora - animacion.iris) / 1050));
-  const [px, py] = animacion.puntero;
-  const [ax, ay] = quieto ? [0, 0] : [(px / ancho - .5) * .653, (py / alto - .5) * -.576];
-  const k = 1 - Math.exp(-delta * .009);
-  animacion.giro[0] = quieto ? 0 : interpolar(animacion.giro[0], ax, k);
-  animacion.giro[1] = quieto ? 0 : interpolar(animacion.giro[1], ay, k);
-
-  if (entrada > 0 || expansion > 0) {
-    ventana.save();
-    proyectarPortal(ventana, expansion, entrada);
-    ventana.clip();
-    dibujarFondo(ventana, destino ?? siguiente(), animacion.reloj);
-    const sombra = ventana.createLinearGradient(0, 0, 0, alto);
-    sombra.addColorStop(0, "rgba(9,8,7," + (.12 + .47 * expansion) + ")");
-    sombra.addColorStop(.43, "rgba(9,8,7,0)");
-    sombra.addColorStop(1, "rgba(9,8,7," + (.28 + .64 * expansion) + ")");
-    ventana.fillStyle = sombra;
-    ventana.fillRect(0, 0, ancho, alto);
-    ventana.restore();
-    if (expansion < .94) {
-      ventana.strokeStyle = "rgba(255,255,255," + (.55 * (1 - expansion)) + ")";
-      ventana.lineWidth = 1.1;
-      ventana.stroke();
-    }
-  }
-  if (animacion.sobrePortal && !quieto && destino === null && !dialogo.open) {
-    animacion.cursor[0] = interpolar(animacion.cursor[0], px, .2);
-    animacion.cursor[1] = interpolar(animacion.cursor[1], py, .2);
-    $("cursor").style.transform = "translate(" + (animacion.cursor[0] - 18) + "px," + (animacion.cursor[1] - 18) + "px) scale(1.16)";
-    $("cursor").hidden = false;
-  } else {
-    $("cursor").hidden = true;
-  }
-}
-
-function cuadro(ahora) {
-  animacion.cuadro = 0;
-  dibujar(ahora);
-  if (!sinMovimiento()) animacion.cuadro = requestAnimationFrame(cuadro);
-}
-
-function sincronizarMovimiento() {
-  const quieto = sinMovimiento();
-  document.body.classList.toggle("quiet-motion", quieto);
-  $("motion").disabled = mediaReducida.matches;
-  $("motion").setAttribute("aria-pressed", String(quieto));
-  $("motion").setAttribute("aria-label", quieto ? "Reanudar animación" : "Pausar animación");
-  $("motion-text").textContent = quieto ? "Reanudar" : "Pausar";
-  $("motion-icon").textContent = quieto ? "▶" : "Ⅱ";
-  if (quieto && animacion.cuadro) {
-    cancelAnimationFrame(animacion.cuadro);
-    animacion.cuadro = 0;
-  }
-  if (quieto || !animacion.cuadro) cuadro(performance.now());
-}
-
-function finalizarIntro() {
-  if (animacion.lista) return;
-  animacion.lista = true;
-  animacion.iris = performance.now();
-  const enfocado = document.activeElement === $("omitir");
-  document.body.classList.remove("entering");
-  document.body.classList.add("ready");
-  $("intro").classList.add("fin");
-  $("omitir").disabled = true;
-  if (enfocado) $("datos").focus();
-  setTimeout(() => { $("intro").hidden = true; }, sinMovimiento() ? 0 : 675);
-  if (sinMovimiento()) dibujar(performance.now());
-}
-
-function activar(indice, ahora) {
-  animacion.sector = indice;
-  animacion.destino = null;
-  animacion.iris = ahora;
-  portal.disabled = false;
-  const enfocado = animacion.focoPortal;
-  animacion.focoPortal = false;
-  document.body.classList.remove("is-transitioning");
-  document.querySelectorAll("[data-sector]").forEach(boton => {
-    if (Number(boton.dataset.sector) === indice) boton.setAttribute("aria-current", "true");
-    else boton.removeAttribute("aria-current");
-  });
-  const actual = sectores[indice];
-  const proximo = sectores[siguiente()];
-  $("title").textContent = actual.nombre;
-  $("next").textContent = proximo.nombre;
-  portal.setAttribute("aria-label", "Ir a " + proximo.nombre);
-  $("detalle").firstChild.nodeValue = actual.accion + " ";
-  mostrarTelemetria();
-  const pie = document.querySelector(".bottom");
-  pie.classList.remove("title-rise");
-  requestAnimationFrame(() => { if (animacion.sector === indice) pie.classList.add("title-rise"); });
-  if (enfocado) portal.focus();
-}
-
-function saltar(indice) {
-  if (indice === animacion.sector || animacion.destino !== null) return;
-  if (sinMovimiento()) {
-    activar(indice, performance.now());
-    dibujar(performance.now());
-    return;
-  }
-  animacion.destino = indice;
-  animacion.salto = performance.now();
-  animacion.focoPortal = document.activeElement === portal;
-  portal.disabled = true;
-  document.body.classList.add("is-transitioning");
+function nombreEnfermedad() {
+  return enfermedad().textContent;
 }
 function nodo(tag, texto) {
   const el = document.createElement(tag);
@@ -551,10 +138,6 @@ function svg(tag, atributos, texto) {
   return el;
 }
 
-function nombreEnfermedad() {
-  return $("enfermedad").selectedOptions[0].textContent;
-}
-
 function nombreProvincia() {
   return redes.geometria[$("provincia").value]?.nombre || "—";
 }
@@ -565,33 +148,6 @@ function alertasProvinciales() {
 
 function fechaCorte() {
   return redes.corte?.fecha ? fecha.format(new Date(redes.corte.fecha + "T00:00:00Z")) : "—";
-}
-
-function mostrarTelemetria() {
-  const semana = redes.corte?.semana || "—";
-  const alertas = alertasProvinciales();
-  const provincia = nombreProvincia();
-  const serie = redes.serie;
-  let filas;
-  if (animacion.sector === 0) {
-    filas = [["Enfermedad", nombreEnfermedad()], ["Semana", semana], ["Horizonte", "2–4 semanas"],
-             ["Riesgo alto", redes.corte?.semana && Object.keys(redes.geometria).length ? alertas.filter(a => a.nivel === "alto").length + " provincias" : "—"]];
-  } else if (animacion.sector === 1) {
-    filas = [["Provincia", provincia], ["Enfermedad", nombreEnfermedad()], ["Corte", semana],
-             ["Ventana", $("ventana").value + " semanas"]];
-    if (serie && redes.claveSerie === claveSerie()) {
-      filas.push(["Casos verificados", serie.filter(f => f.casos !== null).length + " semanas"]);
-      filas.splice(2, 1);
-    }
-  } else {
-    filas = [["Enfermedad", nombreEnfermedad()], ["Semana", semana], ["Provincias", redes.corte?.semana ? alertas.length + " con alerta" : "—"],
-             ["Mayor riesgo", alertas.length ? redes.geometria[alertas[0].provincia_cod].nombre : "—"]];
-  }
-  $("telemetria").replaceChildren(...filas.map(([clave, valor]) => {
-    const fila = nodo("div");
-    fila.append(nodo("dt", clave), nodo("dd", valor));
-    return fila;
-  }));
 }
 
 function opciones(el, valores, seleccionado) {
@@ -614,7 +170,7 @@ async function obtener(ruta, parametros) {
 
 async function actualizarCorte() {
   const numero = ++redes.numeroCorte;
-  const params = { enfermedad: $("enfermedad").value, reproduccion: $("reproduccion").value, semana: $("semana").value };
+  const params = { enfermedad: enfermedad().value, reproduccion: $("reproduccion").value, semana: $("semana").value };
   let cambio = true;
   try {
     const [corte, geografia] = await Promise.all([
@@ -632,42 +188,25 @@ async function actualizarCorte() {
     opciones($("semana"), corte.semanas.length ? [["", "Última disponible"], ...corte.semanas.map(s => [s, s])] : [],
       corte.semanas.includes(params.semana) ? params.semana : "");
     const provincias = Object.entries(geografia).sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, "es"));
-    const elegida = $("provincia").value || provincias[0]?.[0] || "";
+    const elegida = $("provincia").value || corte.alertas.find(f => geografia[f.provincia_cod])?.provincia_cod || provincias[0]?.[0] || "";
     opciones($("provincia"), provincias.map(([codigo, entrada]) => [codigo, entrada.nombre]), elegida);
   } catch (error) {
     if (numero !== redes.numeroCorte) return;
     cambio = redes.error !== error.message;
     redes.error = error.message;
   }
-  if (!cambio) return;
-  mostrarTelemetria();
+  if (!cambio) {
+    if (redes.corte?.semana && redes.claveSerie !== claveSerie()) actualizarSerie();
+    return;
+  }
+
   mostrarEstado();
-  if (dialogo.open) mostrarPanel();
-}
-
-function mostrarEstado() {
-  let texto = "";
-  if (redes.error) texto = "No se pudo consultar HDFS. " + redes.error;
-  else if (!redes.corte) texto = "Consultando alertas en HDFS…";
-  else if (!redes.corte.semana) texto = "Todavía no hay alertas para " + nombreEnfermedad() + ". El portal se actualiza cada 15 segundos.";
-  $("mensaje").textContent = texto;
-  $("estado-datos").textContent = texto;
-  $("estado-datos").hidden = !texto;
-  const corte = redes.corte;
-  $("contexto").textContent = corte?.semana
-    ? ["Reproducción histórica", corte.reproduccion, corte.semana, fechaCorte()].join(" · ")
-    : "Reproducción histórica · Consulta cada 15 s";
-}
-
-function elegirProvincia(codigo) {
-  $("provincia").value = codigo;
-  mostrarTelemetria();
   mostrarPanel();
 }
 
 function geometriaSvg(codigo, provincia) {
   const islas = codigo === "20";
-  const [x0, y0, lon, lat, escala] = islas ? [24, 278, -92.2, 1.0, 41] : [195, 18, -81.35, 1.65, 56];
+  const [x0, y0, lon, lat, escala] = islas ? [11, 318, -92.2, 1.0, 35] : [89, 5, -81.35, 1.65, 66];
   let nuevo = true;
   let ruta = "";
   provincia.x.forEach((x, i) => {
@@ -680,33 +219,13 @@ function geometriaSvg(codigo, provincia) {
   return ruta;
 }
 
-function mostrarMapa() {
-  const codigo = $("provincia").value;
-  const porCodigo = new Map(alertasProvinciales().map(fila => [fila.provincia_cod, fila]));
-  const seleccionada = porCodigo.get(codigo);
-  $("provincia-nombre").textContent = nombreProvincia();
-  $("provincia-score").textContent = seleccionada
-    ? "Riesgo " + niveles[seleccionada.nivel].toLowerCase() + " · " + porcentaje.format(seleccionada.probabilidad)
-    : "Sin alerta en el corte";
-  const provincias = Object.entries(redes.geometria).sort(([a], [b]) => Number(a === codigo) - Number(b === codigo));
-  $("poligonos").replaceChildren(...provincias.map(([clave, provincia]) => {
-    const alerta = porCodigo.get(clave);
-    const nivel = alerta?.nivel || "sin_alerta";
-    const trazo = svg("path", { d: geometriaSvg(clave, provincia), "fill-rule": "evenodd",
-      class: nivel + (clave === codigo ? " activa" : ""), "data-provincia": clave });
-    const marcador = alerta ? niveles[nivel] + " · " + porcentaje.format(alerta.probabilidad) : niveles.sin_alerta;
-    trazo.append(svg("title", {}, provincia.nombre + " · " + marcador));
-    return trazo;
-  }));
-}
-
 function mostrarRanking() {
   const ordenadas = alertasProvinciales();
   const vistos = new Set(ordenadas.map(fila => fila.provincia_cod));
   const faltantes = Object.entries(redes.geometria).filter(([codigo]) => !vistos.has(codigo))
     .sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, "es"))
     .map(([codigo]) => ({ provincia_cod: codigo, nivel: "sin_alerta", probabilidad: null }));
-  $("cantidad-alertas").textContent = ordenadas.length + " de " + Object.keys(redes.geometria).length + " provincias con alerta";
+  $("cantidad-alertas").textContent = ordenadas.length + " provincias con alerta · Orden por probabilidad de brote";
   $("ranking").replaceChildren(...[...ordenadas, ...faltantes].map((alerta, indice) => {
     const codigo = alerta.provincia_cod;
     const fila = nodo("tr");
@@ -728,7 +247,7 @@ function mostrarRanking() {
 }
 
 function claveSerie() {
-  return JSON.stringify([$("provincia").value, $("enfermedad").value, redes.corte?.semana, $("ventana").value]);
+  return JSON.stringify([$("provincia").value, enfermedad().value, redes.corte?.semana, $("ventana").value]);
 }
 
 async function actualizarSerie() {
@@ -738,15 +257,15 @@ async function actualizarSerie() {
   $("serie-estado").textContent = "Consultando casos y lluvia…";
   $("chart").replaceChildren();
   $("datos-semanales").hidden = true;
-  $("leyenda-serie").hidden = true;
+
   try {
-    const serie = await obtener("serie", { provincia: $("provincia").value, enfermedad: $("enfermedad").value,
+    const serie = await obtener("serie", { provincia: $("provincia").value, enfermedad: enfermedad().value,
       semana: redes.corte.semana, ventana: $("ventana").value });
     if (claveSerie() !== clave) return;
     redes.serie = serie;
     redes.claveSerie = clave;
-    if (dialogo.open && animacion.sector === 1) mostrarSerie();
-    mostrarTelemetria();
+    mostrarSerie();
+
   } catch (error) {
     if (claveSerie() === clave) $("serie-estado").textContent = error.message;
   } finally {
@@ -776,11 +295,11 @@ function mostrarSerie() {
   const chart = $("chart");
   chart.replaceChildren();
   $("datos-semanales").hidden = !(casos || lluvias);
-  $("leyenda-serie").hidden = !(casos || lluvias);
+
   if (!(casos || lluvias)) return;
 
-  const ancho = Math.max(285, chart.clientWidth);
-  const alto = ancho < 520 ? 242 : 305;
+  const ancho = Math.max(260, chart.clientWidth);
+  const alto = ancho < 520 ? 182 : 202;
   const base = alto - 34, inicio = 28, izq = 31, der = ancho - 37;
   const avance = (der - izq) / datos.length;
   const x = i => izq + (i + .5) * avance;
@@ -797,10 +316,10 @@ function mostrarSerie() {
       svg("text", { x: izq - 5, y: pos + 4, "text-anchor": "end", "font-size": 10 }, maxCasos * i / marcas),
       svg("text", { x: der + 5, y: pos + 4, "font-size": 10 }, decimal.format(maxLluvia * i / marcas)));
   }
-  const barras = svg("g", { fill: "#75c8c6" });
-  const puntos = svg("g", { fill: "#ffd298" });
+  const barras = svg("g", { fill: "#aaa8e5" });
+  const puntos = svg("g", { fill: "#dbef90" });
   let camino = "", conectar = false;
-  const salto = Math.ceil(datos.length / (ancho < 520 ? 4 : 6));
+  const salto = Math.ceil(datos.length / (ancho < 520 ? 3 : 5));
   datos.forEach((fila, i) => {
     const px = x(i);
     if (fila.lluvia !== null) {
@@ -819,7 +338,7 @@ function mostrarSerie() {
     conectar = fila.casos !== null;
     if (i % salto === 0) chart.append(svg("text", { x: px, y: base + 19, "text-anchor": "middle", "font-size": 10 }, fila.semana));
   });
-  chart.append(barras, svg("path", { d: camino, fill: "none", stroke: "#ffd298", "stroke-width": 1.8 }), puntos);
+  chart.append(barras, svg("path", { d: camino, fill: "none", stroke: "#dbef90", "stroke-width": 1.8 }), puntos);
   $("serie-filas").replaceChildren(...datos.map(fila => {
     const tr = nodo("tr");
     const th = nodo("th", fila.semana);
@@ -829,66 +348,134 @@ function mostrarSerie() {
   }));
 }
 
-function mostrarPanel() {
-  mostrarEstado();
-  const elegido = sectores[animacion.sector].panel;
-  for (const sector of sectores) $("panel-" + sector.panel).hidden = sector.panel !== elegido || !redes.corte?.semana;
-  $("ventana-label").hidden = elegido !== "historial";
-  if (!redes.corte?.semana) return;
-  if (elegido === "mapa") mostrarMapa();
-  if (elegido === "alertas") mostrarRanking();
-  if (elegido === "historial") mostrarSerie();
+function mostrarEstado() {
+  principal.hidden = !redes.corte?.semana;
+  $("mensaje").textContent = redes.error ? "Error al actualizar. " + redes.error :
+    principal.hidden ? "Aún no hay alertas para esta enfermedad. Se consulta cada 15 segundos." : "";
+  $("contexto").textContent = ["Ecuador", redes.corte?.semana, "Pronóstico a 2–4 semanas"].filter(Boolean).join(" · ");
 }
 
-function abrirDatos() {
-  if (animacion.destino !== null) return;
-  $("dialog-title").textContent = sectores[animacion.sector].titulo;
-  dialogo.showModal();
+let zoom = 1;
+function ajustarZoom(valor) {
+  zoom = Math.max(1, Math.min(3, valor));
+  const punto = $("poligonos").querySelector(".activa")?.getBBox();
+  if (!punto) return;
+  const x = Math.max(0, Math.min(540 - 540 / zoom, punto.x + punto.width / 2 - 270 / zoom));
+  const y = Math.max(0, Math.min(462 - 462 / zoom, punto.y + punto.height / 2 - 231 / zoom));
+  $("mapa").setAttribute("viewBox", [x,y,540 / zoom,462 / zoom].join(" "));
+}
+
+function elegirProvincia(codigo) {
+  $("provincia").value = codigo;
+  $("tip").hidden = true;
   mostrarPanel();
 }
 
-$("omitir").addEventListener("click", finalizarIntro);
-$("motion").addEventListener("click", () => {
-  animacion.pausa = !animacion.pausa;
-  sincronizarMovimiento();
+function mostrarMapa() {
+  const codigo = $("provincia").value;
+  const alertas = alertasProvinciales();
+  const indice = alertas.findIndex(f => f.provincia_cod === codigo);
+  const fila = alertas[indice];
+  const porCodigo = new Map(alertas.map(f => [f.provincia_cod, f]));
+  $("nombre").textContent = nombreProvincia();
+  $("puesto").textContent = fila ? (indice + 1) + " de " + alertas.length : "—";
+  $("nivel").textContent = fila ? "Riesgo " + niveles[fila.nivel].toLowerCase() : "Sin alerta";
+  $("score").textContent = fila ? porcentaje.format(fila.probabilidad) : "—";
+  $("leyenda").replaceChildren(...Object.entries(niveles).map(([nivel, nombre]) => {
+    const total = nivel === "sin_alerta" ? Object.keys(redes.geometria).length - alertas.length :
+      alertas.filter(f => f.nivel === nivel).length;
+    const item = nodo("span", nombre + " · " + total);
+    item.className = nivel;
+    return item;
+  }));
+  const provincias = Object.entries(redes.geometria);
+  provincias.sort(([a],[b]) => Number(a === codigo) - Number(b === codigo));
+  $("poligonos").replaceChildren(...provincias.map(([clave, provincia]) => {
+    const alerta = porCodigo.get(clave);
+    const nivel = alerta?.nivel || "sin_alerta";
+    const etiqueta = provincia.nombre + " · " + niveles[nivel] + (alerta ? " · " + porcentaje.format(alerta.probabilidad) : "");
+    return svg("path", { d: geometriaSvg(clave, provincia), "fill-rule":"evenodd", tabindex:0, role:"button",
+      "aria-label":etiqueta, "aria-pressed":clave === codigo, class:nivel + (clave === codigo ? " activa" : ""), "data-provincia":clave });
+  }));
+  const abreviaturas = {
+    "Santo Domingo de los Tsáchilas": "Sto. Dgo.", "Zamora Chinchipe": "Zamora",
+    "Morona Santiago": "Morona", "Tungurahua": "Tung.", "Santa Elena": "S. Elena"
+  };
+  const desplazamiento = { "Los Ríos": -9, "Bolívar": 6, "Guayas": -4 };
+  const textos = provincias.filter(([clave]) => clave !== "20").map(([clave, provincia]) => {
+    const [lon, lat] = provincia.centro;
+    const x = 89 + (lon + 81.35) * 66;
+    const y = 5 + (1.65 - lat) * 66 + (desplazamiento[provincia.nombre] || 0);
+    return svg("text", {x, y, "text-anchor":"middle", "dominant-baseline":"middle",
+      "font-size": clave === codigo ? 12 : 10, "font-weight": clave === codigo ? 850 : 600},
+      abreviaturas[provincia.nombre] || provincia.nombre);
+  });
+  $("names").replaceChildren(...textos);
+  ajustarZoom(zoom);
+}
+
+function mostrarPanel() {
+  if (!redes.corte?.semana) return;
+  mostrarMapa();
+  mostrarRanking();
+  const activa = $("ranking").querySelector(".activa");
+  if (activa) {
+    const area = activa.closest(".wrap");
+    area.scrollTop = activa.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - area.clientHeight / 2;
+  }
+  mostrarSerie();
+}
+
+$("mas").onclick = () => ajustarZoom(zoom + .5);
+$("menos").onclick = () => ajustarZoom(zoom - .5);
+$("reset").onclick = () => ajustarZoom(1);
+$("poligonos").onpointermove = evento => {
+  const tip = $("tip");
+  tip.textContent = evento.target.getAttribute("aria-label");
+  tip.hidden = !tip.textContent || evento.pointerType === "touch";
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, evento.clientX + 14) + "px";
+  tip.style.top = Math.max(0, evento.clientY - 48) + "px";
+};
+$("poligonos").onpointerleave = () => { $("tip").hidden = true; };
+$("poligonos").onclick = evento => {
+  if (evento.target.dataset.provincia) elegirProvincia(evento.target.dataset.provincia);
+};
+$("poligonos").onkeydown = evento => {
+  if (["Enter"," "].includes(evento.key)) {
+    evento.preventDefault();
+    elegirProvincia(evento.target.dataset.provincia);
+    $("poligonos").querySelector(".activa").focus({preventScroll:true});
+  }
+};
+$("ranking").onclick = evento => {
+  const boton = evento.target.closest("tr")?.querySelector("button");
+  if (!boton) return;
+  elegirProvincia(boton.dataset.provincia);
+  $("ranking").querySelector("[aria-current=true]").focus({preventScroll:true});
+};
+$("provincia").onchange = () => elegirProvincia($("provincia").value);
+$("ventana").onchange = mostrarSerie;
+function cambiarCorte() {
+  redes.corte = null;
+  redes.firmaCorte = "";
+  redes.error = "";
+  $("mensaje").textContent = "Consultando alertas…";
+  principal.hidden = true;
+  actualizarCorte();
+}
+document.querySelectorAll("nav button").forEach(boton => {
+  boton.onclick = () => {
+    if (boton === enfermedad()) return;
+    enfermedad().setAttribute("aria-pressed","false");
+    boton.setAttribute("aria-pressed","true");
+    cambiarCorte();
+  };
 });
-portal.addEventListener("click", () => saltar(siguiente()));
-document.querySelector(".rail").addEventListener("click", evento => {
-  const boton = evento.target.closest("[data-sector]");
-  if (boton) saltar(Number(boton.dataset.sector));
-});
-for (const control of ["datos", "detalle"]) $(control).addEventListener("click", abrirDatos);
-for (const control of ["enfermedad", "reproduccion", "semana"]) $(control).addEventListener("change", actualizarCorte);
-for (const control of ["provincia", "ventana"]) $(control).addEventListener("change", mostrarPanel);
-$("provincia").addEventListener("change", mostrarTelemetria);
-$("poligonos").addEventListener("click", evento => {
-  const codigo = evento.target.closest("[data-provincia]")?.dataset.provincia;
-  if (codigo) elegirProvincia(codigo);
-});
-$("ranking").addEventListener("click", evento => {
-  const codigo = evento.target.closest("[data-provincia]")?.dataset.provincia;
-  if (!codigo) return;
-  elegirProvincia(codigo);
-  $("ranking").querySelector("[aria-current=true]")?.focus();
-});
-window.addEventListener("pointermove", evento => { animacion.puntero = [evento.clientX, evento.clientY]; }, { passive: true });
-portal.addEventListener("pointerenter", evento => {
-  animacion.sobrePortal = cursorFino.matches && evento.pointerType === "mouse";
-  animacion.cursor = [evento.clientX, evento.clientY];
-});
-portal.addEventListener("pointerleave", () => { animacion.sobrePortal = false; });
-window.addEventListener("resize", () => {
-  dimensionar();
-  if (dialogo.open && animacion.sector === 1) mostrarSerie();
-});
-mediaReducida.addEventListener("change", sincronizarMovimiento);
-animacion.puntero = [innerWidth / 2, innerHeight / 2];
-dimensionar();
-sincronizarMovimiento();
-mostrarTelemetria();
+$("semana").onchange = cambiarCorte;
+$("reproduccion").onchange = cambiarCorte;
+window.onresize = () => { if (!principal.hidden) mostrarSerie(); };
 actualizarCorte();
 setInterval(() => { if (!document.hidden) actualizarCorte(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizarCorte(); });
 </script>
-</body>
 </html>

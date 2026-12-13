@@ -11,7 +11,7 @@ from datos import ENFERMEDADES, ErrorHdfs, cargar_alertas, cargar_geometria, car
 
 
 PORTAL = Path(__file__).with_name("portal.html")
-IMAGENES = {f"/{nombre}.jpg": PORTAL.with_name(f"{nombre}.jpg") for nombre in ("riesgo", "historial", "alertas")}
+FUENTE = PORTAL.with_name("urbanist.ttf")
 
 
 def obtener_corte(parametros):
@@ -77,8 +77,8 @@ class Portal(BaseHTTPRequestHandler):
         try:
             if url.path == "/":
                 self.responder(PORTAL.read_bytes(), "text/html; charset=utf-8")
-            elif url.path in IMAGENES and IMAGENES[url.path].is_file():
-                self.responder(IMAGENES[url.path].read_bytes(), "image/jpeg", cache="public, max-age=3600")
+            elif url.path == "/urbanist.ttf":
+                self.responder(FUENTE.read_bytes(), "font/ttf", cache="public, max-age=3600")
             elif url.path == "/salud":
                 self.responder_json({"estado": "ok"})
             elif url.path == "/api/geografia":
