@@ -212,7 +212,7 @@ section .row{flex-wrap:wrap}
 </style>
 <div id="entrada" hidden>
   <button type="button" id="saltar">Saltar</button>
-  <p>Ecuador</p>
+  <p>HidroVigía · Ecuador</p>
 </div>
 <header>
 <div class="brand"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</div>
@@ -228,6 +228,26 @@ section .row{flex-wrap:wrap}
 <div class="legend" id="leyenda"></div>
 <div class="stage">
 <svg id="mapa" viewBox="65 0 454 462" aria-label="Riesgo por provincia">
+<g id="cisterna" aria-hidden="true" style="display:none">
+  <defs>
+    <path id="silueta" fill-rule="evenodd" clip-rule="evenodd"/>
+    <clipPath id="limite"><use href="#silueta" clip-rule="evenodd"/></clipPath>
+    <linearGradient id="agua" x2="0" y2="1">
+      <stop stop-color="#cdf9da"/>
+      <stop offset=".19" stop-color="#56deca"/>
+      <stop offset="1" stop-color="#066683"/>
+    </linearGradient>
+    <path id="ola" d="M-180 0 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V510 H-180Z"/>
+  </defs>
+  <use href="#silueta" fill="#eaffff20" stroke="#ffffff99" stroke-width="1.3"/>
+  <g clip-path="url(#limite)">
+    <g id="nivel-agua">
+      <use id="onda-fondo" href="#ola" fill="#8deeea" opacity=".65" y="-5"/>
+      <use id="onda" href="#ola" fill="url(#agua)" stroke="#ecfff8" stroke-width="2"/>
+    </g>
+  </g>
+  <use href="#silueta" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>
+</g>
 <g id="territorio">
 <g transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
 <text x="17" y="310" font-size="16" font-weight="650">Galápagos</text></g>
@@ -511,7 +531,8 @@ function cerrarEntrada() {
   if (entrada.hidden) return;
   entrada.hidden = true;
   document.documentElement.classList.remove("en-entrada");
-  for (const animacion of animaciones) animacion.cancel();
+  for (const animacion of animaciones.splice(0)) animacion.cancel();
+  $("cisterna").remove();
 }
 
 function prepararEntrada() {
@@ -522,7 +543,7 @@ function prepararEntrada() {
   $("saltar").onclick = cerrarEntrada;
   document.addEventListener("keydown", cerrarEntrada, {once:true});
   movimientoReducido.addEventListener("change", cerrarEntrada, {once:true});
-  setTimeout(cerrarEntrada, 6000);
+  setTimeout(() => { if (!animaciones.length) cerrarEntrada(); }, 6000);
 }
 
 function acercarAlInicio() {
@@ -536,15 +557,28 @@ function acercarAlInicio() {
   const y = innerHeight / 2 - rect.top - rect.height / 2;
   const escala = Math.min(innerWidth * .95, innerHeight * .77) / Math.min(rect.width, rect.height);
   const centro = "translate(" + x + "px," + y + "px)";
+  // Reutilizar las provincias sin duplicar controles ni etiquetas interactivas.
+  const contornos = Array.from($("poligonos").children, p => p.getAttribute("d"));
+  $("silueta").setAttribute("d", contornos.join(" "));
+  $("cisterna").style.display = "";
+  const duracion = 3600;
   const viaje = mapa.animate([
-    {transform: centro + " scale(" + escala * .32 + ")", opacity: 0, easing:"cubic-bezier(.18,.72,.25,1)"},
-    {transform: centro + " scale(" + escala + ")", opacity: 1, offset:.4},
-    {transform: centro + " scale(" + escala * 1.025 + ")", offset:.55, easing:"cubic-bezier(.64,0,.2,1)"},
+    {transform: centro + " scale(" + escala * .86 + ")", opacity:0, easing:"ease-out"},
+    {transform: centro + " scale(" + escala + ")", opacity:1, offset:.12},
+    {transform: centro + " scale(" + escala + ")", opacity:1, offset:.66, easing:"ease-out"},
+    {transform: centro + " scale(" + escala * 1.055 + ")", opacity:1, offset:.74, easing:"cubic-bezier(.65,0,.2,1)"},
     {transform:"none", opacity:1}
-  ], {duration:2400});
+  ], {duration:duracion});
+  const oleaje = {duration:1100, iterations:3};
   animaciones.push(viaje,
-    entrada.animate([{opacity:1},{opacity:0}], {delay:1380,duration:920,fill:"forwards"}),
-    $("names").animate([{opacity:0},{opacity:1}], {delay:650,duration:500,fill:"backwards"})
+    $("nivel-agua").animate([{transform:"translateY(465px)"},{transform:"translateY(-12px)"}],
+      {delay:250,duration:1870,fill:"both",easing:"cubic-bezier(.32,.12,.68,.9)"}),
+    $("onda").animate([{transform:"translateX(0)"},{transform:"translateX(120px)"}], oleaje),
+    $("onda-fondo").animate([{transform:"translateX(60px)"},{transform:"translateX(-60px)"}], oleaje),
+    $("cisterna").animate({opacity:[1,0]}, {delay:2190,duration:440,fill:"forwards"}),
+    $("territorio").animate({opacity:[0,1]}, {delay:2140,duration:470,fill:"backwards"}),
+    $("names").animate({opacity:[0,1]}, {delay:2490,duration:580,fill:"backwards"}),
+    entrada.animate({opacity:[1,0]}, {delay:2650,duration:890,fill:"forwards"})
   );
   viaje.onfinish = cerrarEntrada;
 }
