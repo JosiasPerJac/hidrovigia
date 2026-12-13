@@ -495,35 +495,79 @@ footer a{border:1px solid #ffffff45;padding:10px 16px}
   nav a,button,select,footer a,#ranking tr{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
   .tools button:hover{background:#dbef90}
   .portada .texto{transform:translateY(var(--salida,0px))}
-  @keyframes subir{
-    from{opacity:.12;translate:var(--lateral,0px) var(--ascenso,66px);scale:var(--escala,.96)}
-    to{opacity:1;translate:none;scale:none}
+  html:not(.en-entrada) .pendiente-scroll:not(:focus-within){opacity:0}
+  html:not(.en-entrada) .animando-scroll:not(:focus-within){
+    animation:var(--efecto-scroll,subir-panel) var(--duracion-scroll,920ms) cubic-bezier(.22,.7,.22,1)
+      var(--demora-scroll,0ms) backwards;
   }
-  .revelar{animation:subir .8s cubic-bezier(.16,.75,.25,1) backwards}
-  @supports (animation-timeline:view()) and (animation-range:cover 0px cover 35svh){
-    /* El borde superior recorre la misma distancia en tarjetas cortas y paneles largos. */
-    html:not(.en-entrada) :is(.top,.indicador,.map,.summary,.ranking,.history,#flujo,.paso,
-      .explicacion,#modelos,.candidato,#lectura-modelos,#proyecto):not(:focus-within){
-      animation:subir auto cubic-bezier(.24,.62,.35,1) backwards;
-      animation-timeline:view(block 0px);
-      animation-range:cover var(--inicio,0px) cover var(--fin,34svh);
-      transform-origin:50% 0;
-    }
-    .indicador,.paso{--ascenso:48px;--escala:.89;--fin:26svh}
-    :is(.indicador,.paso):nth-child(2){--inicio:4svh;--fin:30svh}
-    :is(.indicador,.paso):nth-child(3){--inicio:8svh;--fin:34svh}
-    :is(.indicador,.paso):nth-child(4){--inicio:12svh;--fin:38svh}
-    .paso:nth-child(5){--inicio:16svh;--fin:42svh}
-    .map,.candidato:first-child{--lateral:-5vw;--escala:.92}
-    .ranking,.candidato:nth-child(2){--lateral:5vw;--inicio:5svh;--fin:40svh}
-    .history,#flujo,#modelos{--ascenso:84px;--escala:.94}
-    #proyecto,#lectura-modelos{--fin:18svh;--ascenso:32px}
-    body > .avance{
-      z-index:7;position:fixed;inset:0 0 auto;height:3px;pointer-events:none;
-      background:linear-gradient(90deg,#85d8d1,#dbef90);transform-origin:left;
-      animation:avance auto linear both;animation-timeline:scroll(root);
-    }
-    @keyframes avance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  [data-efecto-scroll="titulo"]{--efecto-scroll:abrir-titulo;--duracion-scroll:1080ms}
+  [data-efecto-scroll="izquierda"]{--efecto-scroll:entrar-izquierda}
+  [data-efecto-scroll="derecha"]{--efecto-scroll:entrar-derecha}
+  [data-efecto-scroll="cortina"]{--efecto-scroll:abrir-cortina;--duracion-scroll:1240ms}
+  [data-efecto-scroll="pulso"]{--efecto-scroll:elevar-tarjeta;--duracion-scroll:840ms}
+  [data-efecto-scroll="grupo"]{--duracion-scroll:640ms}
+  html:not(.en-entrada) [data-efecto-scroll="grupo"].animando-scroll:not(:focus-within) > *{
+    animation:elevar-tarjeta 780ms cubic-bezier(.22,.7,.22,1) backwards;
+    animation-delay:var(--cascada,80ms);
+  }
+  html:not(.en-entrada) #comparativa.animando-scroll:not(:focus-within) > :first-child{
+    animation-name:entrar-izquierda;
+  }
+  html:not(.en-entrada) #comparativa.animando-scroll:not(:focus-within) > :nth-child(2){
+    animation-name:entrar-derecha;
+  }
+  html:not(.en-entrada) #comparativa.animando-scroll .medidor div{
+    animation:comparar 780ms ease-out calc(var(--cascada,80ms) + 380ms) backwards;
+  }
+  [data-efecto-scroll="grupo"] > :nth-child(2){--cascada:170ms}
+  [data-efecto-scroll="grupo"] > :nth-child(3){--cascada:260ms}
+  [data-efecto-scroll="grupo"] > :nth-child(4){--cascada:350ms}
+  [data-efecto-scroll="grupo"] > :nth-child(n+5){--cascada:440ms}
+
+  #riesgo{position:relative;padding-top:34px}
+  #riesgo::before{
+    content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,#85d8d1,#dbef90,transparent);
+  }
+  html:not(.en-entrada) #riesgo.animando-scroll::before{animation:trazar-linea 1.1s ease-out backwards}
+  .stage::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,transparent 25%,#f9ffdfd9 49%,#c3efd89c 52%,transparent 76%);
+    background-size:100% 240%;opacity:0;
+  }
+  html:not(.en-entrada) .stage.animando-scroll::after{animation:barrer-mapa 1.3s ease-out 180ms both}
+  html:not(.en-entrada) .stage.animando-scroll #poligonos path{
+    transform-box:fill-box;transform-origin:center;
+    animation:asentar-provincia 740ms ease-out 310ms backwards;
+  }
+  html:not(.en-entrada) .stage.animando-scroll #poligonos path:nth-child(3n+1){animation-delay:390ms}
+  html:not(.en-entrada) .stage.animando-scroll #poligonos path:nth-child(3n+2){animation-delay:470ms}
+  html:not(.en-entrada) .stage.animando-scroll #names{animation:marcar 500ms 640ms backwards}
+  body > .avance{
+    z-index:7;position:fixed;inset:0 0 auto;height:3px;pointer-events:none;
+    background:linear-gradient(90deg,#85d8d1,#dbef90);transform-origin:left;
+    transform:scaleX(var(--lectura-pagina,0));
+  }
+
+  @keyframes abrir-titulo{
+    from{opacity:0;translate:0 .85em;clip-path:inset(0 0 100% 0)}
+    to{opacity:1;translate:none;clip-path:inset(-12% -2% -15%)}
+  }
+  @keyframes abrir-cortina{
+    from{opacity:0;clip-path:inset(0 0 95% 0 round 16px)}
+    22%{opacity:1}
+    to{clip-path:inset(0 0 0 0 round 16px)}
+  }
+  @keyframes subir-panel{from{opacity:0;translate:0 44px}}
+  @keyframes elevar-tarjeta{from{opacity:0;translate:0 44px;scale:.92}}
+  @keyframes entrar-izquierda{from{opacity:0;translate:clamp(-86px,-8vw,-28px) 20px}}
+  @keyframes entrar-derecha{from{opacity:0;translate:clamp(28px,8vw,86px) 20px}}
+  @keyframes trazar-linea{from{transform:scaleX(0);opacity:.5}}
+  @keyframes asentar-provincia{from{opacity:.3;scale:.9}}
+  @keyframes barrer-mapa{
+    from{background-position:50% 110%;opacity:0}
+    20%{opacity:1}
+    to{background-position:50% -10%;opacity:0}
   }
 }
 @media(prefers-reduced-motion:reduce){#poligonos path,.ruta *{transition:none}}
@@ -912,11 +956,11 @@ function mostrarSerie() {
 
 const chart = $("chart");
 const vistaClima = new IntersectionObserver(([vista]) => {
-  if (vista.isIntersecting) {
+  if (vista.intersectionRatio >= .3) {
     chart.classList.add("animado");
     vistaClima.unobserve(chart);
   }
-});
+}, {threshold:.3});
 
 function visibleSerie(campo) {
   return $("ver-" + campo).getAttribute("aria-pressed") === "true";
@@ -1092,6 +1136,7 @@ function cerrarEntrada(evento) {
   for (const animacion of animaciones.splice(0)) animacion.cancel();
   $("cisterna").style.display = "none";
   animarPanorama();
+  revelarComponentesEnVista();
   if (!haciaPortada) $("riesgo").focus({preventScroll:true});
   document.removeEventListener("keydown", cerrarEntrada);
   movimientoReducido.removeEventListener("change", cerrarEntrada);
@@ -1651,21 +1696,73 @@ function actualizarVista() {
     cuadroPendiente = false;
     marcarSeccion();
     parallax();
+    prepararReapariciones();
+    const recorrido = document.documentElement.scrollHeight - innerHeight;
+    if (!movimientoReducido.matches && recorrido > 0) {
+      document.body.style.setProperty("--lectura-pagina", scrollY / recorrido);
+    }
   });
 }
 window.addEventListener("scroll", actualizarVista, {passive:true});
 window.addEventListener("resize", actualizarVista);
 movimientoReducido.addEventListener("change", parallax);
 parallax();
-// Alternativa para navegadores sin animaciones vinculadas al desplazamiento.
-if (!CSS.supports("(animation-timeline:view()) and (animation-range:cover 0px cover 35svh)")) {
-  const transiciones = new IntersectionObserver(entradas => {
-    for (const vista of entradas) {
-      vista.target.classList.toggle("revelar", vista.isIntersecting && entrada.hidden);
-    }
-  }, {rootMargin:"0px 0px -4% 0px"});
-  document.querySelectorAll(".top,.panorama,.summary,.ranking,.history,#flujo,#modelos,#proyecto")
-    .forEach(el => transiciones.observe(el));
+// Revelar bloques completos de contenido. Las listas generadas por la API usan
+// un contenedor estable para conservar su secuencia al actualizar los datos.
+const gruposScroll = [
+  ["titulo", ".top > div:first-child, .map h2, .ranking h2, .history h2, #flujo .row > div:first-child, #modelos .row > div:first-child, #proyecto > div:first-child"],
+  ["derecha", ".top .filters, .map select, .history .periodo, #flujo .controles, #recargar-modelos, #ejemplo, #proyecto > div + div"],
+  ["izquierda", ".ranking .wrap, .explicacion > div"],
+  ["cortina", ".stage, #chart"],
+  ["pulso", ".summary > div, .ruta > .paso"],
+  ["grupo", "#panorama, #leyenda, .tools, #lectura, #maximos, #criterios, #comparativa, footer"],
+  ["panel", "#riesgo, #mensaje, #cantidad-alertas, #cursor-semana, #serie-estado, #datos-semanales, #definicion, #cobertura-modelos, #lectura-modelos, #seleccion-modelo, #fuente-modelos"]
+];
+const componentesScroll = [];
+let posicionScrollAnterior = scrollY;
+function prepararReapariciones() {
+  const subiendo = scrollY < posicionScrollAnterior;
+  posicionScrollAnterior = scrollY;
+  if (!subiendo || !entrada.hidden || movimientoReducido.matches) return;
+  const limite = innerHeight + 70;
+  const fueraDeVista = componentesScroll.filter(elemento =>
+    elemento.classList.contains("animando-scroll") && elemento.getBoundingClientRect().top > limite
+  );
+  for (const elemento of fueraDeVista) {
+    elemento.classList.remove("animando-scroll");
+    elemento.classList.add("pendiente-scroll");
+  }
+}
+const apariciones = new IntersectionObserver(vistas => {
+  if (!entrada.hidden) return;
+  for (const vista of vistas) if (vista.isIntersecting) revelarComponente(vista.target);
+}, {rootMargin:"0px 0px -4% 0px"});
+
+function revelarComponente(elemento) {
+  if (!elemento.classList.contains("pendiente-scroll")) return;
+  elemento.classList.remove("pendiente-scroll");
+  if (!movimientoReducido.matches) elemento.classList.add("animando-scroll");
+}
+function revelarComponentesEnVista() {
+  for (const elemento of componentesScroll) {
+    if (!elemento.getClientRects().length) continue;
+    const caja = elemento.getBoundingClientRect();
+    if (caja.top < innerHeight && caja.bottom > 0) revelarComponente(elemento);
+  }
+}
+for (const [efecto, selector] of gruposScroll) {
+  document.querySelectorAll(selector).forEach(elemento => {
+    elemento.dataset.efectoScroll = efecto;
+    elemento.classList.add("pendiente-scroll");
+    componentesScroll.push(elemento);
+    apariciones.observe(elemento);
+    elemento.addEventListener("focusin", () => elemento.classList.remove("pendiente-scroll", "animando-scroll"));
+  });
+}
+for (const selector of [".summary > div", ".ruta > .paso"]) {
+  document.querySelectorAll(selector).forEach((elemento,i) => {
+    elemento.style.setProperty("--demora-scroll", i * 115 + "ms");
+  });
 }
 for (const boton of document.querySelectorAll(".cambio button")) {
   boton.onclick = () => {
