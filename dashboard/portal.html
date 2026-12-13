@@ -3,15 +3,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HidroVigía · Riesgo provincial</title>
-<link rel="preload" href="/cotopaxi.jpg" as="image" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="/cotopaxi.jpg" as="image">
 <style>
 @font-face{font-family:Urbanist;src:url(/urbanist.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:auto;max-width:1650px;background:#f5f5f8;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 2vw 28px}
+html{background:#101c15}
+body{margin:auto;max-width:1650px;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 2vw 28px}
 header,.row,nav,.filters,.legend,.tools{display:flex;align-items:center;gap:12px}
 header,.row{justify-content:space-between}
-header{padding:14px 0;border-bottom:1px solid #dddde2}
+header{padding:14px 0;border-bottom:1px solid #ffffff40}
 .brand{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:750;letter-spacing:-1px}
 button,select{font:600 14px Urbanist,Arial,sans-serif;color:inherit;background:white;border:1px solid #dedee4;border-radius:28px;cursor:pointer;padding:10px 16px;max-width:100%}
 button:hover,select:hover{border-color:#74747c}
@@ -30,13 +31,16 @@ h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
 .filters{flex-wrap:wrap}
 .filters label{display:grid;gap:4px;font-size:13px;color:#565660}
 .filters select{max-width:190px;color:#19191d}
+header .brand,.sync,.top h1,.top .sub,.filters label{color:white;text-shadow:0 1px 5px #07130aaa}
+header .brand svg path:first-child{fill:#dbef90}
+header .brand svg path:last-child{stroke:#243100}
 main{
   display:grid;
   grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);
   grid-template-areas:"map ranking" "history history";
   gap:16px;
 }
-section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
+section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
 .map{grid-area:map;display:flex;flex-direction:column}
 .map .stage{margin-inline:-10px}
 @media(max-width:1049px){.map .stage{margin-inline:-7px}}
@@ -60,12 +64,17 @@ section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
   background:radial-gradient(ellipse at center,#394822 0%,#151d11 48%,#0c100c 85%);
   color:white;
 }
-#entrada::before{
-  content:"";position:absolute;inset:-18px;
+body::before,#entrada::before{
+  content:"";position:fixed;inset:-24px;pointer-events:none;
   background:
     linear-gradient(180deg,#08130f88, #08130f38 28%, #07130a55 64%, #061006bf),
     url("/cotopaxi.jpg") 76% center / cover no-repeat;
   filter:blur(clamp(3px,.34vw,8px));
+}
+body::before{z-index:-1}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(#06120d70, #06120d99 175px, transparent 350px);
 }
 #entrada .brand{position:absolute;top:4vh;left:4vw}
 #entrada .brand svg path:first-child{fill:white}
