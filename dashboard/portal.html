@@ -10,7 +10,7 @@
 body{margin:auto;max-width:1650px;background:#f5f5f8;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 4vw 28px}
 header,.row,nav,.filters,.legend,.tools{display:flex;align-items:center;gap:12px}
 header,.row{justify-content:space-between}
-header{padding:23px 0;border-bottom:1px solid #dddde2}
+header{padding:14px 0;border-bottom:1px solid #dddde2}
 .brand{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:750;letter-spacing:-1px}
 button,select{font:600 14px Urbanist,Arial,sans-serif;color:inherit;background:white;border:1px solid #dedee4;border-radius:28px;cursor:pointer;padding:10px 16px;max-width:100%}
 button:hover,select:hover{border-color:#74747c}
@@ -21,24 +21,37 @@ small,.sub{font-size:14px;color:#60616b}
 .sync{display:flex;align-items:center;gap:9px}
 .sync:before{content:"";background:#719e1b;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #dfedc4}
 h1,h2,p{margin:0}
-h1{font-size:clamp(30px,3.2vw,54px);font-weight:550;letter-spacing:-.045em;line-height:1.1}
+h1{font-size:clamp(30px,2.7vw,42px);font-weight:550;letter-spacing:-.045em;line-height:1.1}
 h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
-.top{margin:28px 0 24px;flex-wrap:wrap}
-.sub{margin-top:7px}
+
+.top{margin:20px 0;flex-wrap:wrap}
+.sub{margin-top:5px}
 .filters{flex-wrap:wrap}
-.filters label{display:grid;gap:5px;font-size:13px}
-.filters select{max-width:190px}
-main{display:grid;grid-template-columns:1.08fr 1fr;gap:16px}
-section{background:white;border-radius:28px;padding:22px 25px;min-width:0}
-.map{grid-row:span 2;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 27% 62%,#eff0f0,transparent 59%),white}
-.legend{font-size:14px;flex-wrap:wrap;margin:15px 0;gap:9px 18px}
+.filters label{display:grid;gap:4px;font-size:13px;color:#565660}
+.filters select{max-width:190px;color:#19191d}
+main{
+  display:grid;
+  grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+  grid-template-areas:"map ranking" "history history";
+  gap:16px;
+}
+section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
+.map{grid-area:map;display:flex;flex-direction:column}
+.legend{font-size:14px;flex-wrap:wrap;margin:12px 0;gap:9px 18px}
 .legend span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--color);border-radius:50%;margin-right:6px}
 .alto{--color:#ff918f;--ink:#961915}
 .medio{--color:#ffd17c;--ink:#795006}
 .bajo{--color:#c0e789;--ink:#305b13}
 .sin_alerta{--color:#c6c8d1;--ink:#444958}
-.stage{position:relative;flex:1;display:grid;align-items:center;background:radial-gradient(#20202a19 .85px,transparent 1px) center/17px 17px;border-radius:16px}
-#mapa{display:block;width:100%;max-height:65vh;min-height:325px;touch-action:manipulation}
+
+.stage{
+  position:relative;
+  flex:1;
+  min-height:clamp(320px,43vh,520px);
+  background:radial-gradient(#22262b17 .85px,transparent 1px) center/16px 16px,linear-gradient(120deg,#f4f6f6,#fcfcfc);
+  border-radius:16px;
+}
+#mapa{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 #poligonos path{fill:var(--color);stroke:white;stroke-width:1.2;cursor:pointer;transition:fill .18s}
 #poligonos path:hover,#poligonos path:focus-visible{filter:brightness(.89);stroke:#212123;outline:none}
 #poligonos path.activa{fill:var(--ink);stroke:white;stroke-width:1.8;filter:drop-shadow(0 3px 4px #1114)}
@@ -48,11 +61,34 @@ section{background:white;border-radius:28px;padding:22px 25px;min-width:0}
 .tools{position:absolute;top:10px;left:4px;gap:6px;flex-direction:column}
 .tools button{width:36px;height:36px;padding:0;font-size:19px}
 #tip{position:fixed;z-index:4;pointer-events:none;background:#121215;color:white;border-radius:13px;padding:10px 14px;font-size:14px}
-.summary{margin-top:15px;border-radius:20px;background:linear-gradient(115deg,#eaf8c8,#dbef90);padding:18px 22px;flex-wrap:wrap}
-.summary strong{font-size:23px;letter-spacing:-.025em}
-.summary small{color:#374621;display:block;margin-bottom:3px}
-#score{font-size:32px;font-weight:550;letter-spacing:-1px}
-.history{background:radial-gradient(ellipse at 100% 0%,#37411b,transparent 44%),#141515;color:white}
+
+.summary{
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  gap:24px;
+  margin-top:14px;
+  padding:0 6px;
+  font-variant-numeric:tabular-nums;
+}
+.summary strong{font-size:19px;letter-spacing:-.025em}
+.summary small{color:#5a5a65;display:block;margin-bottom:2px;font-size:13px}
+.summary div:last-child{text-align:right}
+#score{color:var(--ink)}
+.ranking{grid-area:ranking;display:flex;flex-direction:column}
+.ranking .wrap{flex:1;height:0;max-height:none;contain:size}
+#ranking td:last-child{position:relative}
+#ranking meter{width:clamp(45px,6vw,110px);height:10px;vertical-align:middle;margin-right:12px}
+meter::-webkit-meter-bar{background:#eeeef1;border:0}
+meter::-webkit-meter-optimum-value{background:var(--color);border-radius:4px}
+meter::-moz-meter-bar{background:var(--color)}
+#ranking td:last-child span{display:inline-block;min-width:48px}
+.history{
+  grid-area:history;
+  background:radial-gradient(ellipse at 94% 0%,#38451e,transparent 37%),#131514;
+  color:#fff;
+}
+.history .row{justify-content:flex-start;gap:20px}
+.history .row .legend{margin:0 0 0 auto}
 .history select{background:#252824;border-color:#ffffff45;color:white}
 .history .legend{color:#eee;margin:12px 0 2px;font-size:13px}
 .history .sub,.history small{color:#cfced0}
@@ -77,8 +113,70 @@ tbody tr:has(button):hover{background:#f4f5ef;cursor:pointer}
 #mensaje:not(:empty){margin:12px 0;padding:12px;background:#fff5cc;border-radius:14px}
 section .row{flex-wrap:wrap}
 #provincia{max-width:45%}
-@media(max-width:990px){main{grid-template-columns:1fr}.map{grid-row:auto}.sync{display:none}#mapa{max-height:580px}.top{margin:20px 0}}
-@media(max-width:600px){body{padding:0 12px 20px}header{flex-wrap:wrap;padding:14px 0}.brand{font-size:21px}nav button{font-size:13px;padding:8px 10px}.filters{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}.filters label{min-width:0}.filters select{width:100%}section{padding:17px 13px;border-radius:21px}select{font-size:13px;padding:8px 9px}th,td{font-size:13px;padding:8px 3px}.legend{font-size:13px;gap:8px}.summary{padding:12px;gap:8px}.summary strong{font-size:18px}#score{font-size:23px}#mapa{min-height:0}.tools{top:0;left:0}.tools button{width:30px;height:30px}.row{gap:8px}#names{font-size:13px}}
+
+@media(min-width:1050px){
+  body{padding-inline:3.5vw}
+  .stage{min-height:clamp(335px,43vh,510px)}
+  .ranking th,.ranking td{padding-block:11px}
+}
+@media(max-width:1049px){
+  body{padding:0 18px 18px}
+  header{padding:14px 0}
+  .brand{font-size:22px}
+  h1{font-size:30px}
+  h2{font-size:21px}
+  .top{margin:16px 0}
+  .sync{font-size:12px}
+  .filters{gap:6px}
+  select{font-size:13px;padding:8px}
+  main{gap:12px}
+  section{padding:15px;border-radius:20px}
+  .legend{font-size:12px;gap:7px 10px}
+  .legend span:before{width:8px;height:8px;margin-right:4px}
+  .summary{gap:9px;padding:0}
+  .summary strong{font-size:16px}
+  .summary small{font-size:12px}
+  .tools{left:5px;top:5px}
+  .tools button{height:28px;width:28px;font-size:16px}
+  .stage{min-height:clamp(275px,37vw,385px)}
+  th,td,tr button{font-size:13px;padding-inline:3px}
+  #ranking meter{display:none}
+  #cantidad-alertas{font-size:12px}
+  .history .row{gap:12px}
+}
+@media(max-width:830px){
+  .sync{display:none}
+  .ranking th,.ranking td,.ranking tr button{font-size:12px}
+  .ranking td[class]:before{margin-right:3px}
+  #ranking td:last-child{white-space:nowrap}
+  .history .legend{font-size:12px}
+  .map h2{font-size:19px}
+  #names text{font-size:12px}
+  #names .seleccionada{font-size:15px}
+  .filters label{font-size:12px}
+  .filters select{max-width:145px}
+  #provincia{width:40%}
+}
+@media(max-width:700px){
+  body{padding:0 12px 20px}
+  header{flex-wrap:wrap;gap:8px}
+  .brand{font-size:19px;gap:5px}
+  .brand svg{width:25px}
+  nav button{padding:8px;font-size:13px}
+  .filters{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .filters label{min-width:0}
+  .filters select{width:100%;max-width:none}
+  main{grid-template-columns:100%;grid-template-areas:"map" "ranking" "history"}
+  section{padding:14px}
+  .stage{min-height:0;aspect-ratio:540/462}
+  .ranking .wrap{flex:none;height:225px}
+
+
+  .history .row{justify-content:space-between}
+  .history .row .legend{order:3;margin:0;width:100%}
+  #ventana{max-width:43%}
+  .history .row>div:first-child{max-width:52%}
+}
 </style>
 <header>
 <div class="brand"><svg width="33" height="37" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1Q2 18 2 23a16 16 0 0 0 32 0Q34 18 18 1"/><path d="M5 26Q12 19 18 25T31 23" stroke="#dbef90" stroke-width="3" fill="none"/></svg>HidroVigía</div>
@@ -102,17 +200,19 @@ section .row{flex-wrap:wrap}
 <div id="tip" hidden></div></div>
 <div class="row summary" aria-live="polite"><div><small>Provincia</small><strong id="nombre"></strong></div><div><small>Prioridad</small><strong id="puesto"></strong></div><div><small id="nivel"></small><strong id="score"></strong></div></div>
 </section>
+<section class="ranking"><h2>Prioridad de intervención</h2><p id="cantidad-alertas"></p>
+<div class="wrap" tabindex="0" role="region" aria-label="Ranking provincial"><table><thead><tr><th>#</th><th>Provincia</th><th>Riesgo</th><th>Probabilidad</th></tr></thead><tbody id="ranking"></tbody></table></div>
+</section>
 <section class="history">
 <div class="row"><div><h2>Casos y lluvia</h2><p class="sub" id="historial-nombre"></p></div>
-<select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></div>
 <div class="legend"><span style="--color:#dbef90">Casos</span><span style="--color:#aaa8e5">Lluvia (mm)</span></div>
+<select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></div>
+
 <svg id="chart" role="img" aria-label="Línea de casos y barras de lluvia semanal"></svg>
 <p id="serie-estado" role="status"></p>
 <details id="datos-semanales" hidden><summary>Datos semanales</summary><div class="wrap"><table><thead><tr><th>Semana</th><th>Casos</th><th>Lluvia (mm)</th></tr></thead><tbody id="serie-filas"></tbody></table></div></details>
 </section>
-<section><h2>Prioridad de intervención</h2><p id="cantidad-alertas"></p>
-<div class="wrap" tabindex="0" role="region" aria-label="Ranking provincial"><table><thead><tr><th>#</th><th>Provincia</th><th>Riesgo</th><th>Probabilidad</th></tr></thead><tbody id="ranking"></tbody></table></div>
-</section></main>
+</main>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -227,7 +327,7 @@ function mostrarRanking() {
   const faltantes = Object.entries(redes.geometria).filter(([codigo]) => !vistos.has(codigo))
     .sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, "es"))
     .map(([codigo]) => ({ provincia_cod: codigo, nivel: "sin_alerta", probabilidad: null }));
-  $("cantidad-alertas").textContent = ordenadas.length + " provincias con alerta · Orden por probabilidad de brote";
+  $("cantidad-alertas").textContent = ordenadas.length + " provincias · Mayor probabilidad primero";
   $("ranking").replaceChildren(...[...ordenadas, ...faltantes].map((alerta, indice) => {
     const codigo = alerta.provincia_cod;
     const fila = nodo("tr");
@@ -242,8 +342,17 @@ function mostrarRanking() {
     const nivel = nodo("td", niveles[alerta.nivel]);
     nivel.className = alerta.nivel;
     const conAlerta = alerta.probabilidad !== null;
-    fila.append(nodo("td", conAlerta ? indice + 1 : "—"), encabezado, nivel,
-      nodo("td", conAlerta ? porcentaje.format(alerta.probabilidad) : "—"));
+    const probabilidad = nodo("td");
+    if (conAlerta) {
+      const barra = nodo("meter");
+      barra.value = alerta.probabilidad;
+      barra.setAttribute("aria-hidden", "true");
+      barra.className = alerta.nivel;
+      probabilidad.append(barra);
+    }
+    probabilidad.append(nodo("span", conAlerta ? porcentaje.format(alerta.probabilidad) : "—"));
+    fila.className = [fila.className, alerta.nivel].join(" ").trim();
+    fila.append(nodo("td", conAlerta ? indice + 1 : "—"), encabezado, nivel, probabilidad);
     return fila;
   }));
 }
@@ -301,7 +410,7 @@ function mostrarSerie() {
   if (!(casos || lluvias)) return;
 
   const ancho = Math.max(260, chart.clientWidth);
-  const alto = ancho < 520 ? 182 : 202;
+  const alto = ancho < 520 ? 182 : 176;
   const base = alto - 34, inicio = 28, izq = 31, der = ancho - 37;
   const avance = (der - izq) / datos.length;
   const x = i => izq + (i + .5) * avance;
@@ -321,7 +430,7 @@ function mostrarSerie() {
   const barras = svg("g", { fill: "#aaa8e5" });
   const puntos = svg("g", { fill: "#dbef90" });
   let camino = "", conectar = false;
-  const salto = Math.ceil(datos.length / (ancho < 520 ? 3 : 5));
+  const salto = Math.ceil(datos.length / (ancho < 520 ? 3 : Math.floor(ancho / 105)));
   datos.forEach((fila, i) => {
     const px = x(i);
     if (fila.lluvia !== null) {
@@ -382,6 +491,7 @@ function mostrarMapa() {
   $("nombre").textContent = nombreProvincia();
   $("puesto").textContent = fila ? (indice + 1) + " de " + alertas.length : "—";
   $("nivel").textContent = fila ? "Riesgo " + niveles[fila.nivel].toLowerCase() : "Sin alerta";
+  $("score").className = fila?.nivel || "sin_alerta";
   $("score").textContent = fila ? porcentaje.format(fila.probabilidad) : "—";
   $("leyenda").replaceChildren(...Object.entries(niveles).map(([nivel, nombre]) => {
     const total = nivel === "sin_alerta" ? Object.keys(redes.geometria).length - alertas.length :
@@ -410,7 +520,7 @@ function mostrarMapa() {
     const y = 5 + (1.65 - lat) * 66 + (desplazamiento[provincia.nombre] || 0);
     return svg("text", {x, y, "text-anchor":"middle", "dominant-baseline":"middle",
       class: clave === codigo ? "seleccionada" : "",
-      "font-size": clave === codigo ? 12 : 10, "font-weight": clave === codigo ? 850 : 600},
+      "font-size": clave === codigo ? 14 : 11, "font-weight": clave === codigo ? 850 : 600},
       abreviaturas[provincia.nombre] || provincia.nombre);
   });
   $("names").replaceChildren(...textos);
