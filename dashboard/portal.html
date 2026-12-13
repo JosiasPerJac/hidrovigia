@@ -7,7 +7,7 @@
 @font-face{font-family:Urbanist;src:url(/urbanist.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:auto;max-width:1650px;background:#f5f5f8;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 4vw 28px}
+body{margin:auto;max-width:1650px;background:#f5f5f8;color:#19191d;font:500 15px Urbanist,Arial,sans-serif;padding:0 2vw 28px}
 header,.row,nav,.filters,.legend,.tools{display:flex;align-items:center;gap:12px}
 header,.row{justify-content:space-between}
 header{padding:14px 0;border-bottom:1px solid #dddde2}
@@ -31,12 +31,14 @@ h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
 .filters select{max-width:190px;color:#19191d}
 main{
   display:grid;
-  grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);
   grid-template-areas:"map ranking" "history history";
   gap:16px;
 }
 section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
 .map{grid-area:map;display:flex;flex-direction:column}
+.map .stage{margin-inline:-10px}
+@media(max-width:1049px){.map .stage{margin-inline:-7px}}
 .legend{font-size:14px;flex-wrap:wrap;margin:12px 0;gap:9px 18px}
 .legend span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--color);border-radius:50%;margin-right:6px}
 .alto{--color:#ff918f;--ink:#961915}
@@ -57,7 +59,7 @@ section{background:white;border-radius:24px;min-width:0;padding:20px 24px}
 #poligonos path.activa{fill:var(--ink);stroke:white;stroke-width:1.8;filter:drop-shadow(0 3px 4px #1114)}
 #poligonos path.activa:focus-visible{stroke:#18181d;stroke-width:2.4}
 #names .seleccionada{fill:white;stroke:#18181d;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke}
-#names{font:650 11px Urbanist;pointer-events:none;fill:#301c25}
+#names{font-family:Urbanist, sans-serif;pointer-events:none;fill:#231e23;paint-order:stroke;stroke:#ffffff70;stroke-width:1.8;stroke-linejoin:round}
 .tools{position:absolute;top:10px;left:4px;gap:6px;flex-direction:column}
 .tools button{width:36px;height:36px;padding:0;font-size:19px}
 #tip{position:fixed;z-index:4;pointer-events:none;background:#121215;color:white;border-radius:13px;padding:10px 14px;font-size:14px}
@@ -82,25 +84,21 @@ meter::-webkit-meter-bar{background:#eeeef1;border:0}
 meter::-webkit-meter-optimum-value{background:var(--color);border-radius:4px}
 meter::-moz-meter-bar{background:var(--color)}
 #ranking td:last-child span{display:inline-block;min-width:48px}
-.history{
-  grid-area:history;
-  background:radial-gradient(ellipse at 94% 0%,#38451e,transparent 37%),#131514;
-  color:#fff;
-}
+.history{grid-area:history;--casos:#34491b;--lluvia:#bad98b}
 .history .row{justify-content:flex-start;gap:20px}
 .history .row .legend{margin:0 0 0 auto}
-.history select{background:#252824;border-color:#ffffff45;color:white}
-.history .legend{color:#eee;margin:12px 0 2px;font-size:13px}
-.history .sub,.history small{color:#cfced0}
-#chart{display:block;width:100%;fill:#dadade}
-#serie-estado{font-size:13px;color:#cfced0;margin-top:3px}
+.history .legend{font-size:14px}
+.history .legend span:first-child:before{width:18px;height:3px;vertical-align:middle;border-radius:2px}
+.history .legend span:last-child:before{border-radius:2px}
+#chart{display:block;width:100%;fill:#555861;font-weight:600;margin-top:10px}
+#serie-estado{font-size:13px;color:#60616b;margin-top:3px}
 details{margin-top:8px;font-size:13px}
 summary{cursor:pointer}
 .wrap{overflow:auto;max-height:280px;scrollbar-width:thin;scrollbar-color:#b6b6b9 transparent}
 table{width:100%;border-spacing:0;text-align:left;font-size:14px}
 th,td{padding:9px 6px;border-bottom:1px solid #90909830}
 thead{position:sticky;top:0;background:white;z-index:1;color:#65656c}
-.history thead{background:#151515;color:#eee}
+.history summary{font-weight:650;color:#3f561d}
 td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 tr.activa{background:#eff7d9}
 td[class]{color:var(--ink);font-weight:650}
@@ -115,12 +113,12 @@ section .row{flex-wrap:wrap}
 #provincia{max-width:45%}
 
 @media(min-width:1050px){
-  body{padding-inline:3.5vw}
-  .stage{min-height:clamp(335px,43vh,510px)}
+  body{padding-inline:2vw}
+  .stage{min-height:clamp(410px, min(56vh, 42vw), 635px)}
   .ranking th,.ranking td{padding-block:11px}
 }
 @media(max-width:1049px){
-  body{padding:0 18px 18px}
+  body{padding:0 12px 18px}
   header{padding:14px 0}
   .brand{font-size:22px}
   h1{font-size:30px}
@@ -138,7 +136,7 @@ section .row{flex-wrap:wrap}
   .summary small{font-size:12px}
   .tools{left:5px;top:5px}
   .tools button{height:28px;width:28px;font-size:16px}
-  .stage{min-height:clamp(275px,37vw,385px)}
+  .stage{min-height:clamp(322px,46vw,490px)}
   th,td,tr button{font-size:13px;padding-inline:3px}
   #ranking meter{display:none}
   #cantidad-alertas{font-size:12px}
@@ -151,8 +149,8 @@ section .row{flex-wrap:wrap}
   #ranking td:last-child{white-space:nowrap}
   .history .legend{font-size:12px}
   .map h2{font-size:19px}
-  #names text{font-size:12px}
-  #names .seleccionada{font-size:15px}
+  #names text{font-size:14px}
+  #names .seleccionada{font-size:16px}
   .filters label{font-size:12px}
   .filters select{max-width:145px}
   #provincia{width:40%}
@@ -168,7 +166,7 @@ section .row{flex-wrap:wrap}
   .filters select{width:100%;max-width:none}
   main{grid-template-columns:100%;grid-template-areas:"map" "ranking" "history"}
   section{padding:14px}
-  .stage{min-height:0;aspect-ratio:540/462}
+  .stage{min-height:0;aspect-ratio:454/462}
   .ranking .wrap{flex:none;height:225px}
 
 
@@ -191,10 +189,10 @@ section .row{flex-wrap:wrap}
 <div class="row"><h2>Mapa de Ecuador</h2><select id="provincia" aria-label="Provincia"></select></div>
 <div class="legend" id="leyenda"></div>
 <div class="stage">
-<svg id="mapa" viewBox="0 0 540 462" aria-label="Riesgo por provincia">
+<svg id="mapa" viewBox="65 0 454 462" aria-label="Riesgo por provincia">
 <g id="territorio">
-<rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
-<text x="17" y="310" font-size="14">Galápagos</text>
+<g transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
+<text x="17" y="310" font-size="16" font-weight="650">Galápagos</text></g>
 <g id="poligonos"></g><g id="names"></g></g></svg>
 <div class="tools"><button aria-label="Acercar" id="mas">+</button><button aria-label="Alejar" id="menos">−</button><button aria-label="Restablecer mapa" id="reset">⟲</button></div>
 <div id="tip" hidden></div></div>
@@ -205,7 +203,7 @@ section .row{flex-wrap:wrap}
 </section>
 <section class="history">
 <div class="row"><div><h2>Casos y lluvia</h2><p class="sub" id="historial-nombre"></p></div>
-<div class="legend"><span style="--color:#dbef90">Casos</span><span style="--color:#aaa8e5">Lluvia (mm)</span></div>
+<div class="legend"><span style="--color:var(--casos)">Casos</span><span style="--color:var(--lluvia)">Lluvia (mm)</span></div>
 <select id="ventana" aria-label="Ventana histórica"><option value="26">26 semanas</option><option value="52">52 semanas</option><option value="104">104 semanas</option></select></div>
 
 <svg id="chart" role="img" aria-label="Línea de casos y barras de lluvia semanal"></svg>
@@ -308,7 +306,7 @@ async function actualizarCorte() {
 
 function geometriaSvg(codigo, provincia) {
   const islas = codigo === "20";
-  const [x0, y0, lon, lat, escala] = islas ? [11, 318, -92.2, 1.0, 35] : [89, 5, -81.35, 1.65, 66];
+  const [x0, y0, lon, lat, escala] = islas ? [376, 345, -92.2, 1.0, 35] : [89, 5, -81.35, 1.65, 66];
   let nuevo = true;
   let ruta = "";
   provincia.x.forEach((x, i) => {
@@ -423,19 +421,19 @@ function mostrarSerie() {
   const marcas = maxCasos % 4 === 0 ? 4 : maxCasos % 3 === 0 ? 3 : maxCasos % 5 === 0 ? 5 : maxCasos % 2 === 0 ? 2 : 1;
   for (let i = 0; i <= marcas; i++) {
     const pos = y(i, marcas);
-    chart.append(svg("line", { x1: izq, x2: der, y1: pos, y2: pos, stroke: "#ffffff35" }),
-      svg("text", { x: izq - 5, y: pos + 4, "text-anchor": "end", "font-size": 10 }, maxCasos * i / marcas),
-      svg("text", { x: der + 5, y: pos + 4, "font-size": 10 }, decimal.format(maxLluvia * i / marcas)));
+    chart.append(svg("line", { x1: izq, x2: der, y1: pos, y2: pos, stroke: "#e3e6df" }),
+      svg("text", { x: izq - 5, y: pos + 4, "text-anchor": "end", "font-size": 11 }, maxCasos * i / marcas),
+      svg("text", { x: der + 5, y: pos + 4, "font-size": 11 }, decimal.format(maxLluvia * i / marcas)));
   }
-  const barras = svg("g", { fill: "#aaa8e5" });
-  const puntos = svg("g", { fill: "#dbef90" });
+  const barras = svg("g", { fill: "var(--lluvia)" });
+  const puntos = svg("g", { fill: "var(--casos)" });
   let camino = "", conectar = false;
   const salto = Math.ceil(datos.length / (ancho < 520 ? 3 : Math.floor(ancho / 105)));
   datos.forEach((fila, i) => {
     const px = x(i);
     if (fila.lluvia !== null) {
       const py = y(fila.lluvia, maxLluvia);
-      const barra = svg("rect", { x: px - avance * .34, y: py, width: avance * .68, height: base - py, opacity: .77 });
+      const barra = svg("rect", { x: px - avance * .34, y: py, width: avance * .68, height: base - py, opacity: .9 });
       barra.append(svg("title", {}, fila.semana + " · " + decimal.format(fila.lluvia) + " mm"));
       barras.append(barra);
     }
@@ -447,9 +445,9 @@ function mostrarSerie() {
       puntos.append(punto);
     }
     conectar = fila.casos !== null;
-    if (i % salto === 0) chart.append(svg("text", { x: px, y: base + 19, "text-anchor": "middle", "font-size": 10 }, fila.semana));
+    if (i % salto === 0) chart.append(svg("text", { x: px, y: base + 19, "text-anchor": "middle", "font-size": 11 }, fila.semana));
   });
-  chart.append(barras, svg("path", { d: camino, fill: "none", stroke: "#dbef90", "stroke-width": 1.8 }), puntos);
+  chart.append(barras, svg("path", { d: camino, fill: "none", stroke: "var(--casos)", "stroke-width": 2.2 }), puntos);
   $("serie-filas").replaceChildren(...datos.map(fila => {
     const tr = nodo("tr");
     const th = nodo("th", fila.semana);
@@ -471,9 +469,9 @@ function ajustarZoom(valor) {
   zoom = Math.max(1, Math.min(3, valor));
   const punto = $("poligonos").querySelector(".activa")?.getBBox();
   if (!punto) return;
-  const x = Math.max(0, Math.min(540 - 540 / zoom, punto.x + punto.width / 2 - 270 / zoom));
+  const x = Math.max(65, Math.min(519 - 454 / zoom, punto.x + punto.width / 2 - 227 / zoom));
   const y = Math.max(0, Math.min(462 - 462 / zoom, punto.y + punto.height / 2 - 231 / zoom));
-  $("mapa").setAttribute("viewBox", [x,y,540 / zoom,462 / zoom].join(" "));
+  $("mapa").setAttribute("viewBox", [x,y,454 / zoom,462 / zoom].join(" "));
 }
 
 function elegirProvincia(codigo) {
@@ -513,14 +511,23 @@ function mostrarMapa() {
     "Santo Domingo de los Tsáchilas": "Sto. Dgo.", "Zamora Chinchipe": "Zamora",
     "Morona Santiago": "Morona", "Tungurahua": "Tung.", "Santa Elena": "S. Elena"
   };
-  const desplazamiento = { "Los Ríos": -9, "Bolívar": 6, "Guayas": -4 };
+  // Separar los nombres de la Sierra, donde los centros están muy próximos.
+  const ajustes = {
+    "Esmeraldas": [-19,-6], "Carchi": [17,-9], "Imbabura": [2,4],
+    "Santo Domingo de los Tsáchilas": [-4,5], "Pichincha": [6,-5],
+    "Los Ríos": [-8,-15], "Bolívar": [0,7], "Tungurahua": [7,-5],
+    "Chimborazo": [11,2], "Guayas": [7,0], "Santa Elena": [-16,18],
+    "Cañar": [-2,5], "Morona Santiago": [14,6], "Zamora Chinchipe": [12,4],
+    "Orellana": [-10,0], "Manabí": [-5,7]
+  };
   const textos = provincias.filter(([clave]) => clave !== "20").map(([clave, provincia]) => {
     const [lon, lat] = provincia.centro;
-    const x = 89 + (lon + 81.35) * 66;
-    const y = 5 + (1.65 - lat) * 66 + (desplazamiento[provincia.nombre] || 0);
+    const [dx, dy] = ajustes[provincia.nombre] || [0,0];
+    const x = 89 + (lon + 81.35) * 66 + dx;
+    const y = 5 + (1.65 - lat) * 66 + dy;
     return svg("text", {x, y, "text-anchor":"middle", "dominant-baseline":"middle",
       class: clave === codigo ? "seleccionada" : "",
-      "font-size": clave === codigo ? 14 : 11, "font-weight": clave === codigo ? 850 : 600},
+      "font-size": clave === codigo ? 16 : 13, "font-weight": clave === codigo ? 850 : 600},
       abreviaturas[provincia.nombre] || provincia.nombre);
   });
   $("names").replaceChildren(...textos);
