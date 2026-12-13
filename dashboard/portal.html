@@ -345,6 +345,69 @@ footer a{color:#dbef90}
   .cambio span{display:none}
   .escena p{font-size:14px;gap:6px}
 }
+/* Recorrido del dato */
+#flujo{
+  --lima:#dbef90;--agua:#85d8d1;--borde:#ffffff29;
+  margin-top:16px;padding:clamp(18px,3vw,46px);color:#f8fbf7;
+  background:radial-gradient(ellipse at 50% 45%,#23433788,transparent 68%),#0a1716fa;
+  border:1px solid var(--borde)
+}
+#flujo h2{font-size:clamp(26px,3vw,42px);margin-top:9px}
+#flujo .row{gap:16px}
+#flujo .kicker{font-size:11px}
+#flujo button{color:inherit;border-color:var(--borde);background:transparent}
+#flujo button:hover,#flujo button:focus-visible{border-color:var(--lima)}
+#flujo button:focus-visible{outline:2px solid var(--lima);outline-offset:4px}
+#flujo .controles{display:flex;gap:8px}
+#flujo #reproducir{color:#142114;background:var(--lima);min-width:113px}
+#flujo .flecha{padding:0;width:40px;height:40px;font-size:20px}
+.ruta{
+  --nodo:clamp(65px,7vw,104px);display:grid;grid-template-columns:repeat(5,1fr);
+  margin:24px 0;padding:34px 0 26px;
+  background:radial-gradient(#d5ebc71a 1px,transparent 1px) center/15px 15px
+}
+.paso{position:relative;min-width:0;text-align:center}
+#flujo .paso button{
+  position:relative;display:grid;place-items:center;width:var(--nodo);height:var(--nodo);
+  border-radius:32%;margin:auto;padding:0;color:#b8d0c8;background:#132b26;
+}
+.paso svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:52%}
+.paso b{display:block;margin:15px 0 4px;font-size:clamp(16px,1.45vw,23px);letter-spacing:-.025em}
+.paso small{font-size:13px;color:#b4c9c3}
+#flujo .paso.hecho button{border-color:#85d8d175;color:var(--agua)}
+#flujo .paso button[aria-current]{background:var(--lima);color:#14281b;box-shadow:0 0 0 6px #dbef9012,0 0 44px #dbef9038}
+.paso:has([aria-current]) b{color:var(--lima)}
+.conducto{position:absolute;top:calc(var(--nodo) / 2);left:calc(50% + var(--nodo) / 2);width:calc(100% - var(--nodo));height:1px;background:#ffffff30}
+.conducto::before,.conducto::after{content:"";position:absolute;top:-5px;width:10px;height:10px;border-radius:50%;opacity:0}
+.conducto::before{background:var(--agua);box-shadow:0 0 12px var(--agua)}
+.conducto::after{background:var(--lima);box-shadow:0 0 12px var(--lima)}
+.hecho .conducto{background:#85d8d18c}
+.explicacion{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;border-top:1px solid var(--borde);padding-top:24px}
+.explicacion h3{font-size:clamp(20px,1.7vw,28px);letter-spacing:-.02em;margin:8px 0}
+.explicacion p{font-size:16px;line-height:1.5;color:#d4e3de;max-width:66ch}
+#numero-paso{color:var(--agua);font-size:13px;font-weight:650}
+#ejemplo{border-radius:18px;padding:18px 22px;background:#ffffff0a;border:1px solid var(--borde);align-self:start}
+#ejemplo small{color:var(--agua);font-size:13px}
+#ejemplo strong{display:block;font-size:20px;margin:6px 0}
+#ejemplo p{font-size:14px;color:#d4e3de}
+@media(prefers-reduced-motion:no-preference){
+  #flujo .paso button{transition:background .4s,color .4s,box-shadow .4s}
+  .ruta.avanza .paso:has([aria-current]) .conducto::before,
+  .ruta.avanza .paso:has([aria-current]) .conducto::after{animation:transmitir 1.6s linear infinite}
+  .ruta.avanza .paso:has([aria-current]) .conducto::after{animation-delay:.8s}
+  @keyframes transmitir{0%{left:0;opacity:0}15%,85%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+}
+@media(min-width:921px) and (max-width:1040px){nav a{padding-inline:7px;gap:4px}}
+@media(max-width:800px){
+  nav a{padding-inline:5px}
+  .explicacion{grid-template-columns:1fr;gap:16px}
+  .paso small{display:none}
+  .ruta{--nodo:clamp(40px,11vw,68px);margin:14px 0;padding:22px 0 14px}
+  .paso b{font-size:clamp(11px,3vw,16px)}
+  #flujo .controles{gap:6px}
+  .explicacion p{font-size:15px}
+}
+@media(max-width:380px){nav a{font-size:12px;padding-inline:1px}.ruta{--nodo:36px}}
 </style>
 <body id="inicio">
 <div id="entrada" hidden>
@@ -357,6 +420,7 @@ footer a{color:#dbef90}
   <a href="#riesgo" aria-current="location"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Mapa</a>
   <a href="#prioridad"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V10h6v10m0 0V4h6v16m0 0v-7h6v7H3"/></svg>Ranking</a>
   <a href="#clima"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1A4 4 0 0 1 19 15M9 14l-2 5m6-3-2 5m6-7-2 5"/></svg>Clima</a>
+  <a href="#flujo"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 12h3q2 0 2-2V7q0-2 3-2M10 12q3 0 3 2v3q0 2 3 2"/></svg>Flujo</a>
   <a href="#proyecto"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.3"/></svg>Proyecto</a>
 </nav>
 <div class="enfermedades" role="group" aria-label="Enfermedad"><button value="dengue" aria-pressed="true">Dengue</button><button value="lepto" aria-pressed="false">Leptospirosis</button></div>
@@ -438,6 +502,42 @@ footer a{color:#dbef90}
 <details id="datos-semanales" hidden><summary>Datos semanales</summary><div class="wrap"><table><thead><tr><th>Semana</th><th>Casos</th><th>Lluvia (mm)</th></tr></thead><tbody id="serie-filas"></tbody></table></div></details>
 </section>
 </main>
+<section id="flujo" tabindex="-1" aria-labelledby="titulo-flujo">
+  <div class="row">
+    <div><p class="kicker">Recorrido ilustrativo</p><h2 id="titulo-flujo">De los datos a la alerta</h2></div>
+    <div class="controles">
+      <button class="flecha" id="anterior-paso" aria-label="Paso anterior">←</button>
+      <button id="reproducir">Reproducir</button>
+      <button class="flecha" id="siguiente-paso" aria-label="Paso siguiente">→</button>
+    </div>
+  </div>
+  <div class="ruta" role="group" aria-label="Etapas del procesamiento">
+    <div class="paso"><i class="conducto"></i>
+      <button aria-label="Kafka"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="13" cy="20" r="6"/><circle cx="13" cy="6" r="3"/><circle cx="13" cy="34" r="3"/><circle cx="29" cy="11" r="4"/><circle cx="29" cy="29" r="4"/><path d="M13 9v5m0 12v5m5-14 7-4m-7 10 7 4"/></svg></button>
+      <b>Kafka</b><small>Casos y clima</small>
+    </div>
+    <div class="paso"><i class="conducto"></i>
+      <button aria-label="Spark"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="m23 3-7 12-13 3 12 6 2 12 8-10 12 2-7-11 4-11-11 5Z"/></svg></button>
+      <b>Spark</b><small>Unión semanal</small>
+    </div>
+    <div class="paso"><i class="conducto"></i>
+      <button aria-label="Modelo predictivo"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="7" r="4"/><circle cx="9" cy="22" r="4"/><circle cx="31" cy="22" r="4"/><path d="M20 11v4H9v3m11-3h11v3M9 26v5m22-5v5M4 32h10m12 0h10"/></svg></button>
+      <b>Modelo</b><small>Predicción</small>
+    </div>
+    <div class="paso"><i class="conducto"></i>
+      <button aria-label="Alertas"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M20 6c-7 0-11 5-11 12 0 6-1 8-4 11h30c-3-3-4-5-4-11 0-7-4-12-11-12ZM16 33q4 6 8 0M20 13v7m0 4v.2"/></svg></button>
+      <b>Alertas</b><small>HDFS y Kafka</small>
+    </div>
+    <div class="paso">
+      <button aria-label="Panel provincial"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="4" y="6" width="32" height="28" rx="4"/><path d="M4 14h32M12 28v-5m8 5V18m8 10v-7"/></svg></button>
+      <b>Panel</b><small>Riesgo provincial</small>
+    </div>
+  </div>
+  <div class="explicacion">
+    <div><span id="numero-paso"></span><h3 id="titulo-paso"></h3><p id="texto-paso"></p></div>
+    <aside id="ejemplo"><small>Selección histórica del panel</small><strong id="origen-ejemplo"></strong><p id="resultado-ejemplo"></p></aside>
+  </div>
+</section>
 <section id="proyecto" tabindex="-1" aria-label="Sobre el proyecto">
   <div><small>Sobre HidroVigía</small><h2>Alerta temprana en Ecuador</h2></div>
   <div><p>HidroVigía combina datos semanales de casos y lluvia para estimar el riesgo de brotes de dengue y leptospirosis en las 24 provincias de Ecuador.</p>
@@ -479,6 +579,7 @@ function alertasProvinciales() {
   return (redes.corte?.alertas || []).filter(fila => redes.geometria[fila.provincia_cod]);
 }
 
+const fecha = new Intl.DateTimeFormat("es-EC", {dateStyle:"medium", timeZone:"UTC"});
 function fechaCorte() {
   return redes.corte?.fecha ? fecha.format(new Date(redes.corte.fecha + "T00:00:00Z")) : "—";
 }
@@ -793,6 +894,7 @@ function dibujarSerie(datos, animar) {
 function mostrarEstado() {
   principal.removeAttribute("aria-busy");
   principal.hidden = !redes.corte?.semana;
+  if (principal.hidden) actualizarEjemplo();
   $("mensaje").textContent = redes.error ? "Error al actualizar. " + redes.error :
     principal.hidden ? "Aún no hay alertas para esta enfermedad. Se consulta cada 15 segundos." : "";
   $("contexto").textContent = [nombreEnfermedad(), "Histórico", redes.corte?.semana, "Pronóstico a 2–4 semanas"].filter(Boolean).join(" · ");
@@ -1039,6 +1141,7 @@ function mostrarPanel(enfocar = false) {
   if (!redes.corte?.semana) return;
   if (!enfocar) mostrarPanorama();
   mostrarMapa();
+  actualizarEjemplo();
   ajustarZoom(enfocar ? null : zoom, enfocar);
   mostrarRanking();
   const activa = $("ranking").querySelector(".activa");
@@ -1080,6 +1183,7 @@ $("provincia").onchange = () => elegirProvincia($("provincia").value);
 $("ventana").onchange = mostrarSerie;
 function cambiarCorte() {
   redes.corte = null;
+  actualizarEjemplo();
   redes.firmaCorte = "";
   redes.error = "";
   $("mensaje").textContent = "Consultando alertas…";
@@ -1101,6 +1205,77 @@ window.onresize = () => {
   if (animaciones.length) cerrarEntrada();
   if (!principal.hidden && redes.corte?.semana) mostrarSerie();
 };
+// El recorrido explica el proceso. Solo la ficha utiliza el corte histórico del panel.
+const etapas = [
+  ["Dos fuentes semanales", "Los productores reproducen los registros de cada provincia. Kafka recibe los casos de dengue y leptospirosis en casos-reportados y las mediciones meteorológicas en clima."],
+  ["Spark reúne los registros", "Spark Structured Streaming une casos y clima de la misma reproducción, provincia y semana. Añade la densidad de población y los datos de las cuatro semanas anteriores."],
+  ["Una estimación por enfermedad", "Spark MLlib aplica el modelo entrenado para cada enfermedad. Los modelos de referencia son GBT para dengue y Random Forest para leptospirosis. La selección de este último es provisional."],
+  ["La probabilidad se convierte en alerta", "El riesgo es alto al alcanzar el umbral del modelo, medio desde la mitad de ese umbral y bajo por debajo de la mitad. Spark guarda el lote en HDFS y publica las alertas en el tópico alertas-riesgo de Kafka."],
+  ["Del archivo al mapa", "El panel consulta los archivos Parquet de HDFS, colorea cada provincia según su nivel de riesgo y ordena el ranking por probabilidad. La gráfica compara los registros históricos de casos y lluvia."]
+];
+const ruta = document.querySelector("#flujo .ruta");
+const pasos = [...ruta.querySelectorAll("button")];
+const reproducir = $("reproducir");
+let pasoActual = 0, temporizador = null, iniciado = false;
+
+function actualizarEjemplo() {
+  const corte = redes.corte;
+  const provincia = $("provincia").value;
+  const fila = corte?.alertas.find(f => f.provincia_cod === provincia);
+  $("origen-ejemplo").textContent = corte?.semana ? nombreProvincia() + " · " + nombreEnfermedad() : nombreEnfermedad();
+  const resultado = $("resultado-ejemplo");
+  if (!corte?.semana) {
+    resultado.textContent = redes.error ? "No se pudo consultar el historial." :
+      corte ? "No hay alertas disponibles." : "Esperando datos del panel…";
+    return;
+  }
+  const modelo = {gbt:"GBT",rf:"Random Forest"}[fila?.modelo] || fila?.modelo;
+  const ejemplos = [
+    "Reproducción " + corte.reproduccion,
+    "Código provincial " + provincia + " · " + fechaCorte(),
+    fila && modelo + " · Probabilidad " + porcentaje.format(fila.probabilidad),
+    fila && "Riesgo " + niveles[fila.nivel].toLowerCase() + " · " + porcentaje.format(fila.probabilidad),
+    fila && "Prioridad " + $("puesto").textContent + " · " + $("nivel").textContent
+  ];
+  resultado.textContent = corte.semana + " · " + (ejemplos[pasoActual] || "Sin alerta para esta provincia.");
+}
+
+function mostrarPaso(indice, avanzar = false) {
+  clearTimeout(temporizador);
+  temporizador = null;
+  pasoActual = (indice + etapas.length) % etapas.length;
+  pasos.forEach((boton,i) => {
+    boton.parentElement.classList.toggle("hecho", i < pasoActual);
+    if (i === pasoActual) boton.setAttribute("aria-current","step");
+    else boton.removeAttribute("aria-current");
+  });
+  $("numero-paso").textContent = "Paso " + (pasoActual + 1) + " de " + etapas.length;
+  [$("titulo-paso").textContent,$("texto-paso").textContent] = etapas[pasoActual];
+  actualizarEjemplo();
+  const final = pasoActual === etapas.length - 1;
+  ruta.classList.toggle("avanza", avanzar && !final);
+  reproducir.textContent = final ? "Repetir" : avanzar ? "Pausar" : pasoActual ? "Continuar" : "Reproducir";
+  if (avanzar && !final) temporizador = setTimeout(() => mostrarPaso(pasoActual + 1, true), 6500);
+}
+function elegirPaso(indice, avanzar = false) {
+  iniciado = true;
+  mostrarPaso(indice, avanzar);
+}
+pasos.forEach((boton,i) => boton.onclick = () => elegirPaso(i));
+$("anterior-paso").onclick = () => elegirPaso(pasoActual - 1);
+$("siguiente-paso").onclick = () => elegirPaso(pasoActual + 1);
+reproducir.onclick = () => elegirPaso(pasoActual === etapas.length - 1 ? 0 : pasoActual, temporizador === null);
+function pausarFlujo() {
+  if (temporizador !== null) mostrarPaso(pasoActual);
+}
+movimientoReducido.addEventListener("change", pausarFlujo);
+document.addEventListener("visibilitychange", () => { if (document.hidden) pausarFlujo(); });
+mostrarPaso(0);
+new IntersectionObserver(([vista]) => {
+  if (vista.intersectionRatio < .55) pausarFlujo();
+  else if (!iniciado && !movimientoReducido.matches && !document.hidden) elegirPaso(0,true);
+}, {threshold:.55}).observe(ruta);
+
 const enlaces = [...document.querySelectorAll("nav a")];
 const destinos = enlaces.map(enlace => $(enlace.hash.slice(1)));
 function marcarSeccion() {
