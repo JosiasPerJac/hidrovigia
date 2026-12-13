@@ -2,7 +2,7 @@
 
 Josias Perez y Gabriel Miño
 
-UEES
+Universidad Espíritu Santo (UEES)
 
 Procesamiento Masivo de Datos
 
@@ -150,7 +150,7 @@ Se entrenaron Random Forest (Breiman, 2001) y GBT (Friedman, 2001) en Spark MLli
 
 ### Cobertura y desempeño predictivo
 
-La integración produjo 8 568 filas, con una etiqueta por enfermedad y provincia-semana. Las 6 264 filas del período de entrenamiento aportaron 3 641 etiquetas determinadas de dengue y 239 de leptospirosis. La evaluación de dengue abarcó 371 filas de 2025, pues en 2026 no hubo semanas con conteos verificados. En leptospirosis se evaluaron 518 filas, 266 de 2025 y 252 de 2026 (Tabla 5).
+La integración produjo 8 568 filas, con una etiqueta por enfermedad y provincia-semana. Las 6 264 filas del período de entrenamiento aportaron 3 641 etiquetas determinadas de dengue y 239 de leptospirosis. La evaluación de dengue abarcó 371 filas de 2025, pues en 2026 no hubo semanas con conteos verificados. En leptospirosis se evaluaron 518 filas, 266 de 2025 y 252 de 2026 (Tabla 3).
 
 **Tabla 3**
 
@@ -200,15 +200,18 @@ Los productores reprodujeron 361 semanas, de 2019-SE49 a 2026-SE43, con 8664 men
 
 *Nota.* Captura propia durante el envío. La interfaz muestra 1704 mensajes por tópico en ese momento. El total verificado al terminar fue de 8664 por tópico.
 
-El tablero consulta los lotes en HDFS cada 15 segundos mientras está abierto. Muestra el mapa y el ranking de las provincias para una enfermedad y semana elegidas, más la serie de casos frente a lluvia. Las semanas sin conteo de casos se muestran como huecos. La Figura 8 ilustra el corte de leptospirosis para 2025-SE10, con la serie de Guayas.
+El tablero actual consulta los cortes de alertas en HDFS cada 15 segundos mientras está abierto. Los filtros permiten elegir la enfermedad, la reproducción y la semana epidemiológica. Los indicadores resumen cuántas provincias tienen alerta por nivel de riesgo. El mapa incluye Galápagos y enlaza la provincia seleccionada con el ranking y el historial. La Figura 8 muestra el panorama de dengue con Azuay seleccionada. En ese corte, 18 provincias tenían riesgo alto y seis, riesgo medio.
+
+La gráfica cruza los casos verificados con la lluvia semanal y deja huecos cuando falta el conteo de casos. El portal incorpora un recorrido ilustrativo desde los tópicos de Kafka hasta el tablero, junto con la comparación de Random Forest y GBT por enfermedad. Esa comparación usa las métricas nacionales de la prueba temporal e incluye matrices de confusión. La portada y las transiciones acompañan la navegación entre secciones.
 
 **Figura 8**
 
-*Tablero local de riesgo provincial y serie de casos frente a lluvia*
+*Panorama nacional de riesgo de dengue y ranking provincial*
 
-![Tablero de HidroVigía con mapa, ranking y serie semanal](capturas/07-dashboard.png)
+![Indicadores nacionales, mapa de Ecuador y ranking de intervención, con Azuay seleccionada](capturas/07-dashboard.png)
 
-*Nota.* Captura propia de la reproducción histórica. La probabilidad mostrada en el tablero es una puntuación del modelo.
+*Nota.* Captura de la reproducción histórica facilitada durante la revisión del tablero. El 59,1 % de Azuay es una puntuación del modelo para ese corte.
+
 
 ## Discusión
 
