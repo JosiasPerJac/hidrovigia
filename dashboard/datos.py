@@ -46,15 +46,15 @@ def obtener(ruta, operacion, ausente=False):
 
 
 def cargar_metricas():
-    """Leer el informe de G2 sin mezclarlo con los cortes semanales de G4."""
+    """Leer el informe de métricas sin mezclarlo con los cortes semanales de alertas."""
     contenido = obtener(RUTA_METRICAS, "OPEN", ausente=True)
     if contenido is None:
-        raise ErrorHdfs("No hay métricas publicadas en HDFS. Ejecuta el entrenamiento de G2.")
+        raise ErrorHdfs("No hay métricas publicadas en HDFS. Ejecuta el entrenamiento de los modelos.")
     try:
         informe = json.loads(contenido)
         return {campo: informe[campo] for campo in ("generado_utc", "periodos", "resultados")}
     except (ValueError, KeyError, TypeError) as error:
-        raise ErrorHdfs("No se pudo leer el informe de métricas de G2.") from error
+        raise ErrorHdfs("No se pudo leer el informe de métricas de los modelos.") from error
 
 
 def listar(ruta, ausente=True):
