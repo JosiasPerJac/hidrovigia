@@ -39,6 +39,8 @@ h1,h2,p{margin:0}
 h2{font-size:clamp(21px,1.8vw,29px);letter-spacing:-.03em;font-weight:610}
 
 .top{margin:20px 0;flex-wrap:wrap}
+.top:focus{outline:none}
+.top:focus-visible h2{text-decoration:underline;text-decoration-color:#dbef90;text-underline-offset:5px}
 .sub{margin-top:5px}
 .filters{flex-wrap:wrap}
 .filters label{display:grid;gap:4px;font-size:13px;color:#565660}
@@ -72,7 +74,7 @@ section{background:#ffffffed;border-radius:24px;min-width:0;padding:20px 24px}
 }
 .indicador:first-child{background:#dbef90;color:#162711;--color:#405e23}
 .indicador small{color:inherit;display:block;font-weight:650;margin-bottom:5px}
-.indicador strong{font-size:clamp(32px,3vw,48px);line-height:1;letter-spacing:-.045em;font-weight:600}
+.indicador strong{display:inline-block;font-size:clamp(32px,3vw,48px);line-height:1;letter-spacing:-.045em;font-weight:600}
 .indicador span{font-size:14px;margin-left:10px;color:var(--color);font-weight:700}
 .indicador svg{width:clamp(42px,4.5vw,72px);flex:none;stroke:var(--color);fill:none;stroke-width:4}
 .indicador circle:first-child{stroke:currentColor;opacity:.15}
@@ -173,6 +175,8 @@ tbody tr:has(button):hover{background:#f4f5ef;cursor:pointer}
 #ranking td:first-child{color:#767680}
 #cantidad-alertas{font-size:13px;margin:6px 0 10px;color:#62626b}
 #mensaje:not(:empty){margin:12px 0;padding:12px;background:#fff5cc;border-radius:14px}
+main[aria-busy=true]{visibility:hidden}
+#mensaje:has(+ main[aria-busy=true]){position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:7}
 section .row{flex-wrap:wrap}
 #provincia{max-width:45%}
 #proyecto{margin-top:16px;display:grid;grid-template-columns:1fr 1.3fr;gap:20px;
@@ -649,6 +653,7 @@ function mostrarSerie() {
 }
 
 function mostrarEstado() {
+  principal.removeAttribute("aria-busy");
   principal.hidden = !redes.corte?.semana;
   $("mensaje").textContent = redes.error ? "Error al actualizar. " + redes.error :
     principal.hidden ? "Aún no hay alertas para esta enfermedad. Se consulta cada 15 segundos." : "";
@@ -771,7 +776,7 @@ function elegirProvincia(codigo) {
   mostrarPanel(true);
 }
 
-// Cada provincia tiene un solo voto, también si no hay alerta para esa semana.
+// Los porcentajes usan todas las provincias, incluidas las que no tienen alerta.
 const panorama = $("panorama");
 let panoramaVisible = false;
 const observador = new IntersectionObserver(([entrada]) => {
@@ -810,8 +815,7 @@ function mostrarPanorama() {
     tarjeta.dataset.animar = "";
     const texto = nodo("div");
     const cifra = nodo("strong", cantidad);
-    cifra.style.display = "inline-block";
-    texto.append(nodo("small",titulo), cifra, nodo("span", nivel ? porcentaje.format(fraccion) : "de " + total));
+    texto.append(nodo("small",titulo), cifra, " ", nodo("span", nivel ? porcentaje.format(fraccion) : "de " + total));
     const anillo = svg("svg",{viewBox:"0 0 48 48","aria-hidden":"true"});
     const base = {cx:24,cy:24,r:20};
     anillo.append(svg("circle",base),svg("circle",{...base,pathLength:100,"stroke-dasharray":"100 100",
@@ -921,7 +925,8 @@ function cambiarCorte() {
   redes.firmaCorte = "";
   redes.error = "";
   $("mensaje").textContent = "Consultando alertas…";
-  principal.hidden = true;
+  // Mantener la altura del panel evita que el navegador desplace la vista hacia la portada.
+  principal.setAttribute("aria-busy","true");
   actualizarCorte();
 }
 document.querySelectorAll(".enfermedades button").forEach(boton => {
@@ -936,7 +941,7 @@ $("semana").onchange = cambiarCorte;
 $("reproduccion").onchange = cambiarCorte;
 window.onresize = () => {
   if (animaciones.length) cerrarEntrada();
-  if (!principal.hidden) mostrarSerie();
+  if (!principal.hidden && redes.corte?.semana) mostrarSerie();
 };
 const enlaces = [...document.querySelectorAll("nav a")];
 const destinos = enlaces.map(enlace => $(enlace.hash.slice(1)));
