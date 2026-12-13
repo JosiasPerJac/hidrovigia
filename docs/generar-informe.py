@@ -148,7 +148,7 @@ while i < len(bloques):
 
 GRIS = colors.HexColor('#51484B')
 ruta_portada = fuente.parent / 'portada'
-autores, universidad, asignatura, fecha = portada
+autores, universidad, asignatura, docente, fecha = portada
 logo_uees = ImageReader(str(ruta_portada / 'uees.png'))
 distintivo_qs = ImageReader(str(ruta_portada / 'qs.png'))
 
@@ -182,6 +182,7 @@ def componer_portada(canvas):
         (autores, 'portada', 0),
         (universidad, 'portada', 0),
         (asignatura, 'portada', 0),
+        (docente, 'portada', 0),
         (fecha, 'portada', 0),
     ]:
         elemento = p(texto, estilo)

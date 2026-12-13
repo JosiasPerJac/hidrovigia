@@ -4,7 +4,9 @@ Josias Perez y Gabriel Miño
 
 Universidad Espíritu Santo (UEES)
 
-Procesamiento Masivo de Datos
+Procesamiento Masivo de Datos (2026_199_UCOM1358_81)
+
+Profesor Oscar Dario Leon Granizo
 
 14 de diciembre de 2026
 

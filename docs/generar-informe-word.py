@@ -18,7 +18,8 @@ from docx.shared import Inches, Pt, RGBColor
 raiz = Path(__file__).resolve().parent
 bloques = re.split(r"\n\s*\n", (raiz / "informe.md").read_text(encoding="utf-8").strip())
 titulo = bloques[0].removeprefix("# ")
-autores, universidad, asignatura, fecha = bloques[1:5]
+inicio_resumen = bloques.index("## Resumen")
+autores, universidad, asignatura, docente, fecha = bloques[1:inicio_resumen]
 salida = Path(sys.argv[1])
 doc = Document()
 doc.core_properties.title = titulo
@@ -165,7 +166,8 @@ portada_linea(titulo, "Título de carátula", 53)
 portada_linea("INFORME DE PROYECTO", "Tipo de informe", 34)
 portada_linea("PRESENTADO POR", "Tipo de informe", 37)
 portada_linea(autores, antes=7)
-portada_linea(fecha, antes=32)
+portada_linea(docente, antes=18)
+portada_linea(fecha, antes=14)
 distintivos = portada_linea("", antes=37)
 distintivos.alignment = A.LEFT
 distintivos.paragraph_format.line_spacing = 1
@@ -222,7 +224,7 @@ def figura(markdown, numero):
     p.paragraph_format.keep_with_next = True
     ilustracion(p, str(ruta), alt, width=Pt(ancho * escala))
 
-i = 5
+i = inicio_resumen
 referencias = resumen = False
 while i < len(bloques):
     bloque = bloques[i]
