@@ -232,21 +232,16 @@ section .row{flex-wrap:wrap}
   <defs>
     <path id="silueta" fill-rule="evenodd" clip-rule="evenodd"/>
     <clipPath id="limite"><use href="#silueta" clip-rule="evenodd"/></clipPath>
-    <linearGradient id="agua" x2="0" y2="1">
-      <stop stop-color="#cdf9da"/>
-      <stop offset=".19" stop-color="#56deca"/>
-      <stop offset="1" stop-color="#066683"/>
-    </linearGradient>
     <path id="ola" d="M-180 0 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V510 H-180Z"/>
   </defs>
-  <use href="#silueta" fill="#eaffff20" stroke="#ffffff99" stroke-width="1.3"/>
-  <g clip-path="url(#limite)">
+  <use href="#silueta" fill="#ffffff20" stroke="#ffffff99" stroke-width="1.3"/>
+  <g clip-path="url(#limite)" fill="#fff">
     <g id="nivel-agua">
-      <use id="onda-fondo" href="#ola" fill="#8deeea" opacity=".65" y="-5"/>
-      <use id="onda" href="#ola" fill="url(#agua)" stroke="#ecfff8" stroke-width="2"/>
+      <use id="onda-fondo" href="#ola" opacity=".55" y="-5"/>
+      <use id="onda" href="#ola"/>
     </g>
   </g>
-  <use href="#silueta" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>
+  <use href="#silueta" fill="none" stroke="#243100" stroke-opacity=".18" stroke-width=".8"/>
 </g>
 <g id="territorio">
 <g transform="translate(365 27)"><rect x="5" y="288" width="130" height="134" rx="14" fill="#fff" stroke="#cfd0d6"/>
