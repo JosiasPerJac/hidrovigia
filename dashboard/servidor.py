@@ -13,6 +13,7 @@ from datos import ENFERMEDADES, ErrorHdfs, cargar_alertas, cargar_geometria, car
 PORTAL = Path(__file__).with_name("portal.html")
 FUENTE = PORTAL.with_name("urbanist.ttf")
 FONDO = PORTAL.with_name("cotopaxi.jpg")
+AMAZONIA = PORTAL.with_name("napo.jpg")
 
 
 def obtener_corte(parametros):
@@ -82,6 +83,8 @@ class Portal(BaseHTTPRequestHandler):
                 self.responder(FUENTE.read_bytes(), "font/ttf", cache="public, max-age=3600")
             elif url.path == "/cotopaxi.jpg":
                 self.responder(FONDO.read_bytes(), "image/jpeg", cache="public, max-age=86400")
+            elif url.path == "/napo.jpg":
+                self.responder(AMAZONIA.read_bytes(), "image/jpeg", cache="public, max-age=86400")
             elif url.path == "/salud":
                 self.responder_json({"estado": "ok"})
             elif url.path == "/api/geografia":
