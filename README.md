@@ -4,6 +4,8 @@ HidroVigía es un prototipo académico de alerta temprana de dengue y leptospiro
 
 `HDFS → productores → Kafka → Spark Structured Streaming → Kafka y HDFS → tablero`
 
+[Video de la demostración](https://youtu.be/HdvAiW8_l0k) (YouTube, 9 min): problema, arquitectura y recorrido de Kafka a Spark, la alerta y el tablero.
+
 ## Requisitos
 
 - Docker Engine con Docker Compose v2 y acceso a Internet para construir las imágenes. Se recomiendan 8 GiB de memoria disponibles para Docker.
@@ -105,6 +107,6 @@ Abre [el tablero principal](http://localhost:8501/) y selecciona la reproducció
 - [Informe editable](docs/informe-hidrovigia.docx) y [fuente del informe](docs/informe.md).
 - [Guía técnica](docs/operacion.md) para reconstruir el histórico desde las fuentes, entrenar los modelos y operar Kafka y Spark.
 - [Diccionario de datos](docs/diccionario-datos.md) y [diagrama de arquitectura](docs/figuras/arquitectura.png).
-- [Guion de la demostración](docs/guion-video.md).
+- [Video de la demostración](https://youtu.be/HdvAiW8_l0k) y [guion](docs/guion-video.md).
 
 Los paisajes del río Napo y el volcán Cotopaxi se generaron con OpenAI Image Generation para el portal. [Términos de uso de OpenAI](https://openai.com/policies/terms-of-use/).
