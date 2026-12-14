@@ -907,9 +907,9 @@ python3 -m venv .venv
 .venv/bin/python docs/generar-informe-word.py data/informe.docx
 ```
 
-`docs/generar-informe.py` produce una versión en PDF con ReportLab 5.1.3 y
-requiere las fuentes Calibri de Windows. La carpeta `data/` se reserva para los archivos generados localmente.
-La edición final se distribuye en [Word editable](informe-hidrovigia.docx).
+La carpeta `data/` se reserva para los archivos generados localmente. La edición
+final, ajustada en Word a Times New Roman de 12 puntos, se distribuye en
+[Word editable](informe-hidrovigia.docx).
 
 ## Datos y salidas
 
