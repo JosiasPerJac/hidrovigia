@@ -29,6 +29,29 @@ detener() {
   fi
 }
 
+cerrar_tableros_anteriores() {
+  local namenode proyecto candidatos contenedor nombre enlaces
+  namenode="$(docker compose ps -q namenode)"
+  proyecto="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$namenode")"
+  if [[ -z "$proyecto" ]]; then
+    printf 'No se pudo identificar el proyecto de Docker Compose.\n' >&2
+    return 1
+  fi
+
+  candidatos="$(docker ps \
+    --filter "label=com.docker.compose.project=$proyecto" \
+    --filter 'label=com.docker.compose.service=dashboard' \
+    --filter 'label=com.docker.compose.oneoff=True' \
+    --format '{{.ID}} {{.Names}}')"
+  while read -r contenedor nombre; do
+    [[ "$nombre" =~ ^hidrovigia-tablero-demo-[a-z0-9]+(-[a-z0-9]+)*$ && "$nombre" != "$tablero" ]] || continue
+    enlaces="$(docker port "$contenedor" 8501/tcp 2>/dev/null)" || continue
+    grep -Fxq '127.0.0.1:8502' <<< "$enlaces" || continue
+    printf 'Cerrando el tablero anterior: %s\n' "$nombre"
+    detener "$contenedor"
+  done <<< "$candidatos"
+}
+
 case "$accion" in
   iniciar)
     docker compose up -d --wait --wait-timeout 240
@@ -44,6 +67,7 @@ case "$accion" in
       exit 1
     fi
 
+    cerrar_tableros_anteriores
     docker compose run --detach --rm --no-deps --name "$tablero" --publish 127.0.0.1:8502:8501 \
       --env "HIDROVIGIA_ALERTAS=$estado/alertas" dashboard >/dev/null
     if ! bash spark/streaming/ejecutar.sh --contenedor "$flujo" --estado "$estado" --reproduccion-id "$id"; then
