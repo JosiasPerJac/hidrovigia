@@ -1,4 +1,4 @@
-# G7 · Guion de grabación de HidroVigía
+# Guion de grabación de HidroVigía
 
 Apunta a **7 min 30 s**, con un máximo de **10 minutos**. Graba primero la pantalla en tres clips y después la narración con cámara. Usa una sola reproducción desde el tablero vacío hasta las alertas verificadas.
 
@@ -41,7 +41,7 @@ Graba después de revisar las tomas para que lo que digas coincida con lo que ap
 
 **En pantalla.** Abre la portada del tablero de la demo.
 
-> Hola, soy Gabriel Miño. Junto con Josias Perez desarrollamos HidroVigía, un prototipo académico de alerta temprana para dengue y leptospirosis en Ecuador. Estimamos el riesgo de brote para las 24 provincias con dos a cuatro semanas de anticipación. Hoy voy a mostrar el recorrido desde los datos en Kafka hasta una alerta en el tablero.
+> Hola, soy Gabriel Miño. Junto con Josias Pérez desarrollamos HidroVigía, un prototipo académico de alerta temprana para dengue y leptospirosis en Ecuador. Estimamos el riesgo de brote para las 24 provincias con dos a cuatro semanas de anticipación. Hoy voy a mostrar el recorrido desde los datos en Kafka hasta una alerta en el tablero.
 
 ### 0:35–1:20 · Recorre la arquitectura
 
