@@ -1,6 +1,6 @@
 # G7 · Guion de grabación de HidroVigía
 
-Apunta a **7 min 30 s**, con un máximo de **10 minutos**. Graba la pantalla con tu voz y muestra una sola reproducción desde el tablero vacío hasta las alertas verificadas. Puedes grabar todo en una toma y recortar las esperas, o dividirlo en tres clips con el mismo identificador.
+Apunta a **7 min 30 s**, con un máximo de **10 minutos**. Graba primero la pantalla en tres clips y después la narración con cámara. Usa una sola reproducción desde el tablero vacío hasta las alertas verificadas.
 
 ## Preparación antes de grabar
 
@@ -15,7 +15,25 @@ Apunta a **7 min 30 s**, con un máximo de **10 minutos**. Graba la pantalla con
 
 2. Abre [el tablero de la demo](http://localhost:8502/), [Kafka UI](http://localhost:8082/) y [Spark Master](http://localhost:8080/). Espera a que Spark muestre `hidrovigia-alertas` y comprueba que el tablero todavía no tenga alertas. Al iniciar, HidroVigía cierra automáticamente el tablero anterior de la demo del mismo proyecto.
 3. Ten a mano el [diagrama de arquitectura](figuras/arquitectura.png), la [captura de métricas](capturas/06-metricas-modelos.png) y el [README](../README.md#repetir-la-demo). Conserva la misma terminal y el mismo valor de `$id` durante toda la toma.
-4. En OBS Studio, agrega una fuente de captura de pantalla para alternar entre el navegador y la terminal. Confirma que el medidor del micrófono responda al hablar. Graba una prueba de 15 segundos y comprueba que tu voz, la terminal y el mapa se lean y escuchen bien. Usa **Iniciar grabación** para la toma. [Guía oficial de OBS](https://obsproject.com/kb/quick-start-guide).
+4. En OBS Studio, agrega una fuente de captura de pantalla para alternar entre el navegador y la terminal. Usa formato horizontal, 1080p y 30 fps si el equipo lo permite. Cierra las notificaciones y aumenta el tamaño de la letra en la terminal. Graba una prueba de 15 segundos y confirma que se lean los comandos, los conteos y los nombres del mapa. [Guía oficial de OBS](https://obsproject.com/kb/quick-start-guide).
+
+## Tomas de pantalla
+
+Graba con el micrófono silenciado. Deja unos segundos quietos al inicio y al final de cada toma para el montaje.
+
+| Archivo | Qué debe quedar grabado |
+| --- | --- |
+| `01-portada-arquitectura.mp4` | Portada animada y diagrama de arquitectura. Inicia la grabación antes de abrir el tablero para capturar la transición del mapa al paisaje. |
+| `02-flujo-en-vivo.mp4` | En una toma, muestra el tablero vacío, ejecuta `reproducir`, abre un mensaje de casos y otro de clima, muestra el trabajo en Spark y una alerta de la misma ejecución. Vuelve al tablero para registrar cómo cambia al llegar las alertas. Las esperas se recortan en la edición. |
+| `03-tablero-verificacion.mp4` | Explora el mapa, cambia la enfermedad y la semana, muestra la gráfica y el ranking. Registra el comando `verificar` y deja el resultado visible. Abre las métricas de dengue y el README. |
+
+Completa las tomas 2 y 3 con el mismo `$id`. Si necesitas otro intento desde cero después de ejecutar `reproducir`, crea un identificador nuevo y vuelve a grabar el flujo y la verificación con él. La portada y el diagrama se pueden conservar si el identificador anterior queda fuera de cuadro.
+
+Si te resulta más cómodo grabar la pantalla de corrido, conserva el mismo orden y deja una pausa al pasar a la siguiente toma. Puedes conservar la extensión que genere OBS, como `.mkv`.
+
+## Narración con cámara
+
+Graba después de revisar las tomas para que lo que digas coincida con lo que aparece. Coloca la cámara a la altura de los ojos, en horizontal, con luz de frente y en un lugar silencioso. Usa los bloques de «Qué mostrar y qué decir» como guía. Puedes grabar un archivo llamado `04-narracion.mp4`, dejando dos segundos de silencio entre bloques, o enviar los bloques numerados por separado. Si te equivocas, haz una pausa y repite la frase completa.
 
 ## Qué mostrar y qué decir
 
@@ -83,7 +101,7 @@ bash demo/ejecutar.sh verificar "$id"
 
 ## Edición y entrega
 
-- Si grabas por partes, divide el video en **introducción y arquitectura**, **flujo en vivo** y **tablero, verificación y cierre**. Usa el mismo identificador en los tres clips.
+- Conserva los archivos originales de pantalla y cámara. En el montaje, usa la cámara a pantalla completa para saludar y cerrar. Durante la demo, usa el audio de la narración sobre la pantalla y reduce la cámara a una esquina solo si queda espacio sin tapar el texto o el mapa.
 - Recorta las esperas de Docker y Spark. Conserva el tablero antes y después de la publicación, el mensaje en Kafka, el trabajo de Spark, la alerta y los conteos finales.
 - Revisa el audio y confirma que la versión final dure menos de 10 minutos. Título sugerido **HidroVigía | Demostración de alerta temprana**.
 - Publica en **YouTube como no listado** o **Google Drive con acceso por enlace**. Abre el enlace en una ventana privada y verifica que se reproduzca. Después agrega el enlace al README.
