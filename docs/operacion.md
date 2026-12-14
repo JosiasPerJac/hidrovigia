@@ -909,7 +909,7 @@ python3 -m venv .venv
 
 `docs/generar-informe.py` produce una versión en PDF con ReportLab 5.1.3 y
 requiere las fuentes Calibri de Windows. La carpeta `data/` se reserva para los archivos generados localmente.
-La edición final se distribuye en [Word editable](informe-hidrovigia-g6.docx).
+La edición final se distribuye en [Word editable](informe-hidrovigia.docx).
 
 ## Datos y salidas
 

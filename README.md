@@ -59,7 +59,7 @@ Los tableros se sirven desde Docker Compose. Después de la primera carga, 8501 
 
 La demo reproduce de **2025-SE06 a 2025-SE12**. Las primeras cuatro semanas proporcionan los rezagos. El comando de verificación comprueba **168 mensajes en cada tópico de entrada**, **144 alertas en Kafka y HDFS** y **cero duplicados en Kafka**.
 
-Para repetirla en un entorno que ya contiene los datos y los modelos, ejecuta `bash demo/desplegar.sh`. El script imprime un nuevo identificador, que también aparece en el selector de reproducción del tablero.
+Para repetirla en un entorno que ya contiene los datos y los modelos, ejecuta `bash demo/desplegar.sh`. El script cierra el tablero anterior de la demo de este proyecto antes de abrir el nuevo en el puerto 8502. El tablero principal sigue disponible en 8501 y las alertas anteriores se conservan en Kafka y HDFS. El nuevo identificador aparece en la terminal y en el selector de reproducción.
 
 Para observar el proceso por etapas, prepara el entorno y ejecuta los comandos por separado. En Git Bash se exportan las variables siguientes para conservar las rutas internas de HDFS y Docker.
 
@@ -97,12 +97,12 @@ Abre [el tablero principal](http://localhost:8501/) y selecciona la reproducció
 | Verificar HDFS, Kafka y Spark | `bash infra/verificar-cluster.sh` con Bash, Python 3 y las variables de Git Bash indicadas arriba. |
 | Consultar los registros | `docker compose logs --tail=100` o `docker compose logs --tail=100 dashboard`. |
 | Cerrar el tablero aislado | `bash demo/ejecutar.sh detener demo-id`, con el identificador que imprimió el script. |
-| El puerto 8502 está ocupado | Cierra la demo anterior con su identificador antes de iniciar otra. Usa `docker ps` para localizar su contenedor. |
+| Otro servicio ocupa el puerto 8502 | Identifica el servicio que escucha en ese puerto y libéralo antes de iniciar la demo. Para contenedores, consulta `docker ps`. |
 | Detener el clúster | Cierra primero la demo si está abierta y ejecuta `docker compose down`. Los volúmenes se conservan. |
 
 ## Documentación
 
-- [Informe G6 editable](docs/informe-hidrovigia-g6.docx) y [fuente del informe](docs/informe.md).
+- [Informe editable](docs/informe-hidrovigia.docx) y [fuente del informe](docs/informe.md).
 - [Guía técnica](docs/operacion.md) para reconstruir el histórico desde las fuentes, entrenar los modelos y operar Kafka y Spark.
 - [Diccionario de datos](docs/diccionario-datos.md) y [diagrama de arquitectura](docs/figuras/arquitectura.png).
 - [Guion de la demostración](docs/guion-video.md).

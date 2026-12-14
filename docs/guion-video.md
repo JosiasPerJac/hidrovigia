@@ -25,7 +25,7 @@ Duración objetivo **8 min 20 s**, con **1 min 40 s de margen**. El video presen
 
 ### 1:30–2:20 · Estado inicial
 
-**Pantalla.** Ejecuta `bash demo/ejecutar.sh iniciar "$id"` con un ID nuevo. Muestra el tablero sin alertas y la aplicación `hidrovigia-alertas` activa en Spark. Puedes empezar a grabar tras el arranque y mostrar el comando ya ejecutado.
+**Pantalla.** Ejecuta `bash demo/ejecutar.sh iniciar "$id"` con un ID nuevo. Muestra el tablero sin alertas y la aplicación `hidrovigia-alertas` activa en Spark. El arranque cierra el tablero de la demo anterior en el puerto 8502. Puedes empezar a grabar tras el arranque y mostrar el comando ya ejecutado.
 
 > Esta ejecución tiene su propio identificador y su propio checkpoint. El tablero de la demo empieza vacío. En Spark ya está registrada la aplicación que espera los mensajes de entrada. Voy a reproducir siete semanas de 2025.
 
