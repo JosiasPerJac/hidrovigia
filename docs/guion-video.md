@@ -1,65 +1,91 @@
-# Guion de grabación de HidroVigía
+# G7 · Guion de grabación de HidroVigía
 
-Duración objetivo **8 min 20 s**, con **1 min 40 s de margen**. El video presenta el problema, la arquitectura y una reproducción histórica que pasa de Kafka a Spark y termina en el tablero. Al menos un integrante participa con la voz o en cámara.
+Apunta a **7 min 30 s**, con un máximo de **10 minutos**. Graba la pantalla con tu voz y muestra una sola reproducción desde el tablero vacío hasta las alertas verificadas. Puedes grabar todo en una toma y recortar las esperas, o dividirlo en tres clips con el mismo identificador.
 
-## Preparar la toma
+## Preparación antes de grabar
 
-1. Ensaya primero con las instrucciones del [README](../README.md#repetir-la-demo). Comprueba que la carga histórica y los modelos estén disponibles antes de grabar.
-2. Abre [Kafka UI](http://localhost:8082/), la [interfaz de Spark](http://localhost:8080/) y el [tablero de la demo](http://localhost:8502/). Ten a mano el [diagrama de arquitectura](figuras/arquitectura.png) y la [captura de métricas](capturas/06-metricas-modelos.png).
-3. Prepara una terminal para los comandos y otra para `docker logs -f hidrovigia-flujo-ID`. Usa un identificador nuevo y reemplaza `ID` por el valor completo que muestra el script.
-4. Ajusta la captura a 1080p, amplía la fuente de la terminal y comprueba diez segundos de audio. Durante la edición, recorta la espera entre la publicación y el primer lote de Spark. Conserva el momento en que el tablero pasa de vacío a mostrar datos.
+1. Abre Docker Desktop. Desde la raíz del repositorio, usa Git Bash en Windows o una terminal Bash en macOS. Prepara los servicios y los modelos fuera de cámara. En un entorno limpio, coloca primero el paquete de datos en `data/hidrovigia-datos-v1-handoff.tar.gz`.
+
+   ```bash
+   export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+   bash demo/desplegar.sh preparar
+   id="demo-video-$(date -u +%Y%m%d-%H%M%S)-$RANDOM"
+   bash demo/ejecutar.sh iniciar "$id"
+   ```
+
+2. Abre [el tablero de la demo](http://localhost:8502/), [Kafka UI](http://localhost:8082/) y [Spark Master](http://localhost:8080/). Espera a que Spark muestre `hidrovigia-alertas` y comprueba que el tablero todavía no tenga alertas. Al iniciar, HidroVigía cierra automáticamente el tablero anterior de la demo del mismo proyecto.
+3. Ten a mano el [diagrama de arquitectura](figuras/arquitectura.png), la [captura de métricas](capturas/06-metricas-modelos.png) y el [README](../README.md#repetir-la-demo). Conserva la misma terminal y el mismo valor de `$id` durante toda la toma.
+4. En OBS Studio, agrega una fuente de captura de pantalla para alternar entre el navegador y la terminal. Confirma que el medidor del micrófono responda al hablar. Graba una prueba de 15 segundos y comprueba que tu voz, la terminal y el mapa se lean y escuchen bien. Usa **Iniciar grabación** para la toma. [Guía oficial de OBS](https://obsproject.com/kb/quick-start-guide).
 
 ## Qué mostrar y qué decir
 
-### 0:00–0:40 · Problema
+### 0:00–0:35 · Presenta el problema
 
-**Pantalla.** Título del proyecto y presentación del integrante que narra.
+**En pantalla.** Abre la portada del tablero de la demo.
 
-> HidroVigía es un proyecto de Josias Perez y Gabriel Miño. El proyecto estima qué provincias podrían experimentar un brote de dengue o leptospirosis dentro de dos a cuatro semanas. Después de lluvias e inundaciones, una señal temprana puede ayudar a decidir dónde revisar primero. Trabajamos con una observación por provincia y semana epidemiológica.
+> Hola, soy Gabriel Miño. Junto con Josias Perez desarrollamos HidroVigía, un prototipo académico de alerta temprana para dengue y leptospirosis en Ecuador. Estimamos el riesgo de brote para las 24 provincias con dos a cuatro semanas de anticipación. Hoy voy a mostrar el recorrido desde los datos en Kafka hasta una alerta en el tablero.
 
-### 0:40–1:30 · Arquitectura y datos
+### 0:35–1:20 · Recorre la arquitectura
 
-**Pantalla.** Diagrama de arquitectura. Señala HDFS, los productores, los tópicos, Spark y el tablero en ese orden.
+**En pantalla.** Muestra el diagrama y señala HDFS, los productores, Kafka, Spark y las salidas.
 
-> En HDFS guardamos los casos del Ministerio de Salud Pública y variables como la lluvia, la humedad y el agua superficial. Los productores recuperan los históricos y los envían semana por semana a Kafka. Spark une ambos mensajes por provincia y semana, agrega los rezagos y aplica el modelo de la enfermedad. La alerta se publica en Kafka y se guarda en HDFS, desde donde la lee el tablero.
+> Los casos y las variables ambientales se guardan en HDFS. Los productores envían los históricos de casos y clima a Kafka semana por semana. Spark une los mensajes por reproducción, provincia y semana, recupera los antecedentes y aplica un modelo para cada enfermedad. Spark publica las alertas en Kafka y guarda una copia en HDFS. El tablero lee esa copia.
 
-### 1:30–2:20 · Estado inicial
+### 1:20–2:00 · Muestra el estado inicial
 
-**Pantalla.** Ejecuta `bash demo/ejecutar.sh iniciar "$id"` con un ID nuevo. Muestra el tablero sin alertas y la aplicación `hidrovigia-alertas` activa en Spark. El arranque cierra el tablero de la demo anterior en el puerto 8502. Puedes empezar a grabar tras el arranque y mostrar el comando ya ejecutado.
+**En pantalla.** Muestra el comando `iniciar` que ya ejecutaste, el tablero sin alertas y la aplicación `hidrovigia-alertas` en Spark Master.
 
-> Esta ejecución tiene su propio identificador y su propio checkpoint. El tablero de la demo empieza vacío. En Spark ya está registrada la aplicación que espera los mensajes de entrada. Voy a reproducir siete semanas de 2025.
+> Esta demo tiene un identificador propio para distinguirla de los ensayos anteriores. Spark ya está escuchando y el tablero está vacío. Voy a reproducir siete semanas, de la semana epidemiológica seis a la doce de 2025.
 
-### 2:20–3:40 · Entrada a Kafka
+### 2:00–3:00 · Publica en Kafka
 
-**Pantalla.** Ejecuta `bash demo/ejecutar.sh reproducir "$id"`. Muestra las confirmaciones en la terminal, abre `casos-reportados` y `clima` en Kafka UI e inspecciona un mensaje reciente con el identificador de la demo.
+**En pantalla.** Ejecuta este comando en la misma terminal.
 
-> Por cada semana entran 24 mensajes de casos y 24 de clima. Cada mensaje lleva el código de provincia, el año y la semana. La cabecera identifica esta reproducción. Las primeras cuatro semanas sirven para reconstruir los rezagos. Tras los siete envíos, el productor confirma 168 mensajes por tópico. Kafka UI conserva el histórico de otros ensayos, así que la cabecera y el resumen de la terminal identifican este conteo.
+```bash
+bash demo/ejecutar.sh reproducir "$id"
+```
 
-### 3:40–5:00 · Procesamiento y alerta
+Abre `casos-reportados` y `clima` en Kafka UI. Muestra un mensaje de esta ejecución con provincia, semana e identificador de reproducción. Vuelve al resumen del productor y señala **168** en cada tópico.
 
-**Pantalla.** Vuelve a Spark y a los logs del driver. Abre `alertas-riesgo` y muestra una alerta de la demo con `reproduccion_id`, `provincia`, `enfermedad`, `probabilidad` y `nivel`.
+> Cada semana se envían 24 mensajes de casos y 24 de clima, uno por provincia en cada tópico. Siete semanas dan 168 mensajes por tópico. Kafka UI también conserva otros ensayos. El identificador y el resumen de la terminal permiten comprobar el conteo de esta toma.
 
-> Spark espera los casos y el clima de la misma provincia y semana. Aplica GBT para dengue y Random Forest como modelo provisional para leptospirosis. La alerta contiene la puntuación del modelo y el nivel de riesgo. Para el tablero se conserva el mismo contenido en HDFS. Con cuatro semanas de antecedentes, las tres semanas evaluables generan 144 alertas, una por provincia y enfermedad en cada semana.
+### 3:00–4:05 · Sigue el cálculo en Spark y muestra una alerta
 
-### 5:00–6:45 · Dashboard
+**En pantalla.** Muestra el trabajo de Spark, una línea de lote en los logs y un mensaje del tópico `alertas-riesgo` con el mismo `reproduccion_id`. Señala `provincia`, `enfermedad`, `probabilidad` y `nivel`.
 
-**Pantalla.** En `localhost:8502`, deja «Última disponible» para mostrar 2025-SE12. Cambia a **Leptospirosis, Guayas, 2025-SE10** y señala el mapa. Selecciona **52 semanas** en la gráfica. Pulsa una provincia del ranking y muestra cómo cambia la selección en el mapa y la serie histórica.
+```bash
+docker logs --tail 60 "hidrovigia-flujo-$id"
+```
 
-> El tablero incorpora las alertas a medida que se guardan en HDFS. El mapa muestra el nivel de riesgo estimado y el ranking ordena las provincias por probabilidad. Para Guayas, la línea muestra casos semanales y las barras muestran lluvia. Un hueco en la línea indica que faltó un conteo verificado. El eje de la derecha mide la lluvia en milímetros. El nivel alto señala una puntuación alta de superar el canal endémico de esa provincia en las próximas dos a cuatro semanas. El canal cambia por enfermedad y por semana según la historia local. En semanas con umbrales bajos de Azuay, Carchi o Tungurahua, uno o dos casos pueden bastar para etiquetar un brote. El ranking ordena puntuaciones de alerta. La cantidad de casos se consulta en la gráfica.
+> Las primeras cuatro semanas sirven para calcular los rezagos. Spark puede emitir alertas para las tres restantes, de la semana diez a la doce. Usa GBT para dengue y Random Forest como modelo provisional para leptospirosis. Tres semanas por 24 provincias y dos enfermedades dan 144 alertas.
 
-### 6:45–7:40 · Evidencia y alcance
+### 4:05–5:30 · Usa el tablero y explica el nivel alto
 
-**Pantalla.** Muestra la salida de `bash demo/ejecutar.sh verificar "$id"` o grábala tras la prueba. Enfoca los 168 mensajes por tópico, las 144 alertas coincidentes y los cero duplicados. Abre la pestaña Modelos para mostrar AUC ROC y F1 de dengue. Compara el GBT con la regla de alertar siempre.
+**En pantalla.** Vuelve al [tablero de la demo](http://localhost:8502/) y muestra cómo aparece el mapa. Deja «Última disponible» para enseñar la semana 2025-SE12. Después elige **Leptospirosis → 2025-SE10 → Guayas**, selecciona 52 semanas en la gráfica y pulsa otra provincia en el ranking.
 
-> La verificación leyó Kafka de nuevo y contrastó su contenido con HDFS. En este ensayo coinciden las 144 alertas. La evaluación predictiva se hizo aparte, con separación temporal. GBT para dengue obtuvo un AUC ROC de 0,606, cerca de 0,61 y con capacidad limitada de distinguir brotes. Su F1 fue 0,776. Alertar en todas las filas habría dado 0,795, un valor parecido y ligeramente superior. Estas cifras permiten separar la comprobación del flujo del desempeño predictivo. La cobertura parcial de las gacetas también limita la evaluación.
+> El mapa muestra el nivel de riesgo por provincia. El ranking ordena las puntuaciones del modelo. El riesgo alto indica que el modelo asigna una puntuación alta a la posibilidad de superar el canal endémico de esa provincia, que es su referencia histórica por enfermedad y semana. En semanas con umbrales bajos, uno o dos casos pueden bastar para etiquetar un brote en Azuay, Carchi o Tungurahua. Para ver el conteo observado, usamos la gráfica. La línea muestra los casos y las barras muestran la lluvia. Un hueco indica que falta un conteo verificado.
 
-### 7:40–8:20 · Cierre
+### 5:30–6:35 · Verifica la demo y compara el modelo
 
-**Pantalla.** Deja abierto el tablero y muestra el enlace a la sección de la demo en el README.
+**En pantalla.** Ejecuta la verificación cuando el productor haya terminado. Recorta la espera de Spark y conserva los conteos finales. Luego selecciona dengue y muestra **AUC ROC** y **F1** en la sección Modelos. Usa la tabla de métricas como apoyo.
 
-> HidroVigía completa el recorrido desde los datos semanales hasta una alerta consultable para cada provincia. El repositorio incluye cómo levantar el clúster, reproducir los mensajes y comprobar las salidas. Gracias.
+```bash
+bash demo/ejecutar.sh verificar "$id"
+```
 
-## Antes de entregar
+> El verificador confirma los 168 mensajes por tópico y encuentra 144 alertas coincidentes entre Kafka y HDFS, con cero duplicados en Kafka para este ensayo. El modelo de dengue se evaluó aparte. El GBT obtuvo un AUC ROC de 0,606, cerca de 0,61, lo que indica capacidad limitada para distinguir brotes. Su F1 fue 0,776. Una regla que alertara siempre habría dado 0,795 en la misma prueba, un valor similar y ligeramente mayor.
 
-- Comprueba que el montaje final dure como máximo diez minutos y que se lean los mensajes de Kafka y el tablero.
-- Publica con la visibilidad indicada en la entrega. Prueba el enlace en una ventana privada y agrégalo a la sección **Video** del README.
+### 6:35–7:30 · Cierra con el README
+
+**En pantalla.** Muestra «Despliegue rápido» y «Repetir la demo» en el README. Termina con el tablero y el mapa visibles.
+
+> La demo confirma el recorrido de los registros desde Kafka hasta el tablero. El README incluye el arranque automatizado, los enlaces de las interfaces y los comandos de verificación. Con el paquete de datos y el comando que ves en pantalla puedes repetir la demo completa. Gracias.
+
+## Edición y entrega
+
+- Si grabas por partes, divide el video en **introducción y arquitectura**, **flujo en vivo** y **tablero, verificación y cierre**. Usa el mismo identificador en los tres clips.
+- Recorta las esperas de Docker y Spark. Conserva el tablero antes y después de la publicación, el mensaje en Kafka, el trabajo de Spark, la alerta y los conteos finales.
+- Revisa el audio y confirma que la versión final dure menos de 10 minutos. Título sugerido **HidroVigía | Demostración de alerta temprana**.
+- Publica en **YouTube como no listado** o **Google Drive con acceso por enlace**. Abre el enlace en una ventana privada y verifica que se reproduzca. Después agrega el enlace al README.
+
+Si necesitas repetir una toma desde el tablero vacío, genera otro `$id` y vuelve a ejecutar `iniciar`. El tablero anterior cede el puerto 8502 y los datos del ensayo quedan disponibles en Kafka y HDFS.
